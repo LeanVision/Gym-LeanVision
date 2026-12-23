@@ -2,7 +2,11 @@
 
 Web app que corrige la técnica en el gimnasio: te grabás haciendo el
 ejercicio con el celular y te dice qué corregir, repetición por repetición.
-Por ahora: **sentadilla**, **peso muerto**, **flexiones de brazos** y **estocadas**.
+Once ejercicios: **sentadilla**, **peso muerto**, **flexiones de brazos**,
+**estocadas**, **dominadas**, **press de banca**, **press militar**, **curl de
+bíceps**, **hip thrust**, **remo** (con barra, en polea y en máquina) y
+**abdominales** (encogimiento, abdominal completo, elevación de piernas, crunch
+inverso y plancha). Diecisiete análisis contando las variantes.
 
 - Se abre desde el navegador del celular, sin instalar nada.
 - El video se analiza **en el celular** (MediaPipe Pose): no se sube a ningún servidor.
@@ -310,7 +314,7 @@ que difieren unos grados. Falta validarlo con videos reales en diagonal.
 
 ## Cómo se separan las repeticiones
 
-`js/repeticiones.js`, común a los tres ejercicios: una repetición arranca
+`js/repeticiones.js`, común a todos los ejercicios: una repetición arranca
 cuando el ángulo del ejercicio (rodilla, cadera o codo) empieza a moverse
 desde su mínimo, cuenta si sube al menos `inicioRep` grados, y termina en el
 mínimo siguiente, cuando volvió al menos el 60 % y empieza a subir otra vez.
@@ -326,9 +330,13 @@ cierra y se marca como error.
 - `js/repeticiones.js`: separa la serie en repeticiones (común a todos los ejercicios).
 - `js/pose.js`: MediaPipe Pose en el navegador; recorre el video cuadro a cuadro.
 - `js/geometria.js`: ángulos del cuerpo a partir de los puntos del esqueleto.
-- `js/sentadilla.js`, `js/peso-muerto.js`, `js/flexiones.js`, `js/estocadas.js`: revisan cada repetición de su ejercicio.
+- `js/sentadilla.js`, `js/peso-muerto.js`, `js/flexiones.js`, `js/estocadas.js`, `js/dominadas.js`, `js/press-banca.js`, `js/press-militar.js`, `js/curl.js`, `js/hip-thrust.js`, `js/remo.js`, `js/abdominales.js`: revisan cada repetición de su ejercicio.
+- `js/suavizado.js`: rellena huecos y saca el temblor de los puntos antes de medir.
+- `js/serie.js`: el ritmo de cada repetición y el aviso de cansancio.
+- `js/historial.js`: las sesiones guardadas en el celular.
 - `js/calidad.js`: si la toma sirve para corregir.
 - `js/dibujo.js`: el esqueleto sobre el video (verde = bien, rojo = con errores).
+- `js/animacion.js`: el muñequito que hace el ejercicio mientras se analiza.
 
 ## Versiones
 
