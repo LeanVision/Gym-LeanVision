@@ -4,36 +4,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { P, angulos, aPixeles, prepararCuadros } from "../js/geometria.js";
+import { angulos, aPixeles, prepararCuadros } from "../js/geometria.js";
 import { revisarToma } from "../js/calidad.js";
 import { analizarSentadilla } from "../js/sentadilla.js";
-import { perfil, sentadillas } from "./esqueletos.mjs";
+import { filmado, perfil, sentadillas } from "./esqueletos.mjs";
 
 const cerca = (a, b, tol = 1) => assert.ok(Math.abs(a - b) <= tol, `${a} no está cerca de ${b}`);
-const rad = (g) => (g * Math.PI) / 180;
-
-/**
- * Un esqueleto de perfil (en píxeles, de esqueletos.mjs) filmado con la
- * cámara girada `giro` grados alrededor de la persona (0 = de costado,
- * 90 = de frente): devuelve los puntos 3D (en metros) y los de la imagen.
- * Cada lado del cuerpo se separa 12 cm del centro.
- */
-function filmado(p, giro) {
-  const mundo = Array.from({ length: 33 }, () => ({ x: 0, y: 0, z: 0 }));
-  const landmarks = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0 }));
-  const g = rad(giro);
-  for (const [nombre, i] of Object.entries(P)) {
-    const q = p[nombre];
-    if (!q) continue;
-    const lado = nombre.endsWith("_izq") ? 0.12 : nombre.endsWith("_der") ? -0.12 : 0;
-    const adelante = (q.x - 500) / 1000, abajo = (q.y - 500) / 1000;
-    const x = adelante * Math.cos(g) - lado * Math.sin(g);
-    const z = adelante * Math.sin(g) + lado * Math.cos(g);
-    mundo[i] = { x, y: abajo, z };
-    landmarks[i] = { x: x + 0.5, y: abajo + 0.5, visibility: Math.max(q.v, 0.6) };
-  }
-  return { landmarks, mundo };
-}
 
 const POSTURA = { rodilla: 100, tibia: 30, tronco: 35 };
 

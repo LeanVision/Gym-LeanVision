@@ -16,3 +16,10 @@ test("cada error dice qué partes del cuerpo marcar en el video", () => {
     }
   }
 });
+
+test("cada ejercicio dice cómo poner el celular", async () => {
+  const { EJERCICIOS, ORIENTACION } = await import("../js/ejercicios.js");
+  for (const [clave, e] of Object.entries(EJERCICIOS)) {
+    assert.ok(ORIENTACION[e.orientacion], `${clave} no tiene orientación del celular`);
+  }
+});

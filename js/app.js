@@ -2,7 +2,7 @@
 
 import { prepararCuadros } from "./geometria.js";
 import { revisarToma } from "./calidad.js";
-import { EJERCICIOS, GRUPOS } from "./ejercicios.js";
+import { EJERCICIOS, GRUPOS, ORIENTACION } from "./ejercicios.js";
 import { estimarPoses } from "./pose.js";
 import { suavizarPoses } from "./suavizado.js";
 import { resumirSerie, ritmo } from "./serie.js";
@@ -149,7 +149,8 @@ function elegirEjercicio(id) {
   $("lista-errores").innerHTML = Object.values(ejercicio.problemas)
     .map((p) => `<li><strong>${p.titulo}</strong>${p.consejo}</li>`).join("");
   $("no-revisamos").innerHTML = `<strong>No revisamos:</strong> ${ejercicio.noRevisamos}`;
-  $("consejos-filmacion").innerHTML = ejercicio.consejosFilmacion.map((c) => `<li>${c}</li>`).join("");
+  $("consejos-filmacion").innerHTML = [ORIENTACION[ejercicio.orientacion], ...ejercicio.consejosFilmacion]
+    .filter(Boolean).map((c) => `<li>${c}</li>`).join("");
   elegirPestana("pasos");
 }
 elegirEjercicio("sentadilla");

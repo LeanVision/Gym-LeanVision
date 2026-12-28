@@ -13,8 +13,14 @@ export const UMBRALES = {
   // Profundidad: el muslo debería llegar al paralelo (0°). Hasta 15° por
   // encima se acepta; más, es una sentadilla corta.
   musloMaximo: 15,
-  // Inclinación del tronco en el punto más bajo.
-  troncoMaximo: 50,
+  // Inclinación del tronco respecto de la vertical en el punto más bajo.
+  // Con barra baja es normal inclinarse más: en sentadillas profundas el
+  // tronco queda a ~44° de la vertical con barra alta y a ~49° (±6°) con
+  // barra baja (Fry y col., 1993, citado en Illmeier y Rechberger, 2023).
+  // Con 50° se marcaba como error cerca de la mitad de las sentadillas con
+  // barra baja bien hechas; 55° deja pasar esas y sigue marcando las que se
+  // "doblan" hacia adelante. Ver docs/criterios-y-fuentes.md.
+  troncoMaximo: 55,
   // Talón despegado: cuánto sube el tobillo respecto de la posición de pie,
   // en largos de tibia. Un despegue claro (4-5 cm) lo sube ~8 %.
   talonMaximo: 0.07,
@@ -38,7 +44,7 @@ export const PROBLEMAS = {
   tronco: {
     titulo: "Tronco muy inclinado",
     partes: ["tronco"],
-    consejo: "Mantené el pecho arriba y el peso en el medio del pie. Pensá en sentarte entre los talones, no en llevar la cola muy atrás.",
+    consejo: "Mantené el pecho arriba y el peso en el medio del pie. Pensá en sentarte entre los talones, no en llevar la cola muy atrás. Que las rodillas pasen un poco las puntas de los pies es normal y ayuda a mantener el tronco más derecho.",
     peso: 25,
   },
   talones: {
