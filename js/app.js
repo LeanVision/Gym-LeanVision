@@ -15,10 +15,14 @@ import { dibujar } from "./dibujo.js";
 import { animar } from "./animacion.js";
 import { VERSION } from "./version.js";
 import * as datos from "./datos.js";
-import { PREGUNTAS, completo, sugerirDisciplina, armarSemana, hoyEnSemana, NOMBRE_DIA, DIA_CORTO } from "./perfil.js";
+import { PREGUNTAS, completo, sugerirDisciplina, NOMBRE_DIA, DIA_CORTO } from "./perfil.js";
+import * as plan from "./plan.js";
+import * as personita from "./personita.js";
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ["perfil", "permiso", "tuperfil", "inicio", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
+const PANTALLAS = ["perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
+// Las pantallas de la barra de abajo (Hoy, Semana, Progreso y Perfil).
+const PESTANAS_APP = ["inicio", "plan", "historial", "tuperfil"];
 const COLOR_ESQUELETO = { fuera: "#C9CED6", bien: "#34C9A0", conErrores: "#FF9F1C" };
 // El color de fondo sale de la hoja de estilos (cambia con el modo claro u oscuro).
 const colorFondo = () => getComputedStyle(document.body).getPropertyValue("--fondo").trim() || "#F5F2EC";
@@ -39,9 +43,13 @@ function mostrar(id) {
   pantalla = id;
   for (const p of PANTALLAS) $(p).hidden = p !== id;
   document.body.dataset.pantalla = id;
-  $("volver").hidden = id === "inicio" || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0);
-  $("ir-historial").hidden = id !== "inicio" || !leerSesiones().length;
-  $("cambiar-tema").hidden = !["inicio", "ejercicios", "historial", "tuperfil"].includes(id);
+  $("volver").hidden = PESTANAS_APP.includes(id) || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0);
+  $("cambiar-tema").hidden = ![...PESTANAS_APP, "ejercicios"].includes(id);
+  $("pestanas-app").hidden = !PESTANAS_APP.includes(id);
+  document.querySelectorAll("#pestanas-app [data-ir]").forEach((b) => {
+    if (b.dataset.ir === id) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
   // La barra del navegador toma el color de la pantalla.
   document.querySelector('meta[name="theme-color"]').content = id === "tutorial" ? colorEjercicio() : colorFondo();
   if (id !== "analizando") pararAnimacion();
@@ -50,6 +58,8 @@ function mostrar(id) {
   if (id === "historial") mostrarHistorial();
   if (id === "perfil") mostrarPerfil();
   if (id === "tuperfil") mostrarTuPerfil();
+  if (id === "plan") mostrarPlan();
+  if (id === "personita") mostrarPersonita();
   ajustarTitulos();
   window.scrollTo(0, 0);
 }
@@ -85,7 +95,18 @@ $("volver").addEventListener("click", () => {
   } else history.back();
 });
 $("ir-inicio").addEventListener("click", () => history.go(-profundidad()));
-$("ir-historial").addEventListener("click", () => ir("historial"));
+
+// La barra de abajo: Hoy es la base; las otras pestañas se reemplazan entre
+// sí, así el "atrás" del celular desde cualquiera vuelve a Hoy.
+function irPestana(id) {
+  if (id === pantalla) return window.scrollTo({ top: 0, behavior: "smooth" });
+  if (id === "inicio") return history.go(-profundidad());
+  ir(id, { reemplazar: PESTANAS_APP.includes(pantalla) && pantalla !== "inicio" });
+}
+$("pestanas-app").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-ir]");
+  if (b) irPestana(b.dataset.ir);
+});
 
 // Modo claro u oscuro: automático (como el celular), claro u oscuro. El
 // botón pasa de uno al otro y el elegido queda guardado (index.html lo aplica
@@ -119,7 +140,6 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
   if (temaElegido() === "auto") document.querySelector('meta[name="theme-color"]').content = colorFondo();
 });
 mostrarBotonTema();
-$("ver-historial").addEventListener("click", () => ir("historial"));
 
 // ---------------------------------------------------------------------------
 // Inicio: la última serie (para repetirla con un toque) y los ejercicios.
@@ -137,13 +157,15 @@ const sesionesConocidas = () => leerSesiones().filter((s) => EJERCICIOS[s.ejerci
 
 function mostrarInicio() {
   mostrarDisciplinas();
-  mostrarSemana();
-  $("editar-perfil-texto").textContent = perfil ? "Tu perfil" : "Contanos sobre vos";
+  mostrarEncabezado();
+  const semana = semanaActual();
+  $("sin-perfil").hidden = !!perfil;
+  $("explorar-inicio").hidden = !!semana;
+  mostrarHoy(semana);
+  mostrarTira(semana);
   const lista = sesionesConocidas();
   const s = lista[0];
   $("seguir").hidden = !s;
-  $("ver-historial").hidden = !lista.length;
-  $("cantidad-sesiones").textContent = lista.length;
   if (!s) return;
   $("seguir").style.setProperty("--color", EJERCICIOS[s.ejercicio].color);
   $("seguir-nombre").textContent = EJERCICIOS[s.ejercicio].nombre;
@@ -244,7 +266,7 @@ const nombreDe = (clave) => (GRUPOS[clave] ?? EJERCICIOS[clave]).nombre;
 function mostrarDisciplinas() {
   const sugerencia = sugerirDisciplina(perfil);
   const sugerida = sugerencia?.id;
-  $("lista-disciplinas").innerHTML = Object.entries(DISCIPLINAS).map(([id, d]) => {
+  const html = Object.entries(DISCIPLINAS).map(([id, d]) => {
     const e = GRUPOS[d.ejercicios[0]] ?? EJERCICIOS[d.ejercicios[0]];
     return `
     <button class="disciplina-tarjeta" data-disciplina="${id}" style="--color: ${d.color}">
@@ -259,13 +281,17 @@ function mostrarDisciplinas() {
       </span>
     </button>`;
   }).join("");
+  $("lista-disciplinas").innerHTML = html;
+  $("lista-disciplinas-plan").innerHTML = html;
 }
-$("lista-disciplinas").addEventListener("click", (ev) => {
-  const b = ev.target.closest(".disciplina-tarjeta");
-  if (!b) return;
-  elegirDisciplina(b.dataset.disciplina);
-  ir("ejercicios");
-});
+for (const lista of ["lista-disciplinas", "lista-disciplinas-plan"]) {
+  $(lista).addEventListener("click", (ev) => {
+    const b = ev.target.closest(".disciplina-tarjeta");
+    if (!b) return;
+    elegirDisciplina(b.dataset.disciplina);
+    ir("ejercicios");
+  });
+}
 
 // La pantalla de ejercicios de una disciplina. Se recuerda la última elegida
 // (la semana sugerida del inicio usa esa).
@@ -283,24 +309,159 @@ function elegirDisciplina(id) {
 }
 elegirDisciplina(disciplina);
 
-// La semana sugerida: los días, lo que toca hoy (o el próximo día) y cuánto hacer.
-const chipEjercicio = (clave) => `<button class="chip-ejercicio" data-${GRUPOS[clave] ? "grupo" : "ejercicio"}="${clave}">${nombreDe(clave)}</button>`;
-function mostrarSemana() {
-  const d = DISCIPLINAS[disciplina];
-  const semana = armarSemana(perfil, disciplina, d.ejercicios);
-  $("semana").hidden = !semana;
+// ---------------------------------------------------------------------------
+// Hoy y Semana: la semana combinada (js/plan.js) con lo que eligió en Tu perfil.
+
+let guardadas = {};
+try { guardadas = JSON.parse(localStorage.getItem("preferencias") ?? "{}") ?? {}; } catch { /* sin almacenamiento */ }
+const prefs = () => plan.preferencias(perfil, guardadas);
+function guardarPreferencias(cambio) {
+  guardadas = { ...prefs(), ...cambio };
+  try { localStorage.setItem("preferencias", JSON.stringify(guardadas)); } catch { /* sin almacenamiento */ }
+}
+const semanaActual = () => (perfil ? plan.armarSemanaMixta(perfil, prefs()) : null);
+const fechasSesiones = () => sesionesConocidas().map((s) => s.fecha);
+const DOS = (n) => (n === 1 ? "1 semana" : `${n} semanas`);
+const OBJETIVO_CORTO = { fuerza: "más fuerza", musculo: "ganar músculo", moverme: "moverte mejor", activo: "mantenerte activo", flexibilidad: "flexibilidad y calma" };
+const iconoDe = (clave) => (GRUPOS[clave] ?? EJERCICIOS[clave]).icono;
+const dibujoEjercicio = (clave) => {
+  const i = iconoDe(clave);
+  return `<svg viewBox="${i.caja}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${i.trazos}</svg>`;
+};
+const datosEjercicio = (x) => `data-${GRUPOS[x.clave] ? "grupo" : "ejercicio"}="${x.clave}" data-disciplina="${x.disciplina}"`;
+const pastillas = (dia) => dia.disciplinas.map((d) => `<span class="pastilla" style="--color: ${DISCIPLINAS[d].color}">${DISCIPLINAS[d].nombre}</span>`).join("");
+
+// La personita en un círculo de su color, con borde si tiene racha.
+function pintarAvatar(el, { racha = 0 } = {}) {
+  const p = personita.leer();
+  el.style.setProperty("--avatar", p.color);
+  el.classList.toggle("con-racha", racha > 0);
+  el.innerHTML = personita.dibujo(p.pose);
+}
+
+function mostrarEncabezado() {
+  const p = personita.leer();
+  const fechas = fechasSesiones();
+  const racha = plan.semanasSeguidas(fechas);
+  pintarAvatar($("enc-avatar"), { racha });
+  $("enc-hola").textContent = p.nombre ? `Hola, ${p.nombre}` : "Hola";
+  const partes = [];
+  if (racha) partes.push(`Racha de ${DOS(racha)}`);
+  if (perfil) partes.push(`objetivo: ${OBJETIVO_CORTO[perfil.objetivo]}`);
+  $("enc-dato").textContent = partes.length ? partes.join(" · ") : (p.nombre ? "Tu perfil" : "Armá tu personita");
+  $("enc-semana").hidden = !perfil;
+  if (perfil) {
+    $("enc-semana").innerHTML = `<strong>${plan.diasEntrenados(fechas).size}/${perfil.dias}</strong><span>esta semana</span>`;
+  }
+}
+$("encabezado").addEventListener("click", () => irPestana("tuperfil"));
+$("empezar-perfil").addEventListener("click", () => {
+  empezarPerfil();
+  ir("perfil");
+});
+
+// Lo que toca hoy: los ejercicios en orden, con su cuánto y si ya se hizo hoy.
+// Si hoy descansa, el próximo día.
+function mostrarHoy(semana) {
+  const dia = plan.diaDe(semana);
+  $("hoy").hidden = !dia;
+  if (!dia) return;
+  const sesiones = sesionesConocidas();
+  const items = dia.ejercicios.map((x) => ({ ...x, hecho: dia.hoy && plan.hechoHoy(sesiones, x.clave) }));
+  const siguiente = items.find((x) => !x.hecho);
+  const empezado = items.some((x) => x.hecho);
+  const rotulo = dia.hoy
+    ? `Hoy · ${NOMBRE_DIA[dia.dia]} · unos ${dia.minutos} min`
+    : `Hoy descansás · el ${NOMBRE_DIA[dia.dia].toLowerCase()} toca`;
+  const boton = !siguiente
+    ? "Hoy ya está: ver la semana"
+    : `${empezado ? "Seguir" : dia.hoy ? "Empezar" : "Adelantar"}: ${plan.nombreDe(siguiente.clave)}`;
+  $("hoy").innerHTML = `
+    <p class="hoy-rotulo">${rotulo}</p>
+    <h2 class="hoy-titulo">${dia.titulo}</h2>
+    <div class="pastillas">${pastillas(dia)}</div>
+    <ol class="hoy-lista">${items.map((x) => `
+      <li><button class="hoy-ejercicio${x.hecho ? " hecho" : ""}" ${datosEjercicio(x)}>
+        <span class="hoy-icono" style="--color: ${DISCIPLINAS[x.disciplina].color}">${dibujoEjercicio(x.clave)}</span>
+        <span class="hoy-texto"><strong>${plan.nombreDe(x.clave)}</strong><span>${x.cuanto}</span></span>
+        <span class="hoy-check" aria-label="${x.hecho ? "Hecho hoy" : "Sin hacer"}"></span>
+      </button></li>`).join("")}</ol>
+    <button class="boton hoy-seguir" ${siguiente ? datosEjercicio(siguiente) : 'data-ir-plan="1"'}
+      style="--color: ${DISCIPLINAS[(siguiente ?? items[0]).disciplina].color}">
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>${boton}
+    </button>`;
+}
+$("hoy").addEventListener("click", (ev) => {
+  if (ev.target.closest("[data-ir-plan]")) irPestana("plan");
+});
+
+// La tira de la semana: cada día con los colores de sus disciplinas.
+function columnas(dia) {
+  if (!dia) return "";
+  return dia.disciplinas.map((d) => {
+    const n = dia.ejercicios.filter((x) => x.disciplina === d).length;
+    return `<i style="flex: ${n}; background: ${DISCIPLINAS[d].color}"></i>`;
+  }).join("");
+}
+function mostrarTira(semana) {
+  $("tira-bloque").hidden = !semana;
   if (!semana) return;
   const hoy = new Date().getDay();
-  const toca = hoyEnSemana(semana, hoy);
-  const entrena = new Set(semana.dias.map((x) => x.dia));
-  $("semana").style.setProperty("--color", d.color);
-  $("semana").innerHTML = `
-    <p class="seguir-rotulo">Tu semana de ${d.nombre}</p>
-    <div class="semana-dias">${[1, 2, 3, 4, 5, 6, 0].map((n) => `
-      <span class="semana-dia${entrena.has(n) ? " entrena" : ""}${n === hoy ? " hoy" : ""}">${DIA_CORTO[n]}</span>`).join("")}</div>
-    <p class="semana-hoy">${toca.hoy ? "Hoy toca" : `Hoy descansás. El ${NOMBRE_DIA[toca.dia].toLowerCase()} toca`}</p>
-    <div class="semana-ejercicios">${toca.ejercicios.map(chipEjercicio).join("")}</div>
-    <p class="semana-dosis">${semana.dosis}${semana.consejo ? ` ${semana.consejo}` : ""}</p>`;
+  const hechos = plan.diasEntrenados(fechasSesiones());
+  const fuerza = semana.dias.filter((d) => d.disciplinas.some((x) => plan.FUERZA.includes(x))).length;
+  const complementa = fuerza > 0 && semana.dias.some((d) => d.disciplinas.some((x) => plan.COMPLEMENTO.includes(x)));
+  $("tira").innerHTML = `
+    <span class="tira-dias">${[1, 2, 3, 4, 5, 6, 0].map((n) => {
+      const dia = semana.dias.find((d) => d.dia === n);
+      return `<span class="tira-dia${n === hoy ? " es-hoy" : ""}${hechos.has(n) ? " hecho" : ""}">
+        <span class="tira-col">${columnas(dia)}</span>${DIA_CORTO[n]}</span>`;
+    }).join("")}</span>
+    <span class="tira-texto">${fuerza ? `Fuerza ${fuerza} ${fuerza === 1 ? "día" : "días"}` : `${semana.dias.length} ${semana.dias.length === 1 ? "día" : "días"}`}${complementa ? ", con movilidad o yoga para terminar" : ""}. Tocá para ver cada día.</span>`;
+}
+$("tira").addEventListener("click", () => irPestana("plan"));
+
+// Semana: la mezcla, cada día de lunes a domingo y los avisos de los cuidados.
+function mostrarPlan() {
+  mostrarDisciplinas();
+  const semana = semanaActual();
+  if (!semana) {
+    $("plan-resumen").textContent = "Contanos sobre vos y armamos tu semana combinando disciplinas.";
+    $("plan-contenido").innerHTML = `<button class="boton principal ancho" id="plan-empezar">Contanos sobre vos</button>`;
+    $("plan-empezar").addEventListener("click", () => { empezarPerfil(); ir("perfil"); });
+    return;
+  }
+  const minutos = Math.round(semana.dias.reduce((t, d) => t + d.minutos, 0) / semana.dias.length / 5) * 5;
+  $("plan-resumen").textContent = `${semana.dias.length} ${semana.dias.length === 1 ? "día" : "días"} · unos ${minutos} minutos cada uno`;
+  const cuenta = plan.mezcla(semana);
+  const hoy = new Date().getDay();
+  const hechos = plan.diasEntrenados(fechasSesiones());
+  const fila = (n) => {
+    const dia = semana.dias.find((d) => d.dia === n);
+    if (!dia) {
+      return `<li class="dia-plan libre${n === hoy ? " es-hoy" : ""}"><span class="dia-nombre">${DIA_CORTO[n]}</span>
+        <span class="dia-cuerpo dia-descanso">Descanso${n === hoy ? " · una caminata suave también suma" : ""}</span></li>`;
+    }
+    return `<li class="dia-plan${n === hoy ? " es-hoy" : ""}"><span class="dia-nombre">${DIA_CORTO[n]}</span>
+      <span class="dia-cuerpo">
+        <strong>${dia.titulo}</strong><span class="dia-minutos"> · unos ${dia.minutos} min</span>
+        <span class="dia-ejercicios">${dia.ejercicios.map((x) => `<button class="chip-plan" ${datosEjercicio(x)} style="--color: ${DISCIPLINAS[x.disciplina].color}">${plan.nombreDe(x.clave)} <small>${x.cuanto}</small></button>`).join("")}</span>
+      </span>
+      ${hechos.has(n) ? '<span class="hoy-check" aria-label="Entrenaste este día"></span>' : ""}</li>`;
+  };
+  $("plan-contenido").innerHTML = `
+    <div class="mezcla-tarjeta">
+      <div class="mezcla-cabeza"><strong>Tu mezcla</strong><button class="boton-texto" id="plan-cambiar">Cambiar</button></div>
+      <div class="mezcla-barra">${Object.entries(cuenta).map(([d, n]) => `<i style="flex: ${n}; background: ${DISCIPLINAS[d].color}"></i>`).join("")}</div>
+      <div class="mezcla-leyenda">${Object.keys(cuenta).map((d) => `<span><i style="background: ${DISCIPLINAS[d].color}"></i>${DISCIPLINAS[d].nombre}</span>`).join("")}</div>
+    </div>
+    <h2 class="subtitulo">Día por día</h2>
+    <ol class="dias-plan">${[1, 2, 3, 4, 5, 6, 0].map(fila).join("")}</ol>
+    ${semana.avisos.map((a) => `<p class="nota">${a}</p>`).join("")}
+    <p class="nota">Las series son un punto de partida: si una serie te queda fácil, sumá peso o repeticiones. Si sentís dolor, pará.</p>`;
+  $("plan-cambiar").addEventListener("click", () => {
+    irPestana("tuperfil");
+    $("tuperfil-preferencias").scrollIntoView({ block: "start" });
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -368,11 +529,6 @@ $("perfil-opciones").addEventListener("click", (ev) => {
   salirDelPerfil();
 });
 $("perfil-omitir").addEventListener("click", salirDelPerfil);
-$("editar-perfil").addEventListener("click", () => {
-  if (perfil) return ir("tuperfil");
-  empezarPerfil();
-  ir("perfil");
-});
 
 // ---------------------------------------------------------------------------
 // Permiso para compartir datos sin el nombre (ver js/datos.js y privacidad.html).
@@ -400,20 +556,28 @@ $("permiso-email").addEventListener("input", () => { $("permiso-error").hidden =
 // ---------------------------------------------------------------------------
 // Tu perfil: las respuestas, el progreso y qué se comparte.
 
+const RESPUESTA = (q) => q.opciones.find((o) => o.valor === perfil?.[q.id])?.texto;
 function mostrarTuPerfil() {
   const lista = sesionesConocidas();
-  const hace7 = Date.now() - 7 * 864e5;
-  const diasSemana = new Set(lista.filter((s) => new Date(s.fecha) >= hace7).map((s) => new Date(s.fecha).toDateString())).size;
-  const totalReps = lista.reduce((t, s) => t + (s.reps ?? 0), 0);
+  const p = personita.leer();
+  const racha = plan.semanasSeguidas(lista.map((s) => s.fecha));
+  pintarAvatar($("tuperfil-avatar"), { racha });
+  $("tuperfil-nombre").textContent = p.nombre || "Tu perfil";
+  $("tuperfil-resumen").textContent = perfil
+    ? [OBJETIVO_CORTO[perfil.objetivo], RESPUESTA(PREGUNTAS[4]), RESPUESTA(PREGUNTAS[3])].map((t) => t.toLowerCase()).join(" · ").replace(/^./, (c) => c.toUpperCase())
+    : "Contanos sobre vos para armar tu semana.";
+  $("editar-personita").textContent = p.nombre ? "Editar tu personita" : "Armá tu personita";
+  const puntajes = lista.map((s) => s.puntaje).filter((x) => x != null);
   const cifras = [
+    [racha, racha === 1 ? "semana de racha" : "semanas de racha"],
     [lista.length, lista.length === 1 ? "sesión" : "sesiones"],
-    [totalReps, "repeticiones"],
-    [perfil ? `${diasSemana}/${perfil.dias}` : diasSemana, "días esta semana"],
+    [puntajes.length ? Math.max(...puntajes) : "–", "mejor puntaje"],
   ];
   $("tuperfil-progreso").innerHTML = cifras.map(([n, t]) => `
     <div class="cifra"><strong>${n}</strong><span>${t}</span></div>`).join("");
+  mostrarPreferencias();
   $("tuperfil-respuestas").innerHTML = perfil
-    ? PREGUNTAS.map((q) => `<div><dt>${q.corto ?? q.titulo}</dt><dd>${q.opciones.find((o) => o.valor === perfil[q.id])?.texto ?? "–"}</dd></div>`).join("")
+    ? PREGUNTAS.map((q) => `<div><dt>${q.corto ?? q.titulo}</dt><dd>${RESPUESTA(q) ?? "–"}</dd></div>`).join("")
     : `<div><dd>Todavía no respondiste las preguntas.</dd></div>`;
   $("tuperfil-editar-texto").textContent = perfil ? "Cambiar tus respuestas" : "Contanos sobre vos";
   $("tuperfil-compartir").checked = datos.permiso() === "si";
@@ -423,6 +587,83 @@ function mostrarTuPerfil() {
   confirmarBorrado = false;
   $("tuperfil-borrar").textContent = "Borrar lo que compartí";
 }
+
+// Qué combinar, cuidados y equipo: botones que se prenden y apagan. Se guardan
+// en el celular y cambian la semana al instante. No se comparten.
+const opcion = (grupo, valor, texto, prendida, color) => `
+  <button class="opcion-chica" data-grupo-pref="${grupo}" data-valor="${valor}" aria-pressed="${prendida}"${color ? ` style="--color: ${color}"` : ""}>${texto}</button>`;
+function mostrarPreferencias() {
+  $("tuperfil-preferencias").hidden = !perfil;
+  if (!perfil) return;
+  const pr = prefs();
+  $("pref-combinar").innerHTML = Object.entries(DISCIPLINAS)
+    .map(([id, d]) => opcion("combinar", id, d.nombre, pr.combinar.includes(id), d.color)).join("");
+  $("pref-cuidados").innerHTML = [
+    ...plan.CUIDADOS.map((c) => opcion("cuidados", c.id, c.texto, pr.cuidados.includes(c.id))),
+    opcion("cuidados", "", "Nada", !pr.cuidados.length),
+  ].join("");
+  const avisos = plan.CUIDADOS.filter((c) => pr.cuidados.includes(c.id)).map((c) => c.aviso);
+  $("pref-cuidados-nota").textContent = avisos.length
+    ? `${avisos.join(" ")} Si te duele, consultá a un profesional.`
+    : "Si marcás una zona, la semana deja afuera los ejercicios que más la cargan.";
+  $("pref-equipo").innerHTML = [
+    ...plan.EQUIPO.map((e) => opcion("equipo", e.id, e.texto, pr.equipo.includes(e.id))),
+    opcion("equipo", "", "Solo mi cuerpo", !pr.equipo.length),
+  ].join("");
+}
+$("tuperfil-preferencias").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-grupo-pref]");
+  if (!b) return;
+  const grupo = b.dataset.grupoPref;
+  const valor = b.dataset.valor;
+  const actual = prefs()[grupo];
+  let nuevo;
+  if (!valor) nuevo = []; // "Nada" o "Solo mi cuerpo"
+  else nuevo = actual.includes(valor) ? actual.filter((x) => x !== valor) : [...actual, valor];
+  // Siempre al menos una disciplina para combinar.
+  if (grupo === "combinar" && !nuevo.length) return;
+  guardarPreferencias({ [grupo]: nuevo });
+  mostrarPreferencias();
+});
+$("editar-personita").addEventListener("click", () => ir("personita"));
+
+// ---------------------------------------------------------------------------
+// Armá tu personita: apodo, pose y color, con la vista previa arriba.
+
+let borradorPersonita = personita.leer();
+function mostrarPersonita() {
+  borradorPersonita = personita.leer();
+  $("personita-nombre").value = borradorPersonita.nombre;
+  pintarPersonita();
+}
+function pintarPersonita() {
+  const b = borradorPersonita;
+  const avatar = $("personita-avatar");
+  avatar.style.setProperty("--avatar", b.color);
+  avatar.innerHTML = personita.dibujo(b.pose);
+  $("personita-poses").innerHTML = Object.entries(personita.POSES).map(([id, p]) => `
+    <button class="pose" role="radio" aria-checked="${b.pose === id}" aria-label="${p.texto}" data-pose="${id}">${personita.dibujo(id)}</button>`).join("");
+  $("personita-colores").innerHTML = personita.COLORES.map((c) => `
+    <button class="color" role="radio" aria-checked="${b.color === c.valor}" aria-label="${c.texto}" data-color="${c.valor}" style="--avatar: ${c.valor}"></button>`).join("");
+}
+$("personita-poses").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-pose]");
+  if (!b) return;
+  borradorPersonita.pose = b.dataset.pose;
+  pintarPersonita();
+});
+$("personita-colores").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-color]");
+  if (!b) return;
+  borradorPersonita.color = b.dataset.color;
+  pintarPersonita();
+});
+$("personita-nombre").addEventListener("input", (ev) => { borradorPersonita.nombre = ev.target.value; });
+$("personita-listo").addEventListener("click", () => {
+  personita.guardar(borradorPersonita);
+  history.back();
+});
+
 $("tuperfil-editar").addEventListener("click", () => {
   empezarPerfil();
   ir("perfil");
@@ -473,8 +714,10 @@ function elegirGrupo(idGrupo) {
 }
 
 document.addEventListener("click", (ev) => {
-  const b = ev.target.closest(".tarjeta, .chip-ejercicio");
-  if (!b) return;
+  const b = ev.target.closest(".tarjeta, .hoy-ejercicio, .chip-plan, .hoy-seguir");
+  if (!b || !(b.dataset.grupo || b.dataset.ejercicio)) return;
+  // Desde Hoy o Semana: el ejercicio toma el color de la disciplina de ese día.
+  if (b.dataset.disciplina && DISCIPLINAS[b.dataset.disciplina]) elegirDisciplina(b.dataset.disciplina);
   if (b.dataset.grupo) {
     elegirGrupo(b.dataset.grupo);
     ir("variantes");

@@ -15,5 +15,6 @@
 // 1.20 rediseño para usarla con el celular en la mano · 1.21 paleta y disciplinas · 1.21.1 nombre Movete Bien ·
 // 1.22 botón de modo claro u oscuro y cinco ejercicios nuevos ·
 // 1.23 preguntas sobre vos, pantalla de disciplinas y semana sugerida ·
-// 1.24 Tu perfil y datos anónimos para entender el uso (con permiso)
-export const VERSION = "1.24.0";
+// 1.24 Tu perfil y datos anónimos para entender el uso (con permiso) ·
+// 1.25 barra de abajo, Hoy con la personita, semana combinando disciplinas, cuidados y equipo
+export const VERSION = "1.25.0";

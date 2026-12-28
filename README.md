@@ -29,6 +29,11 @@ están en Gym y en Calistenia).
 
 - Se abre desde el navegador del celular, sin instalar nada.
 - El video se analiza **en el celular** (MediaPipe Pose): no se sube a ningún servidor.
+- Desde la 1.25, la app tiene una **barra de abajo** (Hoy, Semana, Progreso y Perfil).
+  **Hoy** muestra tu personita, la racha y los ejercicios del día; **Semana** combina
+  disciplinas (por ejemplo Gym + Movilidad) y deja afuera los ejercicios que cargan una zona
+  que querés cuidar o que piden equipo que no tenés. El apodo, la personita, los cuidados y
+  el equipo quedan solo en el celular.
 - Desde la 1.24, **Tu perfil** muestra las respuestas, el progreso y qué se comparte.
   Después de las preguntas, la app pide permiso para compartir **sin el nombre**
   las respuestas y el resumen de cada análisis (ejercicio, repeticiones, puntaje y
@@ -442,6 +447,8 @@ sostener unas 5 respiraciones lentas.
 - `index.html`, `css/estilos.css`: las pantallas (inicio, tutorial, análisis, resultado).
 - `js/app.js`: el recorrido entre pantallas y el resultado.
 - `js/perfil.js`: las preguntas sobre la persona, la disciplina sugerida y la semana de ejemplo.
+- `js/plan.js`: la semana combinada, los cuidados, el equipo, la racha y lo hecho hoy.
+- `js/personita.js`: la personita (apodo, pose y color), guardada solo en el celular.
 - `js/datos.js`: el permiso y el envío de datos anónimos a Supabase (solo agregar filas, nunca leer).
 - `privacidad.html`: la política de privacidad.
 - `supabase/`: la migración de las tablas `mb_eventos`, `mb_contactos` y `mb_bajas`, y las consultas para ver los números.
@@ -499,6 +506,7 @@ o si falta un módulo en el import map.
 | 1.22 | Botón para elegir modo automático, claro u oscuro; fondos en paralelas, puente de glúteos, marcha en el lugar, guerrero I y cobra |
 | 1.23 | Preguntas sobre la persona al abrir la app, pantalla para elegir la disciplina antes de los ejercicios y semana sugerida |
 | 1.24 | Tu perfil, permiso para compartir datos anónimos y email opcional, política de privacidad |
+| 1.25 | Barra de abajo, Hoy con la personita y la racha, semana combinando disciplinas, cuidados y equipo |
 
 ## Probarla en la computadora
 

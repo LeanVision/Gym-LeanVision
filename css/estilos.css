@@ -190,31 +190,6 @@ body[data-pantalla="tutorial"] .volver { background: var(--tinta); color: var(--
 }
 .disciplina-descripcion { margin: 0 0 16px; }
 
-/* La semana sugerida */
-.semana {
-  margin: 12px 0 0; padding: 14px 16px 16px; border-radius: 26px;
-  box-shadow: 0 0 0 1px var(--borde);
-  background: var(--superficie); color: var(--texto);
-}
-.semana-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 10px 0 12px; }
-.semana-dia {
-  display: flex; align-items: center; justify-content: center; height: 34px;
-  border-radius: 12px; background: var(--superficie-2); color: var(--texto-suave);
-  font-size: 12px; font-weight: 700;
-}
-.semana-dia.entrena { background: var(--color); color: var(--tinta); }
-.semana-dia.hoy { box-shadow: inset 0 0 0 2px var(--texto); color: var(--texto); }
-.semana-dia.entrena.hoy { color: var(--tinta); }
-.semana-hoy { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
-.semana-ejercicios { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip-ejercicio {
-  min-height: 40px; padding: 0 14px;
-  border: 0; border-radius: 999px;
-  background: var(--color); color: var(--tinta);
-  font: 700 14px Archivo, sans-serif; cursor: pointer;
-}
-.semana-dosis { margin: 10px 0 0; font-size: 13px; line-height: 1.35; color: var(--texto-suave); }
-
 /* Perfil: una pregunta por pantalla */
 .progreso { height: 6px; margin: 4px 0 14px; border-radius: 999px; background: var(--superficie-2); overflow: hidden; }
 .progreso span { display: block; height: 100%; border-radius: 999px; background: var(--texto); transition: width .25s; }
@@ -540,3 +515,195 @@ video.analizandose { position: fixed; left: 0; top: 0; width: 160px; height: 90p
 .texto-legal p { font-size: 15px; line-height: 1.5; margin: 0 0 12px; }
 .texto-legal a { color: inherit; font-weight: 700; }
 .texto-legal .boton-texto { display: inline-block; margin: 0; opacity: .85; }
+
+/* ---------------------------------------------------------------------------
+   1.25: barra de abajo, Hoy con la personita, Semana combinada y Tu perfil. */
+
+/* Con la barra de abajo, el contenido deja lugar para que no quede tapado. */
+body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="historial"], [data-pantalla="tuperfil"]) .app {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+.pestanas-app {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; justify-content: space-around;
+  max-width: 480px; margin: 0 auto;
+  padding: 8px 8px max(14px, env(safe-area-inset-bottom));
+  background: var(--superficie); box-shadow: 0 -1px 0 var(--borde);
+}
+.pestanas-app[hidden] { display: none; }
+.pestanas-app button {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-width: 72px; min-height: 52px; padding: 2px 0;
+  border: 0; background: none; color: var(--texto-suave);
+  font: 700 12px Archivo, sans-serif; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pestanas-app svg {
+  width: 52px; height: 30px; padding: 4px 14px; border-radius: 999px;
+  fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+}
+.pestanas-app [aria-current="page"] { color: var(--texto); }
+.pestanas-app [aria-current="page"] svg { background: var(--superficie-2); }
+
+/* La personita: el dibujo en un círculo de su color; con racha, un borde. */
+.avatar {
+  position: relative; display: grid; place-items: center; flex-shrink: 0;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: var(--avatar, var(--ejercicio)); color: var(--tinta);
+}
+.avatar svg { width: 64%; height: 64%; }
+.avatar.con-racha::after {
+  content: ""; position: absolute; inset: -5px; border-radius: 50%;
+  border: 3px solid var(--mandarina);
+}
+.avatar.grande { width: 104px; height: 104px; }
+.avatar.enorme { width: 132px; height: 132px; }
+
+/* Hoy: el encabezado con la personita, toca para ir al perfil. */
+.encabezado {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  margin: 2px 0 14px; padding: 4px 0;
+  border: 0; background: none; color: var(--texto); text-align: left; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.encabezado-texto { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.encabezado-hola {
+  font-family: Archivo, sans-serif; font-size: 21px; font-weight: 900; font-stretch: 125%;
+  line-height: 1.05; text-transform: uppercase; overflow-wrap: anywhere;
+}
+.encabezado-dato { font-size: 13px; color: var(--texto-suave); line-height: 1.3; }
+.encabezado-semana { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
+.encabezado-semana strong { font-family: Archivo, sans-serif; font-size: 22px; font-weight: 900; font-stretch: 125%; line-height: 1; }
+.encabezado-semana span { font-size: 11px; color: var(--texto-suave); font-weight: 600; }
+
+.invitacion {
+  margin: 4px 0 6px; padding: 16px; border-radius: 24px;
+  background: var(--superficie); box-shadow: 0 0 0 1px var(--borde);
+}
+.invitacion p { margin: 0 0 12px; font-size: 15px; line-height: 1.35; }
+.invitacion .boton, .boton.ancho { width: 100%; }
+
+/* La tarjeta de hoy: oscura sobre el claro (y al revés en modo oscuro). */
+.hoy {
+  margin: 0 0 4px; padding: 16px; border-radius: 28px;
+  background: var(--texto); color: var(--fondo);
+}
+.hoy-rotulo { margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
+.hoy-titulo {
+  margin: 4px 0 8px; font-family: Archivo, sans-serif; font-size: 26px; font-weight: 900; font-stretch: 125%;
+  line-height: 1; text-transform: uppercase;
+}
+.pastillas { display: flex; flex-wrap: wrap; gap: 6px; }
+.pastilla {
+  padding: 3px 10px; border-radius: 999px; background: var(--color); color: var(--tinta);
+  font-size: 12px; font-weight: 800;
+}
+.hoy-lista { list-style: none; margin: 12px 0 0; padding: 2px 12px; border-radius: 18px; background: var(--fondo); color: var(--texto); }
+.hoy-lista li + li { border-top: 1px solid var(--borde); }
+.hoy-ejercicio {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 0;
+  border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.hoy-icono {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 42px; height: 42px; border-radius: 13px; background: var(--color); color: var(--tinta);
+}
+.hoy-icono svg { width: 28px; height: 28px; }
+.hoy-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.hoy-texto strong { font-size: 15px; }
+.hoy-texto span { font-size: 13px; color: var(--texto-suave); }
+.hoy-check {
+  flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--borde);
+}
+.hecho .hoy-check, .dia-plan .hoy-check {
+  box-shadow: none;
+  background: #34C9A0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%2316212B' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+}
+.hecho .hoy-texto strong { text-decoration: line-through; opacity: .7; }
+.hoy-seguir {
+  width: 100%; margin-top: 12px; min-height: 56px; border: 0;
+  background: var(--color); color: var(--tinta);
+}
+
+/* La tira de la semana, con los colores de cada día. */
+.tira {
+  display: block; width: 100%; padding: 12px; border: 0; border-radius: 22px;
+  background: var(--superficie); box-shadow: 0 0 0 1px var(--borde); color: var(--texto);
+  text-align: left; font: inherit; cursor: pointer;
+}
+.tira-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.tira-dia { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; color: var(--texto-suave); }
+.tira-col {
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+  width: 100%; height: 46px; padding: 3px; border-radius: 12px; background: var(--superficie-2); overflow: hidden;
+}
+.tira-col i { display: block; min-height: 6px; border-radius: 5px; }
+.tira-dia.es-hoy { color: var(--texto); }
+.tira-dia.es-hoy .tira-col { outline: 2px solid var(--texto); outline-offset: 1px; }
+.tira-dia.hecho .tira-col { opacity: .5; }
+.tira-texto { display: block; margin-top: 8px; font-size: 13px; color: var(--texto-suave); line-height: 1.35; }
+
+/* Semana: la mezcla y el día por día. */
+.mezcla-tarjeta { padding: 14px; border-radius: 22px; background: var(--superficie); box-shadow: 0 0 0 1px var(--borde); }
+.mezcla-cabeza { display: flex; align-items: center; justify-content: space-between; }
+.mezcla-cabeza .boton-texto { margin: 0; padding: 4px 0; opacity: 1; font-weight: 800; }
+.mezcla-barra { display: flex; height: 12px; margin: 10px 0 8px; border-radius: 999px; overflow: hidden; }
+.mezcla-leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; font-weight: 600; }
+.mezcla-leyenda span { display: inline-flex; align-items: center; gap: 5px; }
+.mezcla-leyenda i { width: 10px; height: 10px; border-radius: 50%; }
+.dias-plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.dia-plan {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+  border-radius: 18px; background: var(--superficie); box-shadow: 0 0 0 1px var(--borde);
+}
+.dia-plan.es-hoy { box-shadow: 0 0 0 2px var(--texto); }
+.dia-plan.libre { background: none; padding: 9px 12px; }
+.dia-nombre {
+  width: 38px; flex-shrink: 0; padding-top: 2px;
+  font-family: Archivo, sans-serif; font-size: 13px; font-weight: 900; font-stretch: 125%; text-transform: uppercase;
+}
+.dia-cuerpo { flex: 1; min-width: 0; }
+.dia-cuerpo strong { font-size: 15px; }
+.dia-minutos { font-size: 13px; color: var(--texto-suave); }
+.dia-descanso { font-size: 13px; color: var(--texto-suave); padding-top: 2px; }
+.dia-ejercicios { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip-plan {
+  min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px;
+  background: color-mix(in srgb, var(--color) 28%, var(--superficie)); color: var(--texto);
+  font: 700 13px Archivo, sans-serif; cursor: pointer;
+}
+.chip-plan small { font-weight: 600; opacity: .75; }
+
+/* Tu perfil: la cabeza con la personita y las preferencias. */
+.perfil-cabeza { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 14px; text-align: center; }
+.perfil-cabeza .avatar { margin-bottom: 6px; }
+.perfil-cabeza .titulo-grande { margin: 4px 0 0; font-size: 30px; overflow-wrap: anywhere; }
+.perfil-resumen { margin: 0; font-size: 14px; color: var(--texto-suave); }
+.perfil-cabeza .boton-texto { margin-top: 4px; opacity: 1; font-weight: 800; }
+.eleccion { display: flex; flex-wrap: wrap; gap: 8px; }
+.opcion-chica {
+  min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: var(--superficie); color: var(--texto); box-shadow: 0 0 0 1px var(--borde);
+  font: 700 14px Archivo, sans-serif; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.opcion-chica[aria-pressed="true"] { background: var(--texto); color: var(--fondo); box-shadow: none; }
+.opcion-chica[style][aria-pressed="true"] { background: var(--color); color: var(--tinta); }
+
+/* Armá tu personita */
+.personita-vista { display: flex; justify-content: center; margin: 8px 0 16px; }
+.poses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pose {
+  display: grid; place-items: center; aspect-ratio: 1.15; border: 0; border-radius: 20px;
+  background: var(--superficie); color: var(--texto); box-shadow: 0 0 0 1px var(--borde); cursor: pointer;
+}
+.pose svg { width: 46px; height: 46px; }
+.pose[aria-checked="true"] { box-shadow: 0 0 0 3px var(--texto); }
+.colores { display: flex; flex-wrap: wrap; gap: 12px; }
+.color {
+  width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--avatar); cursor: pointer;
+}
+.color[aria-checked="true"] { box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px var(--texto); }
+#personita-listo { margin-top: 22px; }
