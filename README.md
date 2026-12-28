@@ -1,7 +1,9 @@
-# Técnica Gym
+# Movete Bien
 
-Web app que corrige la técnica en el gimnasio: te grabás haciendo el
-ejercicio con el celular y te dice qué corregir, repetición por repetición.
+Web app de Lean Vision que cuida tu salud mientras te movés: te grabás
+haciendo el ejercicio con el celular y te dice qué corregir, repetición por
+repetición. Sirve para el gimnasio, la calistenia, la movilidad de personas
+mayores y el yoga. Antes se llamaba Técnica Gym.
 Once ejercicios: **sentadilla**, **peso muerto**, **flexiones de brazos**,
 **estocadas**, **dominadas**, **press de banca**, **press militar**, **curl de
 bíceps**, **hip thrust**, **remo** (con barra, en polea y en máquina) y
@@ -444,6 +446,7 @@ o si falta un módulo en el import map.
 | 1.19 | Criterios revisados con fuentes: tronco de la sentadilla hasta 55°, "rodilla muy adelante" de la estocada pasa a "paso corto"; cómo poner el celular en cada ejercicio; herramienta para calibrar con muchos videos; arreglado un error que cortaba el análisis cuando en el fondo de una repetición no se veía la articulación medida |
 | 1.20 | Diseño pensado para usar con el celular en la mano: botones abajo, botón atrás del celular, tutorial en pestañas |
 | 1.21 | Paleta clara (con modo oscuro) y un color por disciplina; inicio separado en Gym, Calistenia, Movilidad y Yoga; pararse de la silla, puntas de pie, postura de la silla y perro boca abajo |
+| 1.21.1 | La app pasa a llamarse Movete Bien, con foco en la salud |
 
 ## Probarla en la computadora
 
