@@ -81,7 +81,7 @@ export function revisarRepeticion(cuadros, rep, u = UMBRALES) {
   if (medidas.codoAdelante > u.codoAdelanteMaximo) {
     problemas.push({ tipo: "codoAdelante", detalle: `El codo se fue ${medidas.codoAdelante.toFixed(0)}° adelante del cuerpo.` });
   }
-  if (medidas.codoArriba < u.codoArribaMinimo) {
+  if (medidas.codoArriba != null && medidas.codoArriba < u.codoArribaMinimo) {
     problemas.push({ tipo: "recorrido", detalle: `Arriba el codo llegó a ${medidas.codoArriba.toFixed(0)}° (conviene más de ${u.codoArribaMinimo}°).` });
   }
   if (medidas.codoAbajo > u.codoAbajoMaximo) {

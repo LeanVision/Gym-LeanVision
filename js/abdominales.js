@@ -152,7 +152,7 @@ export const abdominalCompleto = {
       duracion: cuadros[rep.fin].t - cuadros[rep.inicio].t,
     };
     const problemas = [];
-    if (medidas.elevacion < u.elevacionMinima) {
+    if (medidas.elevacion != null && medidas.elevacion < u.elevacionMinima) {
       problemas.push({ tipo: "recorrido", detalle: `El tronco subió hasta ${medidas.elevacion.toFixed(0)}° (conviene más de ${u.elevacionMinima}°).` });
     }
     if (medidas.pies != null && medidas.pies > u.piesMaximo) {
@@ -214,7 +214,7 @@ export const elevacionPiernas = {
     if (medidas.rodilla != null && medidas.rodilla > u.rodillaMaxima) {
       problemas.push({ tipo: "rodillas", detalle: `Las rodillas se doblaron ${medidas.rodilla.toFixed(0)}° (conviene menos de ${u.rodillaMaxima}°).` });
     }
-    if (medidas.elevacion < u.elevacionMinima) {
+    if (medidas.elevacion != null && medidas.elevacion < u.elevacionMinima) {
       problemas.push({ tipo: "recorrido", detalle: `Las piernas subieron hasta ${medidas.elevacion.toFixed(0)}° (conviene más de ${u.elevacionMinima}°).` });
     }
     if (medidas.bajada < u.bajadaMinima) {

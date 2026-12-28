@@ -56,3 +56,19 @@ test("si no se ven las dos piernas, avisa", () => {
   assert.equal(r.repeticiones.length, 0);
   assert.match(r.avisos.join(" "), /dos piernas/);
 });
+
+test("si en el punto más bajo no se ve la rodilla, no se rompe ni marca un error falso", () => {
+  const cuadros = serie(rep(), rep());
+  // Cuadros con cuerpo pero sin las piernas (por ejemplo, tapadas un instante)
+  // justo en el fondo de cada estocada.
+  let maximo = 0;
+  for (const c of cuadros) maximo = Math.max(maximo, c.a.rodillaDelantera);
+  for (const c of cuadros) {
+    if (c.a.rodillaDelantera >= maximo - 2) {
+      c.a = { ...c.a, rodillaDelantera: null, rodillaTrasera: null, tibiaDelantera: null };
+    }
+  }
+  const r = analizarEstocadas(cuadros);
+  assert.equal(r.repeticiones.length, 2);
+  assert.deepEqual(tipos(r), [[], []]);
+});

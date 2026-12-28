@@ -45,9 +45,10 @@ export function separarRepeticiones(cuadros, campo, u) {
   // moverse desde ahí; fondo: el máximo; fin: el mínimo siguiente.
   let valle = null, arranque = null, fondo = null, fin = null, finArranque = null;
   angulo.forEach((r, i) => {
-    // El suavizado rellena los cuadros sin cuerpo; esos no pueden ser
-    // inicio, fondo ni fin, porque no tienen ángulos para revisar.
-    if (r == null || !cuadros[i].a) return;
+    // El suavizado rellena los cuadros sin cuerpo y los cuadros en los que
+    // no se vio la articulación que se mide; esos no pueden ser inicio, fondo
+    // ni fin, porque no tienen el ángulo para revisar.
+    if (r == null || cuadros[i].a?.[campo] == null) return;
     if (fondo == null) {
       if (valle == null || r < angulo[valle]) valle = i;
       if (r <= angulo[valle] + TOLERANCIA) arranque = i;

@@ -1,0 +1,98 @@
+# Criterios, fuentes y calibración
+
+De dónde sale cada umbral de la app, qué tan respaldado está y qué falta
+validar con videos reales. Los umbrales viven en el `UMBRALES` de cada
+módulo de `js/`; la tabla completa de cada ejercicio está en el README.
+
+## Qué tan preciso mide el celular
+
+- MediaPipe (el modelo de la app) mide la cadera y la rodilla con un error
+  típico de 3–6° contra marcadores, y el tobillo peor, 5–9°: el pie se
+  pierde con el movimiento borroso de una cámara común
+  ([Bini y col., 2024](https://link.springer.com/content/pdf/10.1007/s11332-023-01075-7.pdf)).
+  Por eso un umbral a menos de ~5° de lo que hace una persona que entrena
+  bien da falsas alarmas, y los talones se revisan con el tobillo y solo con
+  la persona grande en la imagen.
+- La validez cambia con el ángulo de la cámara y conviene validarla para
+  cada ejercicio y cada vista
+  ([Baldinger y col., 2025](https://mdpi.com/1424-8220/25/3/799)). La
+  diagonal (1.15) está validada solo con abdominales.
+- La persona más grande en la imagen ayuda: desde 1.19 el tutorial dice
+  cómo poner el celular (parado o acostado) según el ejercicio.
+
+## Cambios por las fuentes (1.19)
+
+| Ejercicio | Criterio | Antes | Ahora | Por qué |
+|---|---|---|---|---|
+| Sentadilla | Tronco muy inclinado | más de 50° | más de 55° | En sentadillas profundas el tronco queda a ~44° de la vertical con barra alta y a ~49° ±6° con barra baja ([Illmeier y Rechberger, 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10143703/), con datos de Fry 1993). Con 50° caía casi la mitad de las sentadillas con barra baja bien hechas. |
+| Sentadilla | Consejo del tronco | — | Agrega que las rodillas pueden pasar las puntas | Limitar el avance de la rodilla hace inclinar más el tronco y carga mucho más la cadera y la zona lumbar (Fry 2003, en la misma revisión). |
+| Estocadas | "Rodilla muy adelante" | Rodilla muy adelante | **Paso corto** (mismo umbral, 30° de tibia) | Que la rodilla pase la punta del pie no es un error en sí. Con un paso del largo de la pierna (el recomendado) el tobillo se dobla ~3°, con medio largo ~14° ([Song y col., 2023](https://www.frontiersin.org/articles/10.3389/fbioe.2023.1277493/full)): 30° es un paso claramente corto, y el consejo ahora es alargar el paso. |
+
+## Respaldados por una fuente, sin cambios
+
+| Ejercicio | Criterio | Umbral | Fuente |
+|---|---|---|---|
+| Flexiones | Profundidad, brazos estirados arriba, cadera alineada | codo 75° / 25° / cadera ±15–20° | Protocolo de ACE: pecho a un puño del piso, codos estirados arriba, hombros y cadera alineados ([ACE](https://contentcdn.eacefitness.com/assets/certification/ace-answers/forms/pt/36_Push-up_Assessment_Protocol.pdf)). "Un puño del piso" es un codo de unos 90°: el umbral de 75° es indulgente a propósito y se puede subir a ~85° si los videos lo permiten. |
+| Estocadas | Profundidad | rodilla de adelante 75° | Con pasos de 50 a 120 % del largo de pierna la rodilla llega a 95–104° (Song y col., 2023). |
+
+El resto de los umbrales sigue siendo un punto de partida razonable, sin
+una fuente que dé el número: es lo que tiene que revisar el kinesiólogo.
+
+## Videos para calibrar
+
+El material que mejor sirve es el **Multi-View Raw Video Dataset of Seven
+Fitness Exercises with Good/Bad Form Labels** (Mendeley Data,
+[doi:10.17632/kgbb3yn47p.3](https://data.mendeley.com/datasets/kgbb3yn47p/3)),
+con licencia **CC BY 4.0** (se puede usar con fines comerciales citando a
+los autores):
+
+- Filmado **con celulares** en un gimnasio real, 26 personas.
+- Cada video, de **costado, diagonal o frente**, y marcado como **bien o mal
+  hecho**.
+- Siete ejercicios: sentadilla sin peso, flexiones, curl de bíceps alternado
+  con mancuernas, press de hombros con mancuernas, remo inclinado con
+  mancuerna, inclinación lateral con mancuerna y extensión de tríceps sobre
+  la cabeza. Los cinco primeros calibran ejercicios que ya están; los dos
+  últimos podrían ser ejercicios nuevos (la inclinación lateral, de frente).
+- Pesa 2,9 GB por carpeta (las tres carpetas tienen los mismos videos).
+
+No se suben videos al repo: se guardan aparte y al repo van solo los
+resultados.
+
+## Primera prueba con videos reales (28/12/2026)
+
+Se pasaron por la herramienta los 22 videos cortos de la carpeta "Videos GYM"
+del Drive (sentadilla, peso muerto, estocadas, flexiones y abdominales; casi
+todos videos de redes, varios con pantalla dividida o filmados desde arriba,
+así que no sirven para fijar umbrales). Los videos no se suben al repo.
+
+- **Errores que rompían el análisis:** cada video se pasó por los 17
+  ejercicios (374 análisis) y 7 terminaban en error, en estocadas, press de
+  banca, curl y los remos. Pasaba cuando en el punto más bajo de una
+  repetición no se veía la articulación medida (por ejemplo, la rodilla de
+  adelante tapada un instante). Uno era una estocada real. Ahora esos
+  cuadros no pueden ser el inicio, el fondo ni el fin de una repetición, y
+  ninguna medida vacía se toma como error. 0 errores de 374.
+- **Sentadilla con barra, de costado, hasta la paralela y con buena
+  técnica:** el tronco midió entre 49° y 56°. Con el umbral anterior (50°)
+  marcaba "tronco" en 4 de 8 repeticiones; con 55°, en 1 de 8 (la de 56°).
+
+## Cómo calibrar con muchos videos
+
+`herramientas/` corre el mismo análisis que la app, sin navegador:
+
+```bash
+pip install mediapipe   # y ffmpeg
+# 1. Poses de cada video (el mismo modelo que la app; --preciso para el modo preciso)
+for v in videos/*.mp4; do
+  python3 herramientas/poses.py "$v" --modelo pose_landmarker_full.task --salida "poses/$(basename "$v" .mp4).json"
+done
+# 2. Qué marca la app en cada uno
+node herramientas/calibrar.mjs sentadilla poses/ --medidas
+```
+
+Si el nombre del archivo dice `good`/`bien` o `bad`/`mal` (como en el
+dataset de arriba), al final cuenta qué porcentaje de repeticiones bien
+hechas marcó con algún error (falsas alarmas) y qué porcentaje de las mal
+hechas detectó. Con `--medidas` muestra la medida de cada repetición, para
+ver dónde poner cada umbral.

@@ -19,11 +19,13 @@ Desde una toma de costado, en el punto más bajo de cada repetición:
 | Error | Cómo se mide | Umbral |
 |---|---|---|
 | Poca profundidad | Ángulo del muslo con el piso | más de 15° por encima del paralelo |
-| Tronco muy inclinado | Ángulo del tronco con la vertical | más de 50° |
+| Tronco muy inclinado | Ángulo del tronco con la vertical | más de 55° |
 | Se levantan los talones | Cuánto sube el tobillo respecto de la punta del pie, comparado con la posición de pie (mediana de ±0,3 s alrededor del punto más bajo) | más de 7 % del largo de la tibia |
 | Bajada muy rápida | Tiempo desde que empieza a bajar hasta el punto más bajo | menos de 0,7 s |
 
-Los umbrales están en `js/sentadilla.js` (`UMBRALES`) y conviene que los
+Los umbrales están en `js/sentadilla.js` (`UMBRALES`). El del tronco subió
+de 50° a 55° en 1.19: con barra baja una sentadilla bien hecha llega a ~49°
+±6° (ver [docs/criterios-y-fuentes.md](docs/criterios-y-fuentes.md)). Conviene que los
 revise un profesional (kinesiólogo, entrenador) con videos reales. Las
 rodillas que se van hacia adentro sólo se ven **de frente**: queda para una
 segunda toma.
@@ -81,10 +83,13 @@ piernas. Las repeticiones se cuentan con la flexión de la rodilla de adelante.
 | Error | Cómo se mide | Umbral |
 |---|---|---|
 | Poca profundidad | Flexión de la rodilla de adelante abajo de todo | menos de 75° |
-| Rodilla muy adelante | Tibia de adelante respecto de la vertical | más de 30° |
+| Paso corto | Tibia de adelante respecto de la vertical | más de 30° |
 | Torso inclinado | Tronco respecto de la vertical abajo de todo | más de 25° |
 
-Los umbrales están en `js/estocadas.js` (`UMBRALES`). No revisa la rodilla
+Los umbrales están en `js/estocadas.js` (`UMBRALES`). Que la rodilla pase un
+poco la punta del pie no es un error: lo que se marca es la tibia muy
+inclinada, que indica un paso corto y el peso en la punta del pie (ver
+[docs/criterios-y-fuentes.md](docs/criterios-y-fuentes.md)). No revisa la rodilla
 que se va hacia adentro (no se ve de costado).
 
 ## Qué revisa en las dominadas
@@ -235,6 +240,22 @@ Calibración del encogimiento con tres videos reales (1.18.1):
   ejercicio) cuenta como apoyado: si no, aparecían repeticiones falsas de -20°
   a 4° y se perdían las siguientes.
 
+## Criterios, fuentes y calibración
+
+[docs/criterios-y-fuentes.md](docs/criterios-y-fuentes.md) dice de dónde sale
+cada umbral, qué fuentes lo respaldan, qué tan preciso mide el celular y qué
+videos públicos sirven para calibrar. `herramientas/poses.py` y
+`herramientas/calibrar.mjs` pasan muchos videos por el análisis de la app sin
+abrir el navegador y cuentan falsas alarmas y errores detectados.
+
+## Cómo filmar con el celular
+
+El tutorial de cada ejercicio dice cómo poner el celular (`orientacion` en
+`js/ejercicios.js`): **parado** (vertical) si la persona está de pie o
+colgada, **acostado** (horizontal) si está acostada o sentada con las piernas
+estiradas (flexiones, press de banca, hip thrust, remo sentado, abdominales y
+plancha). Así la persona ocupa más imagen y el modelo ubica mejor los puntos.
+
 ## Cómo se recorre el video
 
 `js/pose.js` salta por el video a 15 cuadros por segundo (`currentTime` y el
@@ -337,6 +358,8 @@ cierra y se marca como error.
 - `js/calidad.js`: si la toma sirve para corregir.
 - `js/dibujo.js`: el esqueleto sobre el video (verde = bien, rojo = con errores).
 - `js/animacion.js`: el muñequito que hace el ejercicio mientras se analiza.
+- `docs/criterios-y-fuentes.md`: de dónde sale cada umbral y cómo calibrar.
+- `herramientas/`: calibración con muchos videos, fuera del navegador.
 
 ## Versiones
 
@@ -371,6 +394,7 @@ o si falta un módulo en el import map.
 | 1.17 | Suavizado de los puntos y modo de análisis preciso |
 | 1.18 | Errores marcados en el video, ritmo por repetición e historial de sesiones |
 | 1.18.1 | Calibración de abdominales con videos reales: el encogimiento ya no revisa el cuello y cuenta repeticiones más cortas; arreglo del aviso de cuerpo entero en modo preciso |
+| 1.19 | Criterios revisados con fuentes: tronco de la sentadilla hasta 55°, "rodilla muy adelante" de la estocada pasa a "paso corto"; cómo poner el celular en cada ejercicio; herramienta para calibrar con muchos videos; arreglado un error que cortaba el análisis cuando en el fondo de una repetición no se veía la articulación medida |
 
 ## Probarla en la computadora
 

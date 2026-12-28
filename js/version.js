@@ -11,5 +11,5 @@
 // 1.14.1 arreglo para iPhone · 1.14.2 elegir videos de Archivos en iPhone ·
 // 1.15 cámara en diagonal · 1.16 hip thrust ·
 // 1.17 suavizado y modo preciso · 1.18 errores sobre el video, ritmo e historial ·
-// 1.18.1 calibración de abdominales
-export const VERSION = "1.18.1";
+// 1.18.1 calibración de abdominales · 1.19 criterios con fuentes, celular vertical u horizontal y herramienta de calibración
+export const VERSION = "1.19.0";

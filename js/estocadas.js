@@ -16,8 +16,12 @@ export const UMBRALES = {
   duracionMinimaRep: 0.6, // s
   // Profundidad: abajo de todo la rodilla de adelante debería llegar a ~90°.
   rodillaMinima: 75,
-  // Tibia de adelante respecto de la vertical: más que esto, la rodilla se
-  // fue muy adelante y el peso a la punta del pie (casi siempre, paso corto).
+  // Tibia de adelante respecto de la vertical: más que esto, el paso es corto
+  // y el peso se va a la punta del pie. Que la rodilla pase un poco la punta
+  // del pie no es un error en sí (Illmeier y Rechberger, 2023): con un paso
+  // del largo de la pierna, el recomendado, el tobillo se dobla unos 3°, y
+  // con medio largo de pierna, unos 14° (Song y col., 2023). 30° es un paso
+  // claramente corto. Ver docs/criterios-y-fuentes.md.
   tibiaMaxima: 30,
   // Torso respecto de la vertical en el punto más bajo.
   troncoMaximo: 25,
@@ -31,9 +35,9 @@ export const PROBLEMAS = {
     peso: 25,
   },
   rodillaAdelante: {
-    titulo: "Rodilla muy adelante",
+    titulo: "Paso corto",
     partes: ["tibia"],
-    consejo: "Dá un paso más largo y bajá la cadera hacia abajo, no hacia adelante: el peso en el talón de la pierna de adelante.",
+    consejo: "Dá un paso más largo, de más o menos el largo de tu pierna, y bajá la cadera hacia abajo, no hacia adelante, con el peso en todo el pie de adelante. Que la rodilla pase un poco la punta del pie no es un problema.",
     peso: 25,
   },
   tronco: {
@@ -54,11 +58,11 @@ export function revisarRepeticion(cuadros, rep, u = UMBRALES) {
     tronco: fondo.tronco,
   };
   const problemas = [];
-  if (medidas.rodillaDelantera < u.rodillaMinima) {
+  if (medidas.rodillaDelantera != null && medidas.rodillaDelantera < u.rodillaMinima) {
     problemas.push({ tipo: "profundidad", detalle: `La rodilla de adelante llegó a ${medidas.rodillaDelantera.toFixed(0)}° (conviene unos 90°).` });
   }
   if (medidas.tibiaDelantera > u.tibiaMaxima) {
-    problemas.push({ tipo: "rodillaAdelante", detalle: `La tibia de adelante se inclinó ${medidas.tibiaDelantera.toFixed(0)}° hacia adelante.` });
+    problemas.push({ tipo: "rodillaAdelante", detalle: `La tibia de adelante se inclinó ${medidas.tibiaDelantera.toFixed(0)}° hacia adelante: el peso se fue a la punta del pie.` });
   }
   if (medidas.tronco > u.troncoMaximo) {
     problemas.push({ tipo: "tronco", detalle: `El torso se inclinó ${medidas.tronco.toFixed(0)}° (conviene menos de ${u.troncoMaximo}°).` });

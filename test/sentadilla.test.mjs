@@ -96,3 +96,10 @@ test("con poca resolución no revisa los talones y avisa", () => {
   assert.deepEqual(r.repeticiones[0].problemas, []);
   assert.match(r.avisos.join(" "), /talones/);
 });
+
+test("tronco: hasta 55° es normal (barra baja); más, se marca", () => {
+  const tipos = (tronco) => analizarSentadilla(sentadillas([{ fondo: { ...BUENA, tronco } }]).map(({ t, p }) => ({ t, a: angulos(p, "der") })))
+    .repeticiones.map((r) => r.problemas.map((x) => x.tipo));
+  assert.deepEqual(tipos(52), [[]]);
+  assert.deepEqual(tipos(62), [["tronco"]]);
+});
