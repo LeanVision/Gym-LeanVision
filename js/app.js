@@ -387,7 +387,8 @@ $("permiso-si").addEventListener("click", () => {
   datos.decidir(true);
   datos.registrar("perfil", datos.datosPerfil(perfil, disciplina));
   datos.registrarApertura();
-  if (email) datos.guardarEmail(email);
+  // Si vuelve a Tu perfil, el email aparece cuando termina de guardarse.
+  if (email) datos.guardarEmail(email).then(() => { if (pantalla === "tuperfil") $("tuperfil-email").value = datos.emailGuardado() ?? ""; });
   salirDelPerfil();
 });
 $("permiso-no").addEventListener("click", () => {
