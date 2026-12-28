@@ -9,6 +9,7 @@ export const PREGUNTAS = [
   {
     id: "objetivo",
     titulo: "¿Qué querés lograr?",
+    corto: "Objetivo",
     opciones: [
       { valor: "fuerza", texto: "Ponerme más fuerte" },
       { valor: "musculo", texto: "Ganar músculo" },
@@ -20,6 +21,7 @@ export const PREGUNTAS = [
   {
     id: "edad",
     titulo: "¿Cuántos años tenés?",
+    corto: "Edad",
     opciones: [
       { valor: "menos30", texto: "Menos de 30" },
       { valor: "30a49", texto: "Entre 30 y 49" },
@@ -30,6 +32,7 @@ export const PREGUNTAS = [
   {
     id: "experiencia",
     titulo: "¿Cuánto entrenás hoy?",
+    corto: "Experiencia",
     opciones: [
       { valor: "empiezo", texto: "Recién empiezo" },
       { valor: "aveces", texto: "Entreno a veces" },
@@ -39,6 +42,7 @@ export const PREGUNTAS = [
   {
     id: "lugar",
     titulo: "¿Dónde vas a entrenar?",
+    corto: "Dónde",
     opciones: [
       { valor: "gimnasio", texto: "En un gimnasio" },
       { valor: "casa", texto: "En casa" },
@@ -48,6 +52,7 @@ export const PREGUNTAS = [
   {
     id: "dias",
     titulo: "¿Cuántos días por semana?",
+    corto: "Días por semana",
     opciones: [1, 2, 3, 4, 5, 6].map((n) => ({ valor: n, texto: n === 1 ? "1 día" : `${n} días` })),
   },
 ];

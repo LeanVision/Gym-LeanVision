@@ -14,5 +14,6 @@
 // 1.18.1 calibración de abdominales · 1.19 criterios con fuentes, celular vertical u horizontal y herramienta de calibración ·
 // 1.20 rediseño para usarla con el celular en la mano · 1.21 paleta y disciplinas · 1.21.1 nombre Movete Bien ·
 // 1.22 botón de modo claro u oscuro y cinco ejercicios nuevos ·
-// 1.23 preguntas sobre vos, pantalla de disciplinas y semana sugerida
-export const VERSION = "1.23.0";
+// 1.23 preguntas sobre vos, pantalla de disciplinas y semana sugerida ·
+// 1.24 Tu perfil y datos anónimos para entender el uso (con permiso)
+export const VERSION = "1.24.0";

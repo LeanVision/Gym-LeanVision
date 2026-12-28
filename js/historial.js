@@ -1,5 +1,6 @@
 // Historial de sesiones, guardado solo en este celular (localStorage).
-// Nada se sube a ningún lado. Si el navegador no deja guardar (modo
+// El historial no se sube: con permiso, js/datos.js manda solo un resumen
+// de cada análisis. Si el navegador no deja guardar (modo
 // privado), la app funciona igual, sin historial.
 
 const CLAVE = "historial";

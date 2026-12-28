@@ -29,6 +29,12 @@ están en Gym y en Calistenia).
 
 - Se abre desde el navegador del celular, sin instalar nada.
 - El video se analiza **en el celular** (MediaPipe Pose): no se sube a ningún servidor.
+- Desde la 1.24, **Tu perfil** muestra las respuestas, el progreso y qué se comparte.
+  Después de las preguntas, la app pide permiso para compartir **sin el nombre**
+  las respuestas y el resumen de cada análisis (ejercicio, repeticiones, puntaje y
+  tipos de error), y ofrece dejar un email para novedades. Sin permiso no se
+  manda nada. Se puede dejar de compartir y borrar lo compartido desde Tu perfil.
+  Los detalles están en `privacidad.html`; las tablas, en `supabase/`.
 - Tutorial del ejercicio: cómo se hace, qué revisamos y cómo filmarse.
 - Modo automático (como el celular), claro u oscuro: se cambia con el botón de la barra de arriba y queda guardado.
 
@@ -436,6 +442,9 @@ sostener unas 5 respiraciones lentas.
 - `index.html`, `css/estilos.css`: las pantallas (inicio, tutorial, análisis, resultado).
 - `js/app.js`: el recorrido entre pantallas y el resultado.
 - `js/perfil.js`: las preguntas sobre la persona, la disciplina sugerida y la semana de ejemplo.
+- `js/datos.js`: el permiso y el envío de datos anónimos a Supabase (solo agregar filas, nunca leer).
+- `privacidad.html`: la política de privacidad.
+- `supabase/`: la migración de las tablas `mb_eventos`, `mb_contactos` y `mb_bajas`, y las consultas para ver los números.
 - `js/ejercicios.js`: los ejercicios de la app (tutorial, errores y análisis de cada uno) y las disciplinas del inicio (`DISCIPLINAS`, con su color). Para agregar uno: su módulo de análisis, una entrada acá y sumarlo a una disciplina.
 - `js/repeticiones.js`: separa la serie en repeticiones (común a todos los ejercicios).
 - `js/pose.js`: MediaPipe Pose en el navegador; recorre el video cuadro a cuadro.
@@ -489,6 +498,7 @@ o si falta un módulo en el import map.
 | 1.21.1 | La app pasa a llamarse Movete Bien, con foco en la salud |
 | 1.22 | Botón para elegir modo automático, claro u oscuro; fondos en paralelas, puente de glúteos, marcha en el lugar, guerrero I y cobra |
 | 1.23 | Preguntas sobre la persona al abrir la app, pantalla para elegir la disciplina antes de los ejercicios y semana sugerida |
+| 1.24 | Tu perfil, permiso para compartir datos anónimos y email opcional, política de privacidad |
 
 ## Probarla en la computadora
 
