@@ -1,4 +1,7 @@
 // Pantallas de la app y el recorrido: inicio → tutorial → video → análisis → resultado.
+// Pensada para usarla con el celular en la mano, en el gimnasio: los botones
+// importantes abajo, al alcance del pulgar, y el botón "atrás" del celular
+// vuelve a la pantalla anterior (no cierra la app).
 
 import { prepararCuadros } from "./geometria.js";
 import { revisarToma } from "./calidad.js";
@@ -12,45 +15,126 @@ import { animar } from "./animacion.js";
 import { VERSION } from "./version.js";
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ["inicio", "variantes", "tutorial", "analizando", "resultado"];
+const PANTALLAS = ["inicio", "historial", "variantes", "tutorial", "analizando", "resultado"];
 const COLOR_ESQUELETO = { fuera: "#FFB5C8", bien: "#7CF2C0", conErrores: "#FF9F1C" };
-let historial = ["inicio"];
+const COLOR_FONDO = "#0D4F5C";
 let ejercicio = EJERCICIOS.sentadilla;
 let idEjercicio = "sentadilla";
+let pantalla = "inicio";
 let pararAnimacion = () => {};
 let ultimo = null; // el último video analizado, para analizarlo como otra variante
 
 document.querySelectorAll("[data-version]").forEach((e) => { e.textContent = `v${VERSION}`; });
 
-function mostrar(id, { volviendo = false } = {}) {
+// ---------------------------------------------------------------------------
+// Navegación. Cada pantalla es una entrada del historial del navegador: así
+// el botón "atrás" de Android (y el gesto de iPhone) vuelve a la anterior.
+// "analizando" se reemplaza por el resultado: no es un lugar al que volver.
+
+function mostrar(id) {
+  pantalla = id;
   for (const p of PANTALLAS) $(p).hidden = p !== id;
-  if (!volviendo && historial.at(-1) !== id) historial.push(id);
   document.body.dataset.pantalla = id;
-  $("volver").hidden = id === "inicio" || id === "analizando";
+  $("volver").hidden = id === "inicio";
+  $("ir-historial").hidden = id !== "inicio" || !leerSesiones().length;
+  // La barra del navegador toma el color de la pantalla.
+  document.querySelector('meta[name="theme-color"]').content = id === "tutorial" ? ejercicio.color : COLOR_FONDO;
   if (id !== "analizando") pararAnimacion();
-  if (id === "inicio") mostrarUltimas();
+  if (id !== "resultado") $("video").pause();
+  if (id === "inicio") mostrarInicio();
+  if (id === "historial") mostrarHistorial();
   ajustarTitulos();
   window.scrollTo(0, 0);
 }
 
-// Inicio: las últimas sesiones guardadas en el celular.
-const segundos = (s) => `${s.toFixed(1).replace(".", ",")} s`;
-function mostrarUltimas() {
-  const lista = leerSesiones().slice(0, 5);
-  $("ultimas").hidden = !lista.length;
-  $("lista-sesiones").innerHTML = lista.map((s) => `
-    <li>
-      <span><strong>${EJERCICIOS[s.ejercicio]?.nombre ?? s.nombre}</strong><br>
-        <span class="sesion-fecha">${new Date(s.fecha).toLocaleDateString("es-AR", { day: "numeric", month: "short" })} · ${s.reps} ${s.reps === 1 ? "rep" : "reps"}${s.errores?.length ? ` · ${s.errores[0]}` : ""}</span></span>
-      <span class="sesion-puntaje">${s.puntaje ?? "–"}</span>
-    </li>`).join("");
+const profundidad = () => history.state?.n ?? 0;
+function ir(id, { reemplazar = false } = {}) {
+  const estado = { pantalla: id, n: reemplazar ? profundidad() : profundidad() + 1, ejercicio: idEjercicio };
+  if (reemplazar) history.replaceState(estado, "");
+  else history.pushState(estado, "");
+  mostrar(id);
 }
+history.replaceState({ pantalla: "inicio", n: 0 }, "");
+
+addEventListener("popstate", (ev) => {
+  const estado = ev.state ?? { pantalla: "inicio", n: 0 };
+  if (pantalla === "analizando") cancelarAnalisis();
+  let destino = estado.pantalla;
+  // Hacia adelante no se vuelve a "analizando": se muestra el tutorial.
+  if (destino === "analizando") destino = "tutorial";
+  if (destino === "tutorial" && EJERCICIOS[estado.ejercicio] && !["tutorial", "resultado", "analizando"].includes(pantalla)) {
+    elegirEjercicio(estado.ejercicio);
+  }
+  mostrar(destino);
+});
+
+$("volver").addEventListener("click", () => history.back());
+$("ir-inicio").addEventListener("click", () => history.go(-profundidad()));
+$("ir-historial").addEventListener("click", () => ir("historial"));
+$("ver-historial").addEventListener("click", () => ir("historial"));
+
+// ---------------------------------------------------------------------------
+// Inicio: la última serie (para repetirla con un toque) y los ejercicios.
+
+const segundos = (s) => `${s.toFixed(1).replace(".", ",")} s`;
+const reps = (n) => `${n} ${n === 1 ? "rep" : "reps"}`;
+function cuando(fecha) {
+  const d = new Date(fecha);
+  const dias = Math.round((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 864e5);
+  if (dias === 0) return "Hoy";
+  if (dias === 1) return "Ayer";
+  return d.toLocaleDateString("es-AR", { day: "numeric", month: "short" });
+}
+const sesionesConocidas = () => leerSesiones().filter((s) => EJERCICIOS[s.ejercicio]);
+
+function mostrarInicio() {
+  const lista = sesionesConocidas();
+  const s = lista[0];
+  $("seguir").hidden = !s;
+  $("ver-historial").hidden = !lista.length;
+  $("cantidad-sesiones").textContent = lista.length;
+  if (!s) return;
+  $("seguir").style.setProperty("--color", EJERCICIOS[s.ejercicio].color);
+  $("seguir-nombre").textContent = EJERCICIOS[s.ejercicio].nombre;
+  $("seguir-dato").textContent = `${cuando(s.fecha)} · ${reps(s.reps)} · ${s.errores?.length ? s.errores[0] : "sin errores"}`;
+  $("seguir-puntaje").textContent = s.puntaje ?? "–";
+  $("seguir-boton").dataset.ejercicio = s.ejercicio;
+}
+$("seguir-boton").addEventListener("click", (ev) => {
+  elegirEjercicio(ev.currentTarget.dataset.ejercicio);
+  ir("tutorial");
+});
+
+// Historial: todas las sesiones y el mejor puntaje de cada ejercicio.
+function mostrarHistorial() {
+  const lista = sesionesConocidas();
+  const mejores = {};
+  for (const s of lista) {
+    if (s.puntaje != null && !(mejores[s.ejercicio] >= s.puntaje)) mejores[s.ejercicio] = s.puntaje;
+  }
+  $("mejores").innerHTML = Object.entries(mejores).map(([id, p]) => `
+    <span class="mejor" style="--color: ${EJERCICIOS[id].color}"><span>${EJERCICIOS[id].nombre}</span><strong>${p}</strong></span>`).join("");
+  $("mejores").hidden = !Object.keys(mejores).length;
+  $("lista-sesiones").innerHTML = lista.length ? lista.map((s) => `
+    <li><button class="sesion" data-ejercicio="${s.ejercicio}">
+      <span class="sesion-color" style="background: ${EJERCICIOS[s.ejercicio].color}"></span>
+      <span class="sesion-texto"><strong>${EJERCICIOS[s.ejercicio].nombre}</strong>
+        <span class="sesion-fecha">${cuando(s.fecha)} · ${reps(s.reps)}${s.errores?.length ? ` · ${s.errores[0]}` : ""}</span></span>
+      <span class="sesion-puntaje">${s.puntaje ?? "–"}</span>
+    </button></li>`).join("") : `<li class="vacio">Todavía no hay sesiones guardadas.</li>`;
+  $("borrar-historial").hidden = !lista.length;
+}
+$("lista-sesiones").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".sesion");
+  if (!b) return;
+  elegirEjercicio(b.dataset.ejercicio);
+  ir("tutorial");
+});
 $("borrar-historial").addEventListener("click", () => {
   if (!confirm("¿Borrar todas las sesiones guardadas en este celular?")) return;
   borrarHistorial();
-  mostrarUltimas();
+  mostrarHistorial();
 });
-mostrarUltimas();
 
 // Los títulos no cortan palabras: si una no entra en el ancho, se achica el
 // título hasta que entre (los grandes de cada pantalla y los de los recuadros).
@@ -69,6 +153,7 @@ function ajustarTitulos() {
   // En cada grilla, todos los recuadros con el tamaño del más chico.
   document.querySelectorAll(".pantalla:not([hidden]) .tarjetas").forEach((grilla) => {
     const titulos = [...grilla.querySelectorAll(".tarjeta-titulo")];
+    if (!titulos.length) return;
     const menor = Math.min(...titulos.map((h) => parseFloat(getComputedStyle(h).fontSize)));
     titulos.forEach((h) => { h.style.fontSize = `${menor}px`; });
   });
@@ -76,25 +161,16 @@ function ajustarTitulos() {
 addEventListener("resize", ajustarTitulos);
 document.fonts?.ready.then(ajustarTitulos); // la letra ancha llega después y ocupa más
 
-$("volver").addEventListener("click", () => {
-  $("video").pause();
-  historial.pop();
-  // "analizando" no es un lugar al que tenga sentido volver.
-  while (historial.at(-1) === "analizando") historial.pop();
-  mostrar(historial.at(-1) ?? "inicio", { volviendo: true });
-});
-document.querySelectorAll("[data-ir]").forEach((b) => b.addEventListener("click", () => mostrar(b.dataset.ir)));
-
-// Inicio: un bloque de color por ejercicio; los que tienen variantes
-// (abdominales) van en un solo bloque que lleva a elegir la variante.
+// Un bloque de color por ejercicio; los que tienen variantes (remo,
+// abdominales) van en un solo bloque que lleva a elegir la variante.
 const tarjeta = (dato, valor, e) => `
   <button class="tarjeta" data-${dato}="${valor}" style="background: ${e.color}">
+    <svg width="36" height="36" viewBox="${e.icono.caja}" fill="none" stroke="currentColor" stroke-width="5"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${e.icono.trazos}</svg>
     <span>
       <span class="tarjeta-titulo">${e.nombre}</span>
       <span class="tarjeta-texto">${e.resumen}</span>
     </span>
-    <svg width="58" height="58" viewBox="${e.icono.caja}" fill="none" stroke="currentColor" stroke-width="5"
-      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${e.icono.trazos}</svg>
   </button>`;
 const gruposPuestos = new Set();
 $("tarjetas").innerHTML = Object.entries(EJERCICIOS).map(([id, e]) => {
@@ -103,8 +179,6 @@ $("tarjetas").innerHTML = Object.entries(EJERCICIOS).map(([id, e]) => {
   gruposPuestos.add(e.grupo);
   return tarjeta("grupo", e.grupo, GRUPOS[e.grupo]);
 }).join("");
-
-ajustarTitulos();
 
 function elegirGrupo(idGrupo) {
   const g = GRUPOS[idGrupo];
@@ -121,14 +195,17 @@ document.addEventListener("click", (ev) => {
   if (!b) return;
   if (b.dataset.grupo) {
     elegirGrupo(b.dataset.grupo);
-    mostrar("variantes");
+    ir("variantes");
   } else {
     elegirEjercicio(b.dataset.ejercicio);
-    mostrar("tutorial");
+    ir("tutorial");
   }
 });
 
-// Tutorial: pestañas.
+// ---------------------------------------------------------------------------
+// Tutorial: lo mínimo para filmar bien arriba, la técnica en pestañas y los
+// botones de grabar abajo, siempre a la vista.
+
 const PESTANAS = ["pasos", "errores", "filmar"];
 function elegirPestana(nombre) {
   for (const p of PESTANAS) {
@@ -137,12 +214,25 @@ function elegirPestana(nombre) {
   }
 }
 PESTANAS.forEach((p) => $(`tab-${p}`).addEventListener("click", () => elegirPestana(p)));
+$("preparacion").addEventListener("click", () => {
+  elegirPestana("filmar");
+  $("tab-filmar").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+const CELULAR = {
+  vertical: { texto: "Celular parado", dibujo: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>' },
+  horizontal: { texto: "Celular acostado", dibujo: '<rect x="2.5" y="7" width="19" height="10" rx="2.5"/><path d="M18.5 11v2"/>' },
+};
 
 function elegirEjercicio(id) {
   idEjercicio = id;
   ejercicio = EJERCICIOS[id];
   document.body.style.setProperty("--ejercicio", ejercicio.color);
   $("tutorial-titulo").textContent = ejercicio.nombre;
+  $("tutorial-resumen").textContent = ejercicio.resumen;
+  const celular = CELULAR[ejercicio.orientacion] ?? CELULAR.vertical;
+  $("prep-celular").innerHTML = celular.dibujo;
+  $("prep-orientacion").textContent = celular.texto;
   $("pasos").innerHTML = ejercicio.pasos.map((p, i) => `
     <li class="${i === ejercicio.pasoClave ? "clave" : ""}"><span class="paso-numero">${i + 1}</span><span>${p}</span></li>`).join("");
   // Los errores que revisamos salen de la misma lista que usa el análisis.
@@ -157,8 +247,8 @@ elegirEjercicio("sentadilla");
 
 // Modo de análisis: rápido (por defecto) o preciso. Se recuerda en el celular.
 const NOTAS_MODO = {
-  rapido: "Rápido: tarda poco y alcanza para la mayoría de los videos.",
-  preciso: "Preciso: modelo más grande y el doble de cuadros. Más exacto en movimientos rápidos; tarda unas 4 veces más.",
+  rapido: "Tarda poco y alcanza para la mayoría de los videos.",
+  preciso: "Modelo más grande y el doble de cuadros: más exacto en movimientos rápidos, pero tarda unas 4 veces más.",
 };
 let modo = "rapido";
 try { modo = localStorage.getItem("modoAnalisis") === "preciso" ? "preciso" : "rapido"; } catch { /* sin almacenamiento */ }
@@ -171,7 +261,7 @@ function elegirModo(m) {
 document.querySelectorAll("[data-modo]").forEach((b) => b.addEventListener("click", () => elegirModo(b.dataset.modo)));
 elegirModo(modo);
 
-for (const id of ["grabar", "elegir"]) {
+for (const id of ["grabar", "elegir", "elegir-otro"]) {
   $(id).addEventListener("change", (e) => {
     const archivo = e.target.files?.[0];
     e.target.value = ""; // permite elegir el mismo archivo otra vez
@@ -179,48 +269,131 @@ for (const id of ["grabar", "elegir"]) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Analizando: etapas, porcentaje, pantalla encendida y cancelar.
+
+let enCurso = null; // { id, control } del análisis que está corriendo
+let numeroAnalisis = 0;
+let bloqueoPantalla = null;
+
+// Que el celular no apague la pantalla mientras analiza (si el navegador deja).
+async function mantenerPantalla() {
+  try { bloqueoPantalla = await navigator.wakeLock?.request("screen"); } catch { /* no se pudo, sigue igual */ }
+}
+function soltarPantalla() {
+  bloqueoPantalla?.release().catch(() => {});
+  bloqueoPantalla = null;
+}
+// El bloqueo se pierde si la app pasa a segundo plano: al volver, se pide otra vez.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && enCurso) mantenerPantalla();
+});
+
+function etapa(nombre) {
+  const orden = ["modelo", "cuadros", "reps"];
+  const actual = orden.indexOf(nombre);
+  $("etapas").querySelectorAll("li").forEach((li) => {
+    const i = orden.indexOf(li.dataset.etapa);
+    li.className = i < actual ? "hecha" : i === actual ? "actual" : "";
+  });
+}
+
+function progreso(f) {
+  const p = Math.round(f * 100);
+  $("progreso").style.width = `${p}%`;
+  $("porcentaje").textContent = `${p} %`;
+}
+
+function cancelarAnalisis() {
+  if (!enCurso) return;
+  enCurso.control.abort();
+  enCurso = null;
+  soltarPantalla();
+  pararAnimacion();
+  $("video").pause();
+}
+$("cancelar").addEventListener("click", () => {
+  cancelarAnalisis();
+  history.back();
+});
+
+// Lo que se le dice a la persona cuando algo falla (el detalle técnico queda aparte).
+function explicarError(error) {
+  if (error.sinPersona) return "No encontramos a una persona en el video.";
+  if (/leer el video|reproducir/i.test(error.message)) return "No pudimos abrir el video. Puede estar en un formato que este navegador no lee: probá grabarlo de nuevo con la cámara del celular.";
+  if (/fetch|network/i.test(error.message)) return "No pudimos descargar el modelo de análisis. Revisá la conexión a internet y probá otra vez.";
+  return "Algo falló al procesar el video en este celular.";
+}
+
 async function analizar(archivo) {
-  mostrar("analizando");
+  cancelarAnalisis();
+  const id = ++numeroAnalisis;
+  const control = new AbortController();
+  enCurso = { id, control };
+  ir("analizando", { reemplazar: pantalla === "analizando" });
+  $("analizando-trabajando").hidden = false;
+  $("analizando-error").hidden = true;
+  $("analizando-ejercicio").textContent = ejercicio.nombre;
   pararAnimacion();
   pararAnimacion = animar($("animacion"), idEjercicio);
-  $("progreso").style.width = "0%";
-  $("porcentaje").hidden = true;
-  $("estado").textContent = modo === "preciso" ? "Cargando el modelo preciso (unos 30 MB la primera vez)…" : "Cargando el modelo…";
+  progreso(0);
+  etapa("modelo");
+  $("estado").textContent = modo === "preciso" ? "La primera vez se descarga el modelo preciso (unos 30 MB)." : "";
+  mantenerPantalla();
+
   const video = $("video");
   if (video.src) URL.revokeObjectURL(video.src);
   video.src = URL.createObjectURL(archivo);
   // Mientras se analiza, el video no puede estar en una pantalla oculta: en
   // iPhone un video con display:none no carga cuadros y el análisis se
   // queda en 0 %. Se lo pasa a un lugar visible pero transparente.
-  const lugar = video.parentElement;
   document.body.append(video);
   video.classList.add("analizandose");
   try {
     const crudas = await estimarPoses(video, (f) => {
-      $("progreso").style.width = `${Math.round(f * 100)}%`;
-      $("porcentaje").hidden = false;
-      $("porcentaje").textContent = `${Math.round(f * 100)} %`;
-      $("estado").textContent = "Revisando tu movimiento cuadro por cuadro…";
-    }, modo);
+      if (enCurso?.id !== id) return;
+      etapa("cuadros");
+      $("estado").textContent = "";
+      progreso(f);
+    }, modo, control.signal);
+    if (enCurso?.id !== id) return;
+    etapa("reps");
     // Huecos cortos rellenados y temblor del modelo suavizado (ver suavizado.js).
     const poses = suavizarPoses(crudas);
     if (!poses.some((p) => p.landmarks)) {
-      throw new Error("no encontramos a nadie en el video");
+      throw Object.assign(new Error("no encontramos a nadie en el video"), { sinPersona: true });
     }
     // window.forzarVista ("2d" o "3d") es solo para las pruebas.
     const { cuadros, lado, vista } = prepararCuadros(poses, video.videoWidth, video.videoHeight, { forzar: window.forzarVista });
     ultimo = { poses, lado, cuadros, vista, toma: revisarToma(cuadros, vista), idSesion: null };
+    enCurso = null;
     analizarUltimo();
   } catch (error) {
+    if (error.name === "AbortError" || enCurso?.id !== id) return; // lo canceló la persona
     console.error(error);
-    $("estado").textContent = `No se pudo analizar el video: ${error.message}. Probá con otro archivo.`;
-    $("volver").hidden = false;
+    enCurso = null;
     pararAnimacion();
+    $("analizando-trabajando").hidden = true;
+    $("analizando-error").hidden = false;
+    $("error-texto").textContent = explicarError(error);
+    $("error-tecnico").textContent = error.message;
+    window.scrollTo(0, 0);
   } finally {
-    video.classList.remove("analizandose");
-    lugar.prepend(video);
+    if (numeroAnalisis === id) {
+      soltarPantalla();
+      video.classList.remove("analizandose");
+      document.querySelector(".reproductor").prepend(video);
+    }
   }
 }
+
+$("ver-como-filmar").addEventListener("click", () => {
+  elegirPestana("filmar");
+  history.back(); // al tutorial
+});
+
+// ---------------------------------------------------------------------------
+// Resultado.
 
 /** Analiza el último video con el ejercicio elegido (sin volver a buscar las poses). */
 function analizarUltimo() {
@@ -246,6 +419,7 @@ $("analizar-como").addEventListener("click", (ev) => {
   elegirEjercicio(ev.currentTarget.dataset.ejercicio);
   analizarUltimo();
 });
+$("otra-serie").addEventListener("click", () => history.back()); // al tutorial del mismo ejercicio
 
 function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior }) {
   const { repeticiones, principales, puntaje } = analisis;
@@ -256,21 +430,27 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
   $("resultado-ejercicio").textContent = ejercicio.nombre;
   $("puntaje").textContent = puntaje ?? "–";
   const conErrores = repeticiones.filter((r) => r.problemas.length).length;
-  $("chip-reps").textContent = ejercicio.isometrico
-    ? `${analisis.segundos} s`
-    : `${repeticiones.length} ${repeticiones.length === 1 ? "rep" : "reps"}`;
+  $("chip-reps").textContent = ejercicio.isometrico ? `${analisis.segundos} s` : reps(repeticiones.length);
   $("titulo-reps").textContent = ejercicio.isometrico ? "Tu plancha" : "Repetición por repetición";
-  $("chip-corregir").hidden = !conErrores;
-  $("chip-corregir").textContent = `${conErrores} a corregir`;
+  // Lo que salió, en palabras: sin inventar categorías que el análisis no tiene.
+  $("veredicto").textContent = !repeticiones.length ? (ejercicio.isometrico ? "Sin medición" : "Sin repeticiones")
+    : !conErrores ? "Sin errores"
+    : ejercicio.isometrico ? "Para corregir"
+    : `${conErrores} de ${repeticiones.length} para corregir`;
+  $("veredicto").classList.toggle("con-errores", conErrores > 0);
   $("resumen-texto").textContent = !repeticiones.length
     ? (ejercicio.isometrico ? ejercicio.sinRepeticiones : `No encontramos repeticiones. ${ejercicio.sinRepeticiones}`)
     : conErrores ? "" : "¡Muy bien! No encontramos errores.";
 
   // Contra las sesiones anteriores del mismo ejercicio (guardadas en el celular).
   $("comparacion").hidden = !anterior || puntaje == null;
-  if (anterior) {
-    $("comparacion").textContent = `La vez anterior: ${anterior.anterior.puntaje} · Tu mejor: ${anterior.mejor}`
-      + (puntaje > anterior.mejor ? " · ¡Nuevo récord!" : "");
+  if (anterior && puntaje != null) {
+    const diferencia = puntaje - anterior.anterior.puntaje;
+    $("comparacion").textContent = puntaje > anterior.mejor ? "¡Récord!"
+      : diferencia === 0 ? "Igual que la anterior"
+      : `${diferencia > 0 ? "+" : ""}${diferencia} vs. la anterior`;
+    $("resumen-texto").textContent = [$("resumen-texto").textContent,
+      `La vez anterior: ${anterior.anterior.puntaje}. Tu mejor: ${anterior.mejor}.`].filter(Boolean).join(" ");
   }
 
   $("avisos").hidden = toma.ok && !analisis.avisos.length;
@@ -284,10 +464,13 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
     $("analizar-como").dataset.ejercicio = otraVariante;
   }
 
-  $("consejos-principales").innerHTML = principales.slice(0, 2).map(({ tipo, veces }) => `
+  const consejos = principales.slice(0, 2);
+  $("titulo-consejos").hidden = !consejos.length;
+  $("consejos-principales").innerHTML = consejos.map(({ tipo, veces }) => `
     <div class="consejo-principal">
-      <span class="consejo-titulo">${PROBLEMAS[tipo].titulo}</span>
-      ${PROBLEMAS[tipo].consejo} <strong>(${veces} de ${repeticiones.length})</strong>
+      <span class="consejo-cabecera"><span class="consejo-titulo">${PROBLEMAS[tipo].titulo}</span>
+        <span class="consejo-veces">${veces} de ${repeticiones.length}</span></span>
+      ${PROBLEMAS[tipo].consejo}
     </div>`).join("");
 
   // La serie entera: ritmo promedio y si las últimas repeticiones empeoran.
@@ -299,9 +482,10 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
 
   const detalle = $("detalle-rep");
   detalle.hidden = true;
+  $("toca-rep").hidden = !repeticiones.length;
   $("repeticiones").innerHTML = repeticiones.map((r, i) => `
     <button class="repeticion ${r.problemas.length ? "con-errores" : ""}" data-i="${i}" aria-pressed="false">
-      ${ejercicio.isometrico ? `${analisis.segundos} s` : `Rep ${r.numero}`}<strong>${r.puntaje}</strong>
+      <span>${ejercicio.isometrico ? `${analisis.segundos} s` : `Rep ${r.numero}`}</span><strong>${r.puntaje}</strong>
     </button>`).join("");
   $("repeticiones").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
     const r = repeticiones[Number(b.dataset.i)];
@@ -313,7 +497,7 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
       + (r.problemas.length
         ? `<ul>${r.problemas.map((p) => `<li><strong>${PROBLEMAS[p.tipo].titulo}.</strong> ${p.detalle}</li>`).join("")}</ul>
            <p class="nota-video">En el video, la parte a corregir se marca en rojo.</p>`
-        : "Bien hecha.");
+        : "<p>Bien hecha.</p>");
     video.pause();
     // Al momento del error: el punto más bajo, o el final si todos sus errores se miden al terminar.
     const alFinal = r.problemas.length && r.problemas.every((p) => PROBLEMAS[p.tipo].momento === "fin");
@@ -348,6 +532,8 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
   video.onplay = bucle;
   video.onseeked = redibujar;
   video.onloadeddata = redibujar;
-  mostrar("resultado");
+  ir("resultado", { reemplazar: pantalla === "analizando" || pantalla === "resultado" });
   redibujar();
 }
+
+mostrar("inicio");

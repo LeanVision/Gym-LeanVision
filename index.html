@@ -4,38 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0D4F5C">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Técnica Gym">
   <title>Técnica Gym</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="iconos/icono-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;100,600;100,700;100,800;100,900;125,800;125,900&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=1.19.0">
+  <link rel="stylesheet" href="css/estilos.css?v=1.20.0">
   <!-- Cada módulo con la versión: así el navegador no usa archivos viejos guardados. -->
   <script type="importmap">
   {
     "imports": {
-      "./js/abdominales.js": "./js/abdominales.js?v=1.19.0",
-      "./js/animacion.js": "./js/animacion.js?v=1.19.0",
-      "./js/app.js": "./js/app.js?v=1.19.0",
-      "./js/calidad.js": "./js/calidad.js?v=1.19.0",
-      "./js/curl.js": "./js/curl.js?v=1.19.0",
-      "./js/dibujo.js": "./js/dibujo.js?v=1.19.0",
-      "./js/estocadas.js": "./js/estocadas.js?v=1.19.0",
-      "./js/dominadas.js": "./js/dominadas.js?v=1.19.0",
-      "./js/ejercicios.js": "./js/ejercicios.js?v=1.19.0",
-      "./js/flexiones.js": "./js/flexiones.js?v=1.19.0",
-      "./js/geometria.js": "./js/geometria.js?v=1.19.0",
-      "./js/historial.js": "./js/historial.js?v=1.19.0",
-      "./js/peso-muerto.js": "./js/peso-muerto.js?v=1.19.0",
-      "./js/hip-thrust.js": "./js/hip-thrust.js?v=1.19.0",
-      "./js/pose.js": "./js/pose.js?v=1.19.0",
-      "./js/press-banca.js": "./js/press-banca.js?v=1.19.0",
-      "./js/press-militar.js": "./js/press-militar.js?v=1.19.0",
-      "./js/remo.js": "./js/remo.js?v=1.19.0",
-      "./js/serie.js": "./js/serie.js?v=1.19.0",
-      "./js/repeticiones.js": "./js/repeticiones.js?v=1.19.0",
-      "./js/suavizado.js": "./js/suavizado.js?v=1.19.0",
-      "./js/sentadilla.js": "./js/sentadilla.js?v=1.19.0",
-      "./js/version.js": "./js/version.js?v=1.19.0"
+      "./js/abdominales.js": "./js/abdominales.js?v=1.20.0",
+      "./js/animacion.js": "./js/animacion.js?v=1.20.0",
+      "./js/app.js": "./js/app.js?v=1.20.0",
+      "./js/calidad.js": "./js/calidad.js?v=1.20.0",
+      "./js/curl.js": "./js/curl.js?v=1.20.0",
+      "./js/dibujo.js": "./js/dibujo.js?v=1.20.0",
+      "./js/estocadas.js": "./js/estocadas.js?v=1.20.0",
+      "./js/dominadas.js": "./js/dominadas.js?v=1.20.0",
+      "./js/ejercicios.js": "./js/ejercicios.js?v=1.20.0",
+      "./js/flexiones.js": "./js/flexiones.js?v=1.20.0",
+      "./js/geometria.js": "./js/geometria.js?v=1.20.0",
+      "./js/historial.js": "./js/historial.js?v=1.20.0",
+      "./js/peso-muerto.js": "./js/peso-muerto.js?v=1.20.0",
+      "./js/hip-thrust.js": "./js/hip-thrust.js?v=1.20.0",
+      "./js/pose.js": "./js/pose.js?v=1.20.0",
+      "./js/press-banca.js": "./js/press-banca.js?v=1.20.0",
+      "./js/press-militar.js": "./js/press-militar.js?v=1.20.0",
+      "./js/remo.js": "./js/remo.js?v=1.20.0",
+      "./js/serie.js": "./js/serie.js?v=1.20.0",
+      "./js/repeticiones.js": "./js/repeticiones.js?v=1.20.0",
+      "./js/suavizado.js": "./js/suavizado.js?v=1.20.0",
+      "./js/sentadilla.js": "./js/sentadilla.js?v=1.20.0",
+      "./js/version.js": "./js/version.js?v=1.20.0"
     }
   }
   </script>
@@ -47,7 +53,9 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
       <span class="marca" id="marca">Técnica gym</span>
-      <span class="sticker" data-version></span>
+      <button class="boton-icono" id="ir-historial" aria-label="Historial" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+      </button>
     </header>
 
     <main>
@@ -55,12 +63,30 @@
       <section id="inicio" class="pantalla">
         <h1 class="titulo-grande">Movete<br>mejor.</h1>
         <p class="intro">Grabate de costado o en diagonal. Te decimos qué corregir, repetición por repetición.</p>
-        <div class="tarjetas" id="tarjetas"></div>
-        <section class="ultimas" id="ultimas" hidden>
-          <h2 class="subtitulo">Tus últimas sesiones</h2>
-          <ul class="lista-sesiones" id="lista-sesiones"></ul>
-          <button class="boton-texto" id="borrar-historial">Borrar historial</button>
+
+        <!-- Con historial: la última sesión, para repetir con un toque. -->
+        <section class="seguir" id="seguir" hidden>
+          <p class="seguir-rotulo">Tu última serie</p>
+          <div class="seguir-fila">
+            <div>
+              <p class="seguir-nombre" id="seguir-nombre"></p>
+              <p class="seguir-dato" id="seguir-dato"></p>
+            </div>
+            <span class="seguir-puntaje" id="seguir-puntaje"></span>
+          </div>
+          <button class="boton principal" id="seguir-boton">
+            <span class="punto-rec" aria-hidden="true"></span><span id="seguir-boton-texto">Grabar otra serie</span>
+          </button>
         </section>
+
+        <h2 class="subtitulo">Elegí el ejercicio</h2>
+        <div class="tarjetas" id="tarjetas"></div>
+
+        <button class="enlace-historial" id="ver-historial" hidden>
+          <span>Ver todas tus sesiones</span>
+          <span class="enlace-cantidad" id="cantidad-sesiones"></span>
+        </button>
+
         <footer class="pie">
           <span class="privado">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -70,7 +96,16 @@
         </footer>
       </section>
 
-      <!-- Variantes (abdominales) -->
+      <!-- Historial -->
+      <section id="historial" class="pantalla" hidden>
+        <h1 class="titulo-grande">Historial</h1>
+        <p class="intro">Guardado solo en este celular. Tocá una sesión para grabar otra serie de ese ejercicio.</p>
+        <div class="mejores" id="mejores"></div>
+        <ul class="lista-sesiones" id="lista-sesiones"></ul>
+        <button class="boton-texto" id="borrar-historial">Borrar historial</button>
+      </section>
+
+      <!-- Variantes (remo y abdominales) -->
       <section id="variantes" class="pantalla" hidden>
         <h1 class="titulo-grande" id="variantes-titulo"></h1>
         <p class="intro" id="variantes-intro"></p>
@@ -81,11 +116,29 @@
       <!-- Tutorial -->
       <section id="tutorial" class="pantalla" hidden>
         <h1 class="titulo-grande" id="tutorial-titulo"></h1>
+        <p class="tutorial-resumen" id="tutorial-resumen"></p>
+
+        <!-- Lo mínimo para filmar bien, siempre a la vista. -->
+        <button class="preparacion" id="preparacion" aria-label="Cómo filmar: ver los consejos">
+          <span class="prep-item">
+            <svg id="prep-celular" viewBox="0 0 24 24" aria-hidden="true"></svg>
+            <span id="prep-orientacion"></span>
+          </span>
+          <span class="prep-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="6" r="2.2"/><path d="M7 9v6M7 15l-2 5M7 15l2 5M11 12h8M17 10l2 2-2 2"/></svg>
+            <span>De costado</span>
+          </span>
+          <span class="prep-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20V8M18 20V8M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3"/></svg>
+            <span>2 a 3 m</span>
+          </span>
+        </button>
+
         <div class="hoja">
           <div class="pestanas" role="tablist" aria-label="Secciones del tutorial">
-            <button role="tab" id="tab-pasos" aria-controls="panel-pasos" aria-selected="true">Cómo se hace</button>
-            <button role="tab" id="tab-errores" aria-controls="panel-errores" aria-selected="false">Qué revisamos</button>
-            <button role="tab" id="tab-filmar" aria-controls="panel-filmar" aria-selected="false">Filmar</button>
+            <button role="tab" id="tab-pasos" aria-controls="panel-pasos" aria-selected="true">Técnica</button>
+            <button role="tab" id="tab-errores" aria-controls="panel-errores" aria-selected="false">Qué medimos</button>
+            <button role="tab" id="tab-filmar" aria-controls="panel-filmar" aria-selected="false">Cómo filmar</button>
           </div>
 
           <div role="tabpanel" id="panel-pasos" aria-labelledby="tab-pasos">
@@ -121,80 +174,135 @@
             <ul class="consejos" id="consejos-filmacion"></ul>
           </div>
 
-          <div class="acciones">
+          <div class="ajuste-modo">
+            <p class="ajuste-titulo">Tipo de análisis</p>
             <div class="modo" role="radiogroup" aria-label="Tipo de análisis">
               <button role="radio" data-modo="rapido" aria-checked="true">Rápido</button>
               <button role="radio" data-modo="preciso" aria-checked="false">Preciso</button>
             </div>
-            <p class="nota centrada" id="modo-nota"></p>
-            <label class="boton principal">
-              <span class="punto-rec" aria-hidden="true"></span>
-              Grabar serie
-              <input type="file" accept="video/*" capture="environment" id="grabar" hidden>
-            </label>
-            <label class="boton secundario">
-              Elegir un video
-              <!-- Con las extensiones además de "video/*": en iPhone, el selector de
-                   Archivos a veces deja grises (sin poder elegir) los .mp4 si solo dice "video/*". -->
-              <input type="file" accept="video/*,.mp4,.mov,.m4v,.webm" id="elegir" hidden>
-            </label>
-            <p class="nota centrada">No reemplaza a un profesional. Si sentís dolor, pará y consultá.</p>
+            <p class="nota" id="modo-nota"></p>
           </div>
+          <p class="nota aviso-salud">No reemplaza a un profesional. Si sentís dolor, pará y consultá.</p>
+        </div>
+
+        <!-- Abajo, al alcance del pulgar. -->
+        <div class="barra-accion">
+          <label class="boton principal grabar">
+            <span class="punto-rec" aria-hidden="true"></span>
+            Grabar serie
+            <input type="file" accept="video/*" capture="environment" id="grabar" hidden>
+          </label>
+          <label class="boton secundario elegir" aria-label="Elegir un video de la galería">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4-2.5z"/></svg>
+            <span>Elegir video</span>
+            <!-- Con las extensiones además de "video/*": en iPhone, el selector de
+                 Archivos a veces deja grises (sin poder elegir) los .mp4 si solo dice "video/*". -->
+            <input type="file" accept="video/*,.mp4,.mov,.m4v,.webm" id="elegir" hidden>
+          </label>
         </div>
       </section>
 
       <!-- Analizando -->
       <section id="analizando" class="pantalla" hidden>
-        <h1 class="titulo-grande">Analizando</h1>
-        <div class="escenario">
-          <svg id="animacion" viewBox="0 0 120 100" role="img" aria-label="Un muñequito haciendo el ejercicio mientras se analiza el video"></svg>
-          <span class="sticker sticker-porcentaje" id="porcentaje" hidden></span>
+        <div id="analizando-trabajando">
+          <p class="analizando-ejercicio" id="analizando-ejercicio"></p>
+          <h1 class="titulo-grande">Analizando</h1>
+          <div class="escenario">
+            <svg id="animacion" viewBox="0 0 120 100" role="img" aria-label="Un muñequito haciendo el ejercicio mientras se analiza el video"></svg>
+          </div>
+          <div class="progreso-fila">
+            <div class="progreso"><div class="progreso-barra" id="progreso"></div></div>
+            <span class="porcentaje" id="porcentaje">0 %</span>
+          </div>
+          <ol class="etapas" id="etapas">
+            <li data-etapa="modelo">Preparando el análisis</li>
+            <li data-etapa="cuadros">Revisando tu movimiento cuadro por cuadro</li>
+            <li data-etapa="reps">Contando y puntuando las repeticiones</li>
+          </ol>
+          <p class="nota" id="estado"></p>
+          <p class="consejo-pantalla">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+            Dejá la app abierta hasta que termine.
+          </p>
+          <button class="boton secundario cancelar" id="cancelar">Cancelar</button>
         </div>
-        <div class="progreso"><div class="progreso-barra" id="progreso"></div></div>
-        <p class="nota" id="estado">Cargando el modelo…</p>
+
+        <!-- Si no se pudo analizar: qué pasó y qué probar. -->
+        <div id="analizando-error" class="error-analisis" hidden>
+          <h1 class="titulo-grande">No pudimos analizarlo</h1>
+          <p class="error-texto" id="error-texto"></p>
+          <ul class="consejos">
+            <li>Que se vea <strong>todo tu cuerpo</strong>, de la cabeza a los pies.</li>
+            <li>De <strong>costado o en diagonal</strong>, con el celular quieto.</li>
+            <li>Buena luz y <strong>solo vos</strong> en la imagen.</li>
+          </ul>
+          <details class="detalle-tecnico"><summary>Detalle técnico</summary><p id="error-tecnico"></p></details>
+          <div class="acciones">
+            <label class="boton principal">
+              Probar con otro video
+              <input type="file" accept="video/*,.mp4,.mov,.m4v,.webm" id="elegir-otro" hidden>
+            </label>
+            <button class="boton secundario" id="ver-como-filmar">Ver cómo filmar</button>
+          </div>
+        </div>
       </section>
 
       <!-- Resultado -->
       <section id="resultado" class="pantalla" hidden>
-        <div class="resumen">
-          <div>
-            <div class="puntaje" id="puntaje">–</div>
-            <div class="puntaje-texto">puntos de 100</div>
+        <div class="tarjeta-resultado">
+          <p class="resultado-ejercicio" id="resultado-ejercicio"></p>
+          <div class="resumen">
+            <div class="puntaje-bloque">
+              <div class="puntaje" id="puntaje">–</div>
+              <div class="puntaje-texto">de 100</div>
+            </div>
+            <div class="veredicto">
+              <p class="veredicto-titulo" id="veredicto"></p>
+              <div class="chips">
+                <span class="chip" id="chip-reps"></span>
+                <span class="chip chip-comparacion" id="comparacion" hidden></span>
+              </div>
+            </div>
           </div>
-          <div class="chips">
-            <span class="sticker sticker-ejercicio" id="resultado-ejercicio"></span>
-            <span class="chip" id="chip-reps"></span>
-            <span class="chip chip-alerta" id="chip-corregir" hidden></span>
-          </div>
+          <p class="resumen-texto" id="resumen-texto"></p>
         </div>
-        <p class="resumen-texto" id="resumen-texto"></p>
-        <p class="comparacion" id="comparacion" hidden></p>
+
         <div class="avisos" id="avisos" hidden></div>
         <div class="otra-variante" id="otra-variante" hidden>
           <p id="otra-variante-texto"></p>
           <button class="boton principal" id="analizar-como"></button>
         </div>
 
+        <h2 class="subtitulo" id="titulo-consejos" hidden>Para corregir</h2>
+        <div id="consejos-principales"></div>
+
+        <h2 class="subtitulo" id="titulo-reps">Repetición por repetición</h2>
         <div class="reproductor">
           <video id="video" playsinline controls muted></video>
           <canvas id="esqueleto"></canvas>
         </div>
-
-        <div id="consejos-principales"></div>
-        <div class="datos-serie" id="datos-serie" hidden></div>
-
-        <h2 class="subtitulo" id="titulo-reps">Repetición por repetición</h2>
+        <p class="nota leyenda">
+          <span class="punto punto-bien"></span>bien
+          <span class="punto punto-error"></span>a corregir
+          <span class="punto punto-marca"></span>parte a corregir
+        </p>
         <div class="repeticiones" id="repeticiones"></div>
+        <p class="nota" id="toca-rep">Tocá una repetición para verla en el video.</p>
         <div class="detalle-rep" id="detalle-rep" hidden></div>
 
-        <div class="acciones">
-          <button class="boton principal" data-ir="tutorial">Grabar otra serie</button>
-          <p class="nota centrada" data-version></p>
+        <div class="datos-serie" id="datos-serie" hidden></div>
+        <p class="nota centrada version-resultado" data-version></p>
+
+        <div class="barra-accion">
+          <button class="boton principal" id="otra-serie">
+            <span class="punto-rec" aria-hidden="true"></span>Grabar otra serie
+          </button>
+          <button class="boton secundario" id="ir-inicio" aria-label="Volver al inicio">Inicio</button>
         </div>
       </section>
     </main>
   </div>
 
-  <script type="module" src="./js/app.js?v=1.19.0"></script>
+  <script type="module" src="./js/app.js?v=1.20.0"></script>
 </body>
 </html>
