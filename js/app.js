@@ -413,7 +413,7 @@ function mostrarTira(semana) {
   $("tira").innerHTML = `
     <span class="tira-dias">${[1, 2, 3, 4, 5, 6, 0].map((n) => {
       const dia = semana.dias.find((d) => d.dia === n);
-      return `<span class="tira-dia${n === hoy ? " hoy" : ""}${hechos.has(n) ? " hecho" : ""}">
+      return `<span class="tira-dia${n === hoy ? " es-hoy" : ""}${hechos.has(n) ? " hecho" : ""}">
         <span class="tira-col">${columnas(dia)}</span>${DIA_CORTO[n]}</span>`;
     }).join("")}</span>
     <span class="tira-texto">${fuerza ? `Fuerza ${fuerza} ${fuerza === 1 ? "día" : "días"}` : `${semana.dias.length} ${semana.dias.length === 1 ? "día" : "días"}`}${complementa ? ", con movilidad o yoga para terminar" : ""}. Tocá para ver cada día.</span>`;
@@ -438,10 +438,10 @@ function mostrarPlan() {
   const fila = (n) => {
     const dia = semana.dias.find((d) => d.dia === n);
     if (!dia) {
-      return `<li class="dia-plan libre${n === hoy ? " hoy" : ""}"><span class="dia-nombre">${DIA_CORTO[n]}</span>
+      return `<li class="dia-plan libre${n === hoy ? " es-hoy" : ""}"><span class="dia-nombre">${DIA_CORTO[n]}</span>
         <span class="dia-cuerpo dia-descanso">Descanso${n === hoy ? " · una caminata suave también suma" : ""}</span></li>`;
     }
-    return `<li class="dia-plan${n === hoy ? " hoy" : ""}"><span class="dia-nombre">${DIA_CORTO[n]}</span>
+    return `<li class="dia-plan${n === hoy ? " es-hoy" : ""}"><span class="dia-nombre">${DIA_CORTO[n]}</span>
       <span class="dia-cuerpo">
         <strong>${dia.titulo}</strong><span class="dia-minutos"> · unos ${dia.minutos} min</span>
         <span class="dia-ejercicios">${dia.ejercicios.map((x) => `<button class="chip-plan" ${datosEjercicio(x)} style="--color: ${DISCIPLINAS[x.disciplina].color}">${plan.nombreDe(x.clave)} <small>${x.cuanto}</small></button>`).join("")}</span>
