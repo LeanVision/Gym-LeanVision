@@ -44,6 +44,13 @@ async function crearDetector(modelo) {
   }
 }
 
+// Lo que se lanza cuando la persona cancela el análisis.
+function cancelado() {
+  const error = new Error("Análisis cancelado");
+  error.name = "AbortError";
+  return error;
+}
+
 // Si el navegador no avisa que terminó de saltar a un cuadro en este tiempo,
 // se deja de saltar y se recorre el video reproduciéndolo.
 const ESPERA_SALTO = 4000; // ms
@@ -90,13 +97,19 @@ async function prepararVideo(video) {
  * al saltar. En cada cuadro a analizar pausa, analiza y sigue: así no se
  * saltea cuadros aunque el modelo sea lento. Sigue desde `desde` segundos.
  */
-function recorrerReproduciendo(video, resultado, desde, paso, analizarCuadro, alAvanzar) {
+function recorrerReproduciendo(video, resultado, desde, paso, analizarCuadro, alAvanzar, senal) {
   return new Promise((resolver, rechazar) => {
     let ultimo = desde - paso;
     let terminado = false;
     const seguir = () => video.play().catch((e) => rechazar(new Error(`No se pudo reproducir el video (${e.message})`)));
     const cuadro = (t) => {
       if (terminado) return;
+      if (senal?.aborted) {
+        terminado = true;
+        video.pause();
+        rechazar(cancelado());
+        return;
+      }
       esperarCuadro();
       if (t - ultimo < paso * 0.9) return;
       ultimo = t;
@@ -128,11 +141,14 @@ function recorrerReproduciendo(video, resultado, desde, paso, analizarCuadro, al
  * (landmarks = los 33 puntos normalizados, mundo = los mismos en 3D, en
  * metros; null si no se vio a nadie).
  * `alAvanzar(fraccion)` informa el progreso; `modo`: "rapido" o "preciso" (ver MODOS).
+ * `senal` (opcional, un AbortSignal): si se cancela, deja de recorrer el
+ * video y rechaza con un error de nombre "AbortError".
  */
-export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido") {
+export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido", senal = null) {
   const { modelo, cuadrosPorSegundo, escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
   detectores[modo] ??= await crearDetector(modelo);
   const detector = detectores[modo];
+  if (senal?.aborted) throw cancelado();
   await prepararVideo(video);
   const duracion = video.duration;
   const paso = 1 / cuadrosPorSegundo;
@@ -151,10 +167,11 @@ export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido")
     resultado.push({ t, landmarks: escalar(r.landmarks?.[0] ?? null), mundo: escalar(r.worldLandmarks?.[0] ?? null) });
   };
   for (let t = 0; t < duracion; t += paso) {
+    if (senal?.aborted) throw cancelado();
     video.currentTime = t;
     if (!(await esperar(video, "seeked", ESPERA_SALTO))) {
       // Este navegador no avisa al saltar: se sigue reproduciendo el video.
-      await recorrerReproduciendo(video, resultado, t, paso, analizarCuadro, alAvanzar);
+      await recorrerReproduciendo(video, resultado, t, paso, analizarCuadro, alAvanzar, senal);
       break;
     }
     analizarCuadro(t);
