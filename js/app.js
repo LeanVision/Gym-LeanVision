@@ -38,6 +38,7 @@ function mostrar(id) {
   document.body.dataset.pantalla = id;
   $("volver").hidden = id === "inicio";
   $("ir-historial").hidden = id !== "inicio" || !leerSesiones().length;
+  $("cambiar-tema").hidden = id !== "inicio" && id !== "historial";
   // La barra del navegador toma el color de la pantalla.
   document.querySelector('meta[name="theme-color"]').content = id === "tutorial" ? colorEjercicio() : colorFondo();
   if (id !== "analizando") pararAnimacion();
@@ -72,6 +73,39 @@ addEventListener("popstate", (ev) => {
 $("volver").addEventListener("click", () => history.back());
 $("ir-inicio").addEventListener("click", () => history.go(-profundidad()));
 $("ir-historial").addEventListener("click", () => ir("historial"));
+
+// Modo claro u oscuro: automático (como el celular), claro u oscuro. El
+// botón pasa de uno al otro y el elegido queda guardado (index.html lo aplica
+// antes de pintar, para que no parpadee).
+const TEMAS = ["auto", "claro", "oscuro"];
+const NOMBRE_TEMA = { auto: "automático, como el celular", claro: "claro", oscuro: "oscuro" };
+const temaElegido = () => document.documentElement.dataset.tema || "auto";
+function mostrarBotonTema() {
+  const tema = temaElegido();
+  const siguiente = TEMAS[(TEMAS.indexOf(tema) + 1) % TEMAS.length];
+  $("cambiar-tema").setAttribute("aria-label", `Tema: ${NOMBRE_TEMA[tema]}. Tocá para pasar a ${NOMBRE_TEMA[siguiente].split(",")[0]}`);
+}
+let ocultarAvisoTema = 0;
+$("cambiar-tema").addEventListener("click", () => {
+  const tema = TEMAS[(TEMAS.indexOf(temaElegido()) + 1) % TEMAS.length];
+  if (tema === "auto") delete document.documentElement.dataset.tema;
+  else document.documentElement.dataset.tema = tema;
+  try {
+    if (tema === "auto") localStorage.removeItem("tema");
+    else localStorage.setItem("tema", tema);
+  } catch { /* sin almacenamiento */ }
+  mostrarBotonTema();
+  document.querySelector('meta[name="theme-color"]').content = colorFondo();
+  const aviso = $("aviso-tema");
+  aviso.textContent = `Modo ${NOMBRE_TEMA[tema]}`;
+  aviso.hidden = false;
+  clearTimeout(ocultarAvisoTema);
+  ocultarAvisoTema = setTimeout(() => { aviso.hidden = true; }, 1800);
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
+  if (temaElegido() === "auto") document.querySelector('meta[name="theme-color"]').content = colorFondo();
+});
+mostrarBotonTema();
 $("ver-historial").addEventListener("click", () => ir("historial"));
 
 // ---------------------------------------------------------------------------

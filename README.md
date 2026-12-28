@@ -4,23 +4,26 @@ Web app de Lean Vision que cuida tu salud mientras te movés: te grabás
 haciendo el ejercicio con el celular y te dice qué corregir, repetición por
 repetición. Sirve para el gimnasio, la calistenia, la movilidad de personas
 mayores y el yoga. Antes se llamaba Técnica Gym.
-Once ejercicios: **sentadilla**, **peso muerto**, **flexiones de brazos**,
-**estocadas**, **dominadas**, **press de banca**, **press militar**, **curl de
-bíceps**, **hip thrust**, **remo** (con barra, en polea y en máquina) y
-**abdominales** (encogimiento, abdominal completo, elevación de piernas, crunch
-inverso y plancha). Diecisiete análisis contando las variantes.
+De gimnasio y calistenia: **sentadilla**, **peso muerto**, **flexiones de
+brazos**, **estocadas**, **dominadas**, **fondos en paralelas**, **press de
+banca**, **press militar**, **curl de bíceps**, **hip thrust**, **remo** (con
+barra, en polea y en máquina) y **abdominales** (encogimiento, abdominal
+completo, elevación de piernas, crunch inverso y plancha). Más cuatro de
+movilidad y cuatro posturas de yoga: veintiséis análisis contando las variantes.
 
 Desde la 1.21 el inicio separa cuatro disciplinas, cada una con su color:
 **Gym** (con barra, mancuernas y máquinas), **Calistenia** (con el peso del
-cuerpo), **Movilidad** (fuerza y equilibrio con una silla, pensado para
-personas mayores: **pararse de la silla** y **puntas de pie**) y **Yoga**
-(posturas sostenidas: **postura de la silla** y **perro boca abajo**). Un
+cuerpo), **Movilidad** (fuerza y equilibrio en casa, pensado para personas
+mayores: **pararse de la silla**, **puntas de pie**, **puente de glúteos** y
+**marcha en el lugar**) y **Yoga** (posturas sostenidas: **postura de la
+silla**, **perro boca abajo**, **guerrero I** y **cobra**). Un
 ejercicio puede estar en más de una disciplina (la sentadilla y las estocadas
 están en Gym y en Calistenia).
 
 - Se abre desde el navegador del celular, sin instalar nada.
 - El video se analiza **en el celular** (MediaPipe Pose): no se sube a ningún servidor.
 - Tutorial del ejercicio: cómo se hace, qué revisamos y cómo filmarse.
+- Modo automático (como el celular), claro u oscuro: se cambia con el botón de la barra de arriba y queda guardado.
 
 ## Qué revisa en la sentadilla
 
@@ -116,6 +119,20 @@ la vista; las repeticiones se cuentan con la flexión de codo.
 
 Los umbrales están en `js/dominadas.js` (`UMBRALES`). No revisa los hombros
 que suben hacia las orejas (las escápulas): de costado no se distingue bien.
+
+## Qué revisa en los fondos en paralelas
+
+De costado, con el celular a la altura de las barras (`js/fondos.js`). Las
+repeticiones se separan con la flexión del codo.
+
+| Error | Cómo se mide | Umbral |
+|---|---|---|
+| Poca profundidad | El hombro respecto del codo, abajo | el hombro no pasa por debajo del codo |
+| Bajás de más | Igual | más de 0,3 largos de tronco por debajo |
+| No estirás los brazos arriba | Flexión del codo entre repeticiones | más de 25° |
+| Tronco muy inclinado | Tronco respecto de la vertical, abajo | más de 40° |
+
+No revisa si los codos se abren ni si los hombros suben hacia las orejas (se ve de frente).
 
 ## Qué revisa en el press de banca
 
@@ -367,6 +384,14 @@ prevención de caídas y la prueba de pararse de la silla en 30 segundos
 | | Rodillas dobladas | Flexión de rodilla arriba | más de 25° |
 | | Cuerpo inclinado hacia la silla | Tronco respecto de la vertical | más de 20° |
 | | Bajada muy rápida | Tiempo de bajada | menos de 1 s |
+| Puente de glúteos | Subís poco la cadera | Cadera respecto de la línea hombros-rodillas, arriba | más de 20° por debajo |
+| | Arqueás la espalda | Igual | más de 15° por encima |
+| | Bajás de golpe | Desde que deja el punto más alto hasta abajo | menos de 0,8 s |
+| Marcha en el lugar | Rodilla baja | Muslo respecto de la vertical (90° = horizontal) | menos de 45° |
+| | Cuerpo inclinado | Tronco respecto de la vertical | más de 15° |
+
+La marcha cuenta cada paso de cada pierna por separado (una baja mientras la
+otra sube) y avisa si fueron menos de 20, lo que sugiere la guía.
 
 Pararse de la silla cuenta una vez cuando se para del todo, desde sentado
 (la rodilla doblada más de 65°). Usar las manos no es un error: se avisa
@@ -391,6 +416,13 @@ sostener unas 5 respiraciones lentas.
 | | Manos y pies muy cerca | Flexión de cadera | más de 135° |
 | | Espalda redondeada | Hombro respecto de la línea muñeca-cadera | más de 20° por encima |
 | | Pecho hundido | Igual | más de 25° por debajo |
+| Guerrero I | Rodilla de adelante poco doblada | Flexión de la rodilla de adelante | menos de 50° |
+| | La rodilla pasa el tobillo | Tibia de adelante respecto de la vertical | más de 20° hacia adelante |
+| | Pierna de atrás doblada | Flexión de la rodilla de atrás | más de 25° |
+| | Tronco inclinado | Tronco respecto de la vertical | más de 30° |
+| Cobra | Brazos trabados | Flexión del codo | menos de 8° |
+| | Cadera despegada | Cadera por encima de la rodilla | más de 0,25 largos de tibia |
+| | Cuello hacia atrás | Cabeza respecto de la línea cadera-hombro | más de 30° hacia atrás |
 
 ## Estructura
 
@@ -400,7 +432,7 @@ sostener unas 5 respiraciones lentas.
 - `js/repeticiones.js`: separa la serie en repeticiones (común a todos los ejercicios).
 - `js/pose.js`: MediaPipe Pose en el navegador; recorre el video cuadro a cuadro.
 - `js/geometria.js`: ángulos del cuerpo a partir de los puntos del esqueleto.
-- `js/sentadilla.js`, `js/peso-muerto.js`, `js/flexiones.js`, `js/estocadas.js`, `js/dominadas.js`, `js/press-banca.js`, `js/press-militar.js`, `js/curl.js`, `js/hip-thrust.js`, `js/remo.js`, `js/abdominales.js`, `js/movilidad.js`, `js/yoga.js`: revisan cada repetición de su ejercicio.
+- `js/sentadilla.js`, `js/peso-muerto.js`, `js/flexiones.js`, `js/estocadas.js`, `js/dominadas.js`, `js/press-banca.js`, `js/press-militar.js`, `js/curl.js`, `js/hip-thrust.js`, `js/fondos.js`, `js/remo.js`, `js/abdominales.js`, `js/movilidad.js`, `js/yoga.js`: revisan cada repetición de su ejercicio.
 - `js/suavizado.js`: rellena huecos y saca el temblor de los puntos antes de medir.
 - `js/serie.js`: el ritmo de cada repetición y el aviso de cansancio.
 - `js/historial.js`: las sesiones guardadas en el celular.
@@ -447,6 +479,7 @@ o si falta un módulo en el import map.
 | 1.20 | Diseño pensado para usar con el celular en la mano: botones abajo, botón atrás del celular, tutorial en pestañas |
 | 1.21 | Paleta clara (con modo oscuro) y un color por disciplina; inicio separado en Gym, Calistenia, Movilidad y Yoga; pararse de la silla, puntas de pie, postura de la silla y perro boca abajo |
 | 1.21.1 | La app pasa a llamarse Movete Bien, con foco en la salud |
+| 1.22 | Botón para elegir modo automático, claro u oscuro; fondos en paralelas, puente de glúteos, marcha en el lugar, guerrero I y cobra |
 
 ## Probarla en la computadora
 

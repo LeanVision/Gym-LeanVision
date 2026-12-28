@@ -1,8 +1,9 @@
 /* Movete Bien — claro y cálido, con un color por disciplina.
    Fondo arena, recuadros blancos y tipografía Archivo extra ancha para los
    títulos. Gym naranja, Calistenia amarillo, Movilidad verde, Yoga lila: el
-   color de cada pantalla es el de la disciplina elegida. Con el celular en
-   modo oscuro, el fondo y los recuadros se oscurecen y los colores quedan. */
+   color de cada pantalla es el de la disciplina elegida. En modo oscuro (el
+   del celular o el elegido con el botón de la barra), el fondo y los
+   recuadros se oscurecen y los colores quedan. */
 
 :root {
   --fondo: #F5F2EC;       /* arena */
@@ -18,8 +19,20 @@
   --ejercicio: #FF7A59;   /* color de la disciplina o del ejercicio elegido (lo pone app.js) */
   color-scheme: light dark;
 }
+/* Oscuro: el que se elige con el botón de la barra (data-tema en <html>),
+   o el del celular si todavía no se eligió ninguno. */
+:root[data-tema="oscuro"] {
+  --fondo: #10171D;
+  --superficie: #1B252E;
+  --superficie-2: #26323C;
+  --texto: #F2EEE8;
+  --texto-suave: #A9B2BA;
+  --borde: #2F3B46;
+  color-scheme: dark;
+}
+:root[data-tema="claro"] { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     --fondo: #10171D;
     --superficie: #1B252E;
     --superficie-2: #26323C;
@@ -27,6 +40,27 @@
     --texto-suave: #A9B2BA;
     --borde: #2F3B46;
   }
+}
+/* Botón de tema: muestra el modo elegido (automático, claro u oscuro). */
+.icono-tema { display: none; }
+:root:not([data-tema]) .icono-auto,
+:root[data-tema="claro"] .icono-sol,
+:root[data-tema="oscuro"] .icono-luna { display: block; }
+/* Cartelito que dice qué modo quedó al tocar el botón. */
+.aviso-tema {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--texto);
+  color: var(--fondo);
+  font-size: 0.9rem;
+  font-weight: 600;
+  z-index: 20;
+  white-space: nowrap;
 }
 
 * { box-sizing: border-box; }

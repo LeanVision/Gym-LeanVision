@@ -5,6 +5,10 @@
 // - Silla (Utkatasana): cuánto se doblan las rodillas, el tronco y los talones.
 // - Perro boca abajo (Adho Mukha Svanasana): la cadera arriba y la línea de
 //   los brazos con la espalda.
+// - Guerrero I (Virabhadrasana I): la rodilla de adelante doblada y sobre el
+//   tobillo, la pierna de atrás estirada y el tronco arriba.
+// - Cobra (Bhujangasana): el pecho arriba con la cadera apoyada, los codos
+//   apenas doblados y el cuello largo.
 //
 // Los umbrales son un punto de partida para probar con videos reales y que
 // revise un profesor de yoga. Ver docs/criterios-y-fuentes.md.
@@ -192,5 +196,133 @@ export const perro = {
       problemas.push({ tipo: "hombroHundido", detalle: `Los hombros quedaron ${medidas.lineaBrazos.toFixed(0)}° por debajo de la línea de los brazos.` });
     }
     return resultado(cuadros, tramo, problemas, medidas, perro.PROBLEMAS, avisoTiempo(medidas.segundos));
+  },
+};
+
+// ─── Guerrero I ──────────────────────────────────────────────────────────
+
+/** De pie, con una pierna adelante doblada y la otra atrás casi estirada. */
+const enGuerrero = (a) => a.rodillaDelantera != null && a.rodillaTrasera != null
+  && a.rodillaDelantera > 30 && a.rodillaDelantera < 140 && a.rodillaTrasera < 50 && a.alturaHombros > 0.8;
+
+export const guerrero = {
+  UMBRALES: {
+    quieto: 12,          // ° de la rodilla de adelante
+    rodillaMinima: 50,   // flexión de la rodilla de adelante: menos es poco doblada (la meta es ~90°)
+    tibiaMaxima: 20,     // tibia de adelante inclinada hacia adelante: la rodilla pasa el tobillo
+    traseraMaxima: 25,   // flexión de la rodilla de atrás
+    troncoMaximo: 30,    // ° respecto de la vertical
+  },
+  PROBLEMAS: {
+    poca: {
+      titulo: "Rodilla de adelante poco doblada",
+      partes: ["muslo"],
+      consejo: "Doblá la rodilla de adelante llevando el muslo hacia el paralelo con el piso, hasta donde puedas sin dolor. Si hace falta, alargá el paso.",
+      peso: 25,
+    },
+    rodillaAdelante: {
+      titulo: "La rodilla pasa el tobillo",
+      partes: ["tibia"],
+      consejo: "Cuidá la rodilla: tiene que quedar arriba del tobillo, no más adelante. Alargá un poco el paso.",
+      peso: 25,
+    },
+    piernaAtras: {
+      titulo: "Pierna de atrás doblada",
+      partes: ["muslo", "tibia"],
+      consejo: "Estirá la pierna de atrás empujando el piso con el talón, con el pie a unos 45°.",
+      peso: 20,
+    },
+    inclinado: {
+      titulo: "Tronco inclinado",
+      partes: ["tronco"],
+      consejo: "Llevá el tronco hacia arriba, con los hombros sobre la cadera y el mentón paralelo al piso.",
+      peso: 20,
+    },
+  },
+  analizar(cuadros, u = guerrero.UMBRALES) {
+    const tramo = tramoSostenido(cuadros, enGuerrero, { campo: "rodillaDelantera", quieto: u.quieto });
+    if (!tramo) return sinPostura();
+    const enPostura = cuadros.slice(tramo.inicio, tramo.fin + 1).filter((c) => c.a && enGuerrero(c.a));
+    const medidas = {
+      segundos: cuadros[tramo.fin].t - cuadros[tramo.inicio].t,
+      rodilla: percentil(valores(enPostura, "rodillaDelantera"), 50),
+      tibia: percentil(valores(enPostura, "tibiaDelantera"), 50),
+      trasera: percentil(valores(enPostura, "rodillaTrasera"), 50),
+      tronco: percentil(valores(enPostura, "tronco"), 50),
+    };
+    const problemas = [];
+    if (medidas.rodilla < u.rodillaMinima) {
+      problemas.push({ tipo: "poca", detalle: `La rodilla de adelante quedó doblada ${medidas.rodilla.toFixed(0)}° (la meta es unos 90°).` });
+    }
+    if (medidas.tibia > u.tibiaMaxima) {
+      problemas.push({ tipo: "rodillaAdelante", detalle: `La tibia de adelante se inclinó ${medidas.tibia.toFixed(0)}° hacia adelante.` });
+    }
+    if (medidas.trasera > u.traseraMaxima) {
+      problemas.push({ tipo: "piernaAtras", detalle: `La rodilla de atrás quedó doblada ${medidas.trasera.toFixed(0)}°.` });
+    }
+    if (Math.abs(medidas.tronco) > u.troncoMaximo) {
+      problemas.push({ tipo: "inclinado", detalle: `El tronco se inclinó ${Math.abs(medidas.tronco).toFixed(0)}°.` });
+    }
+    return resultado(cuadros, tramo, problemas, medidas, guerrero.PROBLEMAS, avisoTiempo(medidas.segundos));
+  },
+};
+
+// ─── Cobra ───────────────────────────────────────────────────────────────
+
+/** Boca abajo, con las piernas en el piso, las manos abajo y el pecho arriba. */
+const enCobra = (a) => a.elevacionTronco > 10 && a.elevacionTronco < 75 && Math.abs(a.tobilloSobreCadera) < 0.4
+  && a.alturaManos != null && a.alturaManos < -0.3 && a.caderaSobreRodilla < 0.6;
+
+export const cobra = {
+  UMBRALES: {
+    quieto: 10,         // ° de elevación del tronco
+    codoMinimo: 8,      // flexión del codo: menos es brazos trabados (Yoga Journal: "al menos un poco doblados")
+    caderaMaxima: 0.25, // cadera sobre la rodilla, en tibias: más es la cadera despegada
+    cuelloMaximo: 30,   // ° de la cabeza hacia atrás respecto del tronco
+  },
+  PROBLEMAS: {
+    codos: {
+      titulo: "Brazos trabados",
+      partes: ["brazo", "antebrazo"],
+      consejo: "Dejá los codos un poco doblados y cerca del cuerpo: el pecho sube con la espalda, no empujando con los brazos.",
+      peso: 20,
+    },
+    cadera: {
+      titulo: "Cadera despegada",
+      partes: ["tronco", "muslo"],
+      consejo: "Dejá la cadera y los muslos apoyados en el piso, con los empeines empujando. Si sentís la zona lumbar apretada, subí menos.",
+      peso: 25,
+    },
+    cuello: {
+      titulo: "Cuello hacia atrás",
+      partes: ["cuello"],
+      consejo: "Alargá la nuca y mirá adelante y un poco abajo: subí el esternón, no el mentón.",
+      peso: 20,
+    },
+  },
+  analizar(cuadros, u = cobra.UMBRALES) {
+    const tramo = tramoSostenido(cuadros, enCobra, { campo: "elevacionTronco", quieto: u.quieto });
+    if (!tramo) return sinPostura();
+    const enPostura = cuadros.slice(tramo.inicio, tramo.fin + 1).filter((c) => c.a && enCobra(c.a));
+    const codos = valores(enPostura, "codo");
+    const cabezas = valores(enPostura, "cabeza");
+    const medidas = {
+      segundos: cuadros[tramo.fin].t - cuadros[tramo.inicio].t,
+      tronco: percentil(valores(enPostura, "elevacionTronco"), 50),
+      codo: codos.length ? percentil(codos, 50) : null,
+      cadera: percentil(valores(enPostura, "caderaSobreRodilla"), 50),
+      cabeza: cabezas.length ? percentil(cabezas, 50) : null,
+    };
+    const problemas = [];
+    if (medidas.codo != null && medidas.codo < u.codoMinimo) {
+      problemas.push({ tipo: "codos", detalle: `Los codos quedaron casi rectos: ${medidas.codo.toFixed(0)}°.` });
+    }
+    if (medidas.cadera > u.caderaMaxima) {
+      problemas.push({ tipo: "cadera", detalle: "La cadera se despegó del piso." });
+    }
+    if (medidas.cabeza != null && medidas.cabeza < -u.cuelloMaximo) {
+      problemas.push({ tipo: "cuello", detalle: `La cabeza se fue ${(-medidas.cabeza).toFixed(0)}° hacia atrás respecto de la espalda.` });
+    }
+    return resultado(cuadros, tramo, problemas, medidas, cobra.PROBLEMAS, avisoTiempo(medidas.segundos));
   },
 };

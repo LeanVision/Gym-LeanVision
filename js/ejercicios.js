@@ -9,6 +9,7 @@ import * as dominadas from "./dominadas.js";
 import * as pressBanca from "./press-banca.js";
 import * as curl from "./curl.js";
 import * as hipThrust from "./hip-thrust.js";
+import * as fondos from "./fondos.js";
 import * as pressMilitar from "./press-militar.js";
 import * as remo from "./remo.js";
 import * as abdominales from "./abdominales.js";
@@ -368,6 +369,25 @@ export const EJERCICIOS = {
   },
 
   // ─── Movilidad (personas mayores) ───
+  fondos: {
+    nombre: "Fondos en paralelas",
+    resumen: "Profundidad · brazos · tronco",
+    icono: { caja: "0 0 60 64", trazos: '<circle cx="30" cy="8" r="5"/><path d="M30 14v20l-6 10 8 6M30 16l-6 10 8 4M12 30h36M14 30v32M46 30v32"/>' },
+    pasoClave: 3,
+    pasos: [
+      "Agarrá las barras paralelas y subí con los brazos estirados, los hombros hacia atrás y abajo, lejos de las orejas.",
+      "Doblá un poco las rodillas y cruzá los pies, con la mirada al frente y abajo.",
+      "Bajá doblando los codos, con el tronco apenas inclinado hacia adelante, hasta que los hombros queden un poco por debajo de los codos.",
+      "No bajes más que eso: más abajo se cargan mucho los hombros.",
+      "Empujá hasta estirar los brazos del todo, sin trabar de golpe los codos.",
+    ],
+    noRevisamos: "Si los codos se abren hacia los costados ni si los hombros se suben hacia las orejas: eso se ve de frente. Si te duelen los hombros, pará.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular de costado, a la altura de las barras: que se vean los hombros, los codos y las manos."],
+    sinRepeticiones: "Revisá que se vea el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
+    problemas: fondos.PROBLEMAS,
+    analizar: fondos.analizarFondos,
+  },
   pararseSilla: {
     nombre: "Pararse de la silla",
     resumen: "Pararte del todo · sentarte despacio",
@@ -408,6 +428,44 @@ export const EJERCICIOS = {
     sinRepeticiones: "Revisá que se vean bien los pies de costado y que subas los talones del piso.",
     problemas: movilidad.talones.PROBLEMAS,
     analizar: movilidad.talones.analizar,
+  },
+  puenteGluteos: {
+    nombre: "Puente de glúteos",
+    resumen: "Cadera arriba · sin arquear · bajada",
+    icono: { caja: "0 0 64 44", trazos: '<circle cx="9" cy="35" r="5"/><path d="M14 38l20-14 12 2 4 12h6M4 41h56"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Acostate boca arriba en una colchoneta, con los brazos al costado del cuerpo.",
+      "Doblá las rodillas y apoyá los pies en el piso, al ancho de la cadera y cerca de la cola.",
+      "Apretá los glúteos, empujá con los talones y subí la cadera hasta que los hombros, la cadera y las rodillas queden en una línea.",
+      "Quedate un momento arriba, sin arquear la espalda: los omóplatos siguen apoyados.",
+      "Bajá despacio. Repetí unas 15 veces, respirando normal.",
+    ],
+    noRevisamos: "Si las rodillas se abren o se juntan (eso se ve de frente). Si te duele la espalda, subí menos y apretá el abdomen; si sigue, pará.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular bajo, a unos 30-50 cm del piso, de costado: que entren los hombros, la cadera y los pies."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, acostado boca arriba, y que subas la cadera en cada repetición.",
+    problemas: movilidad.puente.PROBLEMAS,
+    analizar: movilidad.puente.analizar,
+  },
+  marcha: {
+    nombre: "Marcha en el lugar",
+    resumen: "Rodillas arriba · cuerpo derecho",
+    icono: { caja: "0 0 60 64", trazos: '<circle cx="30" cy="8" r="6"/><path d="M30 15v22l-1 24M30 37h12v16M30 20l-8 12M30 20l8 12M18 62h24"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Parate con una silla firme adelante y una pared atrás (o en un rincón), para agarrarte si perdés el equilibrio.",
+      "Los pies un poco separados, los brazos al costado y la mirada adelante.",
+      "Marchá en el lugar subiendo las rodillas hacia el techo, una y otra, sin apurarte.",
+      "Mantené el cuerpo derecho: no te tires hacia atrás para subir la rodilla.",
+      "Hacé unos 20 pasos, dos veces por día. De a poco, llegá a 30.",
+    ],
+    noRevisamos: "Si los pies se cruzan o si te apoyás en la silla: eso se ve de frente. Si sentís mareo, pará y sentate.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["De costado, a 2 o 3 metros: que se vea todo el cuerpo y las dos piernas."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado y que subas las rodillas al marchar.",
+    problemas: movilidad.marcha.PROBLEMAS,
+    analizar: movilidad.marcha.analizar,
   },
 
   // ─── Yoga ───
@@ -453,6 +511,48 @@ export const EJERCICIOS = {
     problemas: yoga.perro.PROBLEMAS,
     analizar: yoga.perro.analizar,
   },
+  guerrero: {
+    nombre: "Guerrero I",
+    resumen: "Virabhadrasana I · rodillas · tronco",
+    icono: { caja: "0 0 64 64", trazos: '<circle cx="32" cy="15" r="5"/><path d="M30 2l2 7 2-7M32 21v17M32 38l14 2v18M32 38L14 58M10 61h44"/>' },
+    isometrico: true,
+    tuPostura: "Tu postura",
+    pasoClave: 2,
+    pasos: [
+      "Desde de pie, dá un paso largo hacia atrás. El pie de atrás gira hacia afuera, a unos 45°.",
+      "Mirá con la cadera y los hombros hacia adelante.",
+      "Doblá la rodilla de adelante hasta dejarla arriba del tobillo, sin que lo pase, con la pierna de atrás estirada.",
+      "Al tomar aire, llevá los brazos hacia arriba, con el tronco derecho y el mentón paralelo al piso.",
+      "Quedate unas 5 respiraciones y cambiá de pierna.",
+    ],
+    noRevisamos: "Hacia dónde mira la cadera ni el ángulo del pie de atrás: eso se ve de frente o desde arriba. Tampoco los brazos.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["De costado, a 2 o 3 metros: que entren los dos pies, el de adelante y el de atrás."],
+    sinRepeticiones: "No encontramos la postura sostenida más de 3 segundos. Revisá que se vea todo el cuerpo de costado, con una pierna adelante doblada y la otra atrás.",
+    problemas: yoga.guerrero.PROBLEMAS,
+    analizar: yoga.guerrero.analizar,
+  },
+  cobra: {
+    nombre: "Cobra",
+    resumen: "Bhujangasana · cadera · codos · cuello",
+    icono: { caja: "0 0 64 44", trazos: '<circle cx="48" cy="12" r="5"/><path d="M44 18L30 38H6M44 18l2 12-4 8M4 41h56"/>' },
+    isometrico: true,
+    tuPostura: "Tu postura",
+    pasoClave: 2,
+    pasos: [
+      "Acostate boca abajo, con los pies al ancho de la cadera y los empeines apoyados.",
+      "Apoyá las manos debajo de los hombros o un poco más adelante, con los codos pegados al cuerpo.",
+      "Al tomar aire, empujá con las manos y subí el pecho, con la cadera y los muslos en el piso y los codos un poco doblados.",
+      "Hombros lejos de las orejas y la nuca larga: mirá adelante y un poco abajo, sin tirar la cabeza hacia atrás.",
+      "Si sentís la zona lumbar apretada, subí menos. Quedate unas 5 respiraciones y bajá despacio.",
+    ],
+    noRevisamos: "La forma de la columna punto por punto (el modelo no tiene puntos en la espalda) ni si los glúteos están relajados.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular bajo, a unos 30-50 cm del piso y a 2 o 3 metros, de costado: que entren la cabeza y los pies."],
+    sinRepeticiones: "No encontramos la postura sostenida más de 3 segundos. Revisá que se vea todo el cuerpo de costado, boca abajo y con el pecho arriba.",
+    problemas: yoga.cobra.PROBLEMAS,
+    analizar: yoga.cobra.analizar,
+  },
 };
 
 // Grupos de ejercicios con variantes: en el inicio se ven como una sola
@@ -492,19 +592,19 @@ export const DISCIPLINAS = {
     nombre: "Calistenia",
     descripcion: "Con el peso de tu cuerpo.",
     color: "#FFB627",
-    ejercicios: ["flexiones", "dominadas", "abdominales", "sentadilla", "estocadas"],
+    ejercicios: ["flexiones", "dominadas", "fondos", "abdominales", "sentadilla", "estocadas"],
   },
   movilidad: {
     nombre: "Movilidad",
-    descripcion: "Fuerza y equilibrio con una silla, pensado para personas mayores.",
+    descripcion: "Fuerza y equilibrio en casa, pensado para personas mayores.",
     color: "#34C9A0",
-    ejercicios: ["pararseSilla", "talones"],
+    ejercicios: ["pararseSilla", "talones", "puenteGluteos", "marcha"],
   },
   yoga: {
     nombre: "Yoga",
     descripcion: "Posturas que se sostienen: miramos la alineación y el tiempo.",
     color: "#B49CFF",
-    ejercicios: ["sillaYoga", "perroBocaAbajo"],
+    ejercicios: ["sillaYoga", "perroBocaAbajo", "guerrero", "cobra"],
   },
 };
 

@@ -396,6 +396,100 @@ const FIGURAS = {
       };
     },
   },
+  fondos: {
+    // Fondos en paralelas: las manos fijas en las barras; baja y sube el cuerpo.
+    caja: "0 -6 120 106",
+    arriba: { hx: 60, hy: 13.2, inc: 4 },
+    abajo: { hx: 57, hy: 33, inc: 22 },
+    figura: (p) => {
+      const barras = 44;
+      const mano = [60, barras];
+      const hombro = [p.hx, p.hy];
+      const codo = articulacion(hombro, mano, L.brazo, L.antebrazo, [-1, 0]);
+      const cadera = polar(hombro, L.tronco, -90 - p.inc);
+      const rodilla = polar(cadera, L.muslo, -95 - p.inc * 0.5);
+      const tobillo = polar(rodilla, L.tibia, 195);
+      return {
+        muebles: [[[48, barras], [74, barras]], [[72, barras], [72, PISO]]],
+        lineas: [[hombro, cadera, rodilla, tobillo], [hombro, codo, mano], [hombro, polar(hombro, L.cuello - L.cabeza, 90 - p.inc)]],
+        cabeza: polar(hombro, L.cuello, 90 - p.inc),
+      };
+    },
+  },
+  puenteGluteos: {
+    // Acostado boca arriba, los hombros y los pies en el piso: sube y baja la cadera.
+    arriba: { cy: 73 },
+    abajo: { cy: PISO - 4 },
+    figura: (p) => {
+      const suelo = PISO - 3;
+      const cadera = [52, p.cy];
+      const hombro = [cadera[0] - Math.sqrt(Math.max(0, L.tronco ** 2 - (suelo - p.cy) ** 2)), suelo];
+      const tobillo = [80, suelo];
+      const rodilla = articulacion(cadera, tobillo, L.muslo, L.tibia, [0.2, -1]);
+      return {
+        lineas: [[[hombro[0] + 18, PISO - 1], hombro, cadera, rodilla, tobillo, [tobillo[0] + 7, PISO]], [hombro, [hombro[0] - (L.cuello - L.cabeza), suelo - 1]]],
+        cabeza: [hombro[0] - L.cuello, PISO - L.cabeza],
+      };
+    },
+  },
+  marcha: {
+    // Marcha en el lugar: sube una rodilla y después la otra, con los brazos acompañando.
+    arriba: { f: 0 },
+    abajo: { f: 1 },
+    figura: (p) => {
+      const a = Math.max(0, Math.sin(2 * Math.PI * p.f)), b = Math.max(0, -Math.sin(2 * Math.PI * p.f));
+      const cadera = [58, 51];
+      const t = torso(cadera, 90, 90);
+      const pierna = (e) => {
+        if (e < 0.05) return piernaDePie(cadera, [59, PISO - 3]);
+        const rodilla = polar(cadera, L.muslo, -90 + e * 80);
+        const tobillo = polar(rodilla, L.tibia, -95);
+        return [cadera, rodilla, tobillo, [tobillo[0] + 7, tobillo[1] + 2]];
+      };
+      return {
+        lineas: [pierna(a), pierna(b), t.hueso, brazoRecto(t.hombro, -90 + (b - a) * 35), brazoRecto(t.hombro, -90 + (a - b) * 35)],
+        cabeza: t.cabeza,
+      };
+    },
+  },
+  guerrero: {
+    // Guerrero I: la rodilla de adelante doblada, la pierna de atrás estirada y los brazos arriba; sólo respira.
+    arriba: { cy: 70.5, brazos: 52 },
+    abajo: { cy: 71.5, brazos: 48 },
+    figura: (p) => {
+      const cadera = [56, p.cy];
+      const t = torso(cadera, 90, 90);
+      const delante = [78, PISO - 3];
+      const atras = [20, PISO - 3];
+      return {
+        lineas: [
+          [cadera, articulacion(cadera, delante, L.muslo, L.tibia, [1, -0.3]), delante, [delante[0] + 8, PISO]],
+          [cadera, articulacion(cadera, atras, L.muslo, L.tibia, [0, -1]), atras, [atras[0] + 5, PISO]],
+          t.hueso,
+          brazoRecto(t.hombro, p.brazos),
+        ],
+        cabeza: t.cabeza,
+      };
+    },
+  },
+  cobra: {
+    // Cobra: boca abajo, la cadera apoyada y el pecho arriba con los codos doblados; sólo respira.
+    arriba: { tronco: 33 },
+    abajo: { tronco: 30 },
+    figura: (p) => {
+      const tobillo = [12, PISO - 2];
+      const rodilla = [34, PISO - 3];
+      const cadera = [56, PISO - 4];
+      const hombro = polar(cadera, L.tronco, p.tronco);
+      const mano = [hombro[0] + 2, PISO - 1];
+      const codo = articulacion(hombro, mano, L.brazo, L.antebrazo, [-1, 0]);
+      const g = p.tronco + 40;
+      return {
+        lineas: [[[tobillo[0] - 6, PISO], tobillo, rodilla, cadera, hombro, polar(hombro, L.cuello - L.cabeza, g)], [hombro, codo, mano]],
+        cabeza: polar(hombro, L.cuello, g),
+      };
+    },
+  },
   plancha: {
     // Quieta, apoyada en los antebrazos; sólo respira (la cabeza apenas se mueve).
     arriba: { cuerpo: 10.1, cuello: 9 },
@@ -416,8 +510,8 @@ const FIGURAS = {
 
 // La animación arranca en la primera postura: de pie (o arriba) en casi
 // todos; el encogimiento, el abdominal completo y la elevación de piernas
-// empiezan acostados, y pararse de la silla empieza sentado.
-const ORDEN = { pararseSilla: ["abajo", "arriba"], dominadas: ["abajo", "arriba"], hipThrust: ["abajo", "arriba"], encogimiento: ["abajo", "arriba"], abdominalCompleto: ["abajo", "arriba"], elevacionPiernas: ["abajo", "arriba"] };
+// empiezan acostados (y el puente), y pararse de la silla empieza sentado.
+const ORDEN = { pararseSilla: ["abajo", "arriba"], puenteGluteos: ["abajo", "arriba"], dominadas: ["abajo", "arriba"], hipThrust: ["abajo", "arriba"], encogimiento: ["abajo", "arriba"], abdominalCompleto: ["abajo", "arriba"], elevacionPiernas: ["abajo", "arriba"] };
 
 function interpolar(a, b, f) {
   const r = {};
