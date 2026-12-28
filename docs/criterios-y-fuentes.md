@@ -70,6 +70,26 @@ videos reales. Yoga Journal no habla de la pierna de atrás estirada ni del
 tronco derecho en el guerrero I (dice que el pecho va un poco adelante de la
 pelvis), así que esos dos umbrales son amplios.
 
+## Perfil y semana sugerida (1.23)
+
+Las series, repeticiones y tiempos de la semana sugerida (`js/perfil.js`)
+siguen el resumen de las recomendaciones del ACSM de la Universidad de Nuevo
+México (https://www.unm.edu/~lkravitz/Article%20folder/ACSMGuidelinesUNM.pdf):
+
+- Fuerza: cada grupo muscular 2 o 3 días por semana, con 48 horas de descanso
+  entre sesiones de los mismos músculos.
+- Principiantes, personas mayores y Movilidad: 1 o 2 series de 10 a 15
+  repeticiones, con poco peso.
+- Quien ya entrena (Gym y Calistenia): 2 a 4 series de 8 a 12 repeticiones,
+  con 2 o 3 minutos de descanso entre series.
+- Yoga: sostener cada postura entre 10 y 30 segundos, y entre 30 y 60 a partir
+  de los 65.
+
+La disciplina sugerida es una regla simple, sin fuente clínica: flexibilidad
+lleva a Yoga; 65 o más, a Movilidad; moverse mejor o mantenerse activo entre los
+50 y los 64, a Movilidad; fuerza o músculo, a Gym si entrena en un gimnasio y
+a Calistenia si no.
+
 ## Videos para calibrar
 
 El material que mejor sirve es el **Multi-View Raw Video Dataset of Seven

@@ -11,7 +11,14 @@ barra, en polea y en máquina) y **abdominales** (encogimiento, abdominal
 completo, elevación de piernas, crunch inverso y plancha). Más cuatro de
 movilidad y cuatro posturas de yoga: veintiséis análisis contando las variantes.
 
-Desde la 1.21 el inicio separa cuatro disciplinas, cada una con su color:
+La primera vez que se abre, la app hace cinco preguntas cortas (qué querés
+lograr, tu edad, cuánto entrenás, dónde y cuántos días por semana). Con eso
+sugiere una disciplina y arma una semana de ejemplo: qué días, qué ejercicios
+toca hoy y cuántas series o segundos hacer. Las respuestas quedan solo en el
+celular, se pueden saltear y se cambian desde el inicio.
+
+Desde la 1.23 el inicio es la pantalla para elegir la disciplina, y cada una
+abre la pantalla con sus ejercicios. Desde la 1.21 hay cuatro disciplinas, cada una con su color:
 **Gym** (con barra, mancuernas y máquinas), **Calistenia** (con el peso del
 cuerpo), **Movilidad** (fuerza y equilibrio en casa, pensado para personas
 mayores: **pararse de la silla**, **puntas de pie**, **puente de glúteos** y
@@ -428,6 +435,7 @@ sostener unas 5 respiraciones lentas.
 
 - `index.html`, `css/estilos.css`: las pantallas (inicio, tutorial, análisis, resultado).
 - `js/app.js`: el recorrido entre pantallas y el resultado.
+- `js/perfil.js`: las preguntas sobre la persona, la disciplina sugerida y la semana de ejemplo.
 - `js/ejercicios.js`: los ejercicios de la app (tutorial, errores y análisis de cada uno) y las disciplinas del inicio (`DISCIPLINAS`, con su color). Para agregar uno: su módulo de análisis, una entrada acá y sumarlo a una disciplina.
 - `js/repeticiones.js`: separa la serie en repeticiones (común a todos los ejercicios).
 - `js/pose.js`: MediaPipe Pose en el navegador; recorre el video cuadro a cuadro.
@@ -480,6 +488,7 @@ o si falta un módulo en el import map.
 | 1.21 | Paleta clara (con modo oscuro) y un color por disciplina; inicio separado en Gym, Calistenia, Movilidad y Yoga; pararse de la silla, puntas de pie, postura de la silla y perro boca abajo |
 | 1.21.1 | La app pasa a llamarse Movete Bien, con foco en la salud |
 | 1.22 | Botón para elegir modo automático, claro u oscuro; fondos en paralelas, puente de glúteos, marcha en el lugar, guerrero I y cobra |
+| 1.23 | Preguntas sobre la persona al abrir la app, pantalla para elegir la disciplina antes de los ejercicios y semana sugerida |
 
 ## Probarla en la computadora
 
