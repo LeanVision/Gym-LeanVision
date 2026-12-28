@@ -59,6 +59,24 @@ los autores):
 No se suben videos al repo: se guardan aparte y al repo van solo los
 resultados.
 
+## Primera prueba con videos reales (28/12/2026)
+
+Se pasaron por la herramienta los 22 videos cortos de la carpeta "Videos GYM"
+del Drive (sentadilla, peso muerto, estocadas, flexiones y abdominales; casi
+todos videos de redes, varios con pantalla dividida o filmados desde arriba,
+así que no sirven para fijar umbrales). Los videos no se suben al repo.
+
+- **Errores que rompían el análisis:** cada video se pasó por los 17
+  ejercicios (374 análisis) y 7 terminaban en error, en estocadas, press de
+  banca, curl y los remos. Pasaba cuando en el punto más bajo de una
+  repetición no se veía la articulación medida (por ejemplo, la rodilla de
+  adelante tapada un instante). Uno era una estocada real. Ahora esos
+  cuadros no pueden ser el inicio, el fondo ni el fin de una repetición, y
+  ninguna medida vacía se toma como error. 0 errores de 374.
+- **Sentadilla con barra, de costado, hasta la paralela y con buena
+  técnica:** el tronco midió entre 49° y 56°. Con el umbral anterior (50°)
+  marcaba "tronco" en 4 de 8 repeticiones; con 55°, en 1 de 8 (la de 56°).
+
 ## Cómo calibrar con muchos videos
 
 `herramientas/` corre el mismo análisis que la app, sin navegador:

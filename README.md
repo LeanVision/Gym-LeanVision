@@ -394,7 +394,7 @@ o si falta un módulo en el import map.
 | 1.17 | Suavizado de los puntos y modo de análisis preciso |
 | 1.18 | Errores marcados en el video, ritmo por repetición e historial de sesiones |
 | 1.18.1 | Calibración de abdominales con videos reales: el encogimiento ya no revisa el cuello y cuenta repeticiones más cortas; arreglo del aviso de cuerpo entero en modo preciso |
-| 1.19 | Criterios revisados con fuentes: tronco de la sentadilla hasta 55°, "rodilla muy adelante" de la estocada pasa a "paso corto"; cómo poner el celular en cada ejercicio; herramienta para calibrar con muchos videos |
+| 1.19 | Criterios revisados con fuentes: tronco de la sentadilla hasta 55°, "rodilla muy adelante" de la estocada pasa a "paso corto"; cómo poner el celular en cada ejercicio; herramienta para calibrar con muchos videos; arreglado un error que cortaba el análisis cuando en el fondo de una repetición no se veía la articulación medida |
 
 ## Probarla en la computadora
 

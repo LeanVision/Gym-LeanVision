@@ -58,7 +58,7 @@ export function revisarRepeticion(cuadros, rep, u = UMBRALES) {
     tronco: fondo.tronco,
   };
   const problemas = [];
-  if (medidas.rodillaDelantera < u.rodillaMinima) {
+  if (medidas.rodillaDelantera != null && medidas.rodillaDelantera < u.rodillaMinima) {
     problemas.push({ tipo: "profundidad", detalle: `La rodilla de adelante llegó a ${medidas.rodillaDelantera.toFixed(0)}° (conviene unos 90°).` });
   }
   if (medidas.tibiaDelantera > u.tibiaMaxima) {

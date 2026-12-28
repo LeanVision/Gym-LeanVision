@@ -47,7 +47,7 @@ const PROBLEMAS_COMUNES = {
 function revisarComunes(cuadros, rep, u) {
   const medidas = { codo: cuadros[rep.fondo].a.codo, codoAbajo: cuadros[rep.fin].a.codo };
   const problemas = [];
-  if (medidas.codo < u.codoMinimo) {
+  if (medidas.codo != null && medidas.codo < u.codoMinimo) {
     problemas.push({ tipo: "recorrido", detalle: `Los codos llegaron a ${medidas.codo.toFixed(0)}° (conviene unos 90° o más).` });
   }
   if (medidas.codoAbajo > u.codoAbajoMaximo) {

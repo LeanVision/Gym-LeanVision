@@ -69,7 +69,7 @@ export function revisarRepeticion(cuadros, rep, u = UMBRALES) {
   if (medidas.cola != null && medidas.cola > u.colaMaxima) {
     problemas.push({ tipo: "cola", detalle: "La cadera se despegó del banco." });
   }
-  if (medidas.codo < u.codoMinimo) {
+  if (medidas.codo != null && medidas.codo < u.codoMinimo) {
     problemas.push({ tipo: "profundidad", detalle: `Los codos llegaron a ${medidas.codo.toFixed(0)}° (conviene unos 90°, con la barra en el pecho).` });
   }
   if (medidas.codoArriba > u.codoArribaMaximo) {

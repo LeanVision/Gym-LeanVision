@@ -105,7 +105,7 @@ export function revisarRepeticion(cuadros, rep, hasta, u = UMBRALES) {
   }
   if (medidas.rodilla > u.rodillaMaxima) {
     problemas.push({ tipo: "caderaBaja", detalle: `Las rodillas se flexionaron ${medidas.rodilla.toFixed(0)}° (conviene menos de ${u.rodillaMaxima}°).` });
-  } else if (medidas.rodilla < u.rodillaMinima) {
+  } else if (medidas.rodilla != null && medidas.rodilla < u.rodillaMinima) {
     problemas.push({ tipo: "piernasRectas", detalle: `Las rodillas casi no se flexionaron (${medidas.rodilla.toFixed(0)}°).` });
   }
   if (medidas.troncoArriba != null && medidas.troncoArriba < u.troncoAtrasMaximo) {
