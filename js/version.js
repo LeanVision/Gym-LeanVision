@@ -13,4 +13,4 @@
 // 1.17 suavizado y modo preciso · 1.18 errores sobre el video, ritmo e historial ·
 // 1.18.1 calibración de abdominales · 1.19 criterios con fuentes, celular vertical u horizontal y herramienta de calibración ·
 // 1.20 rediseño para usarla con el celular en la mano
-export const VERSION = "1.20.0";
+export const VERSION = "1.21.0";

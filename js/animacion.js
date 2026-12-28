@@ -327,6 +327,75 @@ const FIGURAS = {
       };
     },
   },
+  pararseSilla: {
+    // Sentado en una silla con los brazos cruzados: se para del todo y se vuelve a sentar.
+    abajo: { cx: 38, cy: PISO - 27, tronco: 22 },
+    arriba: { cx: 57, cy: 53, tronco: 3 },
+    figura: (p) => {
+      const cadera = [p.cx, p.cy];
+      const t = torso(cadera, 90 - p.tronco, 90 - p.tronco * 0.5);
+      const g = 90 - p.tronco;
+      // Brazos cruzados sobre el pecho.
+      const codo = polar(t.hombro, 11, g - 150);
+      const mano = polar(codo, 13, g - 20);
+      const asiento = PISO - 24;
+      return {
+        muebles: [[[22, asiento - 28], [24, asiento], [44, asiento]], [[25, asiento], [25, PISO]], [[42, asiento], [42, PISO]]],
+        lineas: [piernaDePie(cadera, [60, PISO - 3]), t.hueso, [t.hombro, codo, mano]],
+        cabeza: t.cabeza,
+      };
+    },
+  },
+  talones: {
+    // De pie, con las manos en el respaldo de una silla: sube a puntas de pie y baja despacio.
+    arriba: { s: 0 },
+    abajo: { s: 8 },
+    figura: (p) => {
+      const tobillo = [60, PISO - 3 - p.s];
+      const cadera = [58, 53 - p.s];
+      const t = torso(cadera, 90, 90);
+      const mano = [74, PISO - 50];
+      const codo = articulacion(t.hombro, mano, L.brazo, L.antebrazo, [0, 1]);
+      const asiento = PISO - 24;
+      return {
+        muebles: [[[74, asiento - 26], [74, asiento], [94, asiento]], [[75, asiento], [75, PISO]], [[92, asiento], [92, PISO]]],
+        lineas: [[cadera, articulacion(cadera, tobillo, L.muslo, L.tibia, [1, 0]), tobillo, [68, PISO]], t.hueso, [t.hombro, codo, mano]],
+        cabeza: t.cabeza,
+      };
+    },
+  },
+  sillaYoga: {
+    // Postura de la silla: quieta, con los brazos arriba; sólo respira.
+    arriba: { cy: 71.5, cuello: 52 },
+    abajo: { cy: 72.5, cuello: 48 },
+    figura: (p) => {
+      const cadera = [44, p.cy];
+      const tronco = 32;
+      const t = torso(cadera, 90 - tronco, p.cuello);
+      return {
+        lineas: [piernaDePie(cadera, [60, PISO - 3]), t.hueso, brazoRecto(t.hombro, 90 - tronco + 24)],
+        cabeza: t.cabeza,
+      };
+    },
+  },
+  perroBocaAbajo: {
+    // Perro boca abajo: una V invertida, la cadera arriba; sólo respira.
+    arriba: { piernas: 56 },
+    abajo: { piernas: 54 },
+    figura: (p) => {
+      const tobillo = [34, PISO - 4];
+      const rodilla = polar(tobillo, L.tibia, p.piernas);
+      const cadera = polar(rodilla, L.muslo, p.piernas);
+      // El tronco y los brazos en una línea, de la cadera a las manos en el piso.
+      const largo = L.tronco + L.brazo + L.antebrazo;
+      const g = -(Math.asin((PISO - 1 - cadera[1]) / largo) * 180) / Math.PI;
+      const hombro = polar(cadera, L.tronco, g);
+      return {
+        lineas: [[[tobillo[0] + 7, PISO], tobillo, rodilla, cadera, hombro], brazoRecto(hombro, g)],
+        cabeza: polar(hombro, L.cuello - 2, g - 22),
+      };
+    },
+  },
   plancha: {
     // Quieta, apoyada en los antebrazos; sólo respira (la cabeza apenas se mueve).
     arriba: { cuerpo: 10.1, cuello: 9 },
@@ -347,8 +416,8 @@ const FIGURAS = {
 
 // La animación arranca en la primera postura: de pie (o arriba) en casi
 // todos; el encogimiento, el abdominal completo y la elevación de piernas
-// empiezan acostados.
-const ORDEN = { dominadas: ["abajo", "arriba"], hipThrust: ["abajo", "arriba"], encogimiento: ["abajo", "arriba"], abdominalCompleto: ["abajo", "arriba"], elevacionPiernas: ["abajo", "arriba"] };
+// empiezan acostados, y pararse de la silla empieza sentado.
+const ORDEN = { pararseSilla: ["abajo", "arriba"], dominadas: ["abajo", "arriba"], hipThrust: ["abajo", "arriba"], encogimiento: ["abajo", "arriba"], abdominalCompleto: ["abajo", "arriba"], elevacionPiernas: ["abajo", "arriba"] };
 
 function interpolar(a, b, f) {
   const r = {};

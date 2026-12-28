@@ -5,7 +5,7 @@
 
 import { prepararCuadros } from "./geometria.js";
 import { revisarToma } from "./calidad.js";
-import { EJERCICIOS, GRUPOS, ORIENTACION } from "./ejercicios.js";
+import { EJERCICIOS, GRUPOS, ORIENTACION, DISCIPLINAS } from "./ejercicios.js";
 import { estimarPoses } from "./pose.js";
 import { suavizarPoses } from "./suavizado.js";
 import { resumirSerie, ritmo } from "./serie.js";
@@ -16,8 +16,9 @@ import { VERSION } from "./version.js";
 
 const $ = (id) => document.getElementById(id);
 const PANTALLAS = ["inicio", "historial", "variantes", "tutorial", "analizando", "resultado"];
-const COLOR_ESQUELETO = { fuera: "#FFB5C8", bien: "#7CF2C0", conErrores: "#FF9F1C" };
-const COLOR_FONDO = "#0D4F5C";
+const COLOR_ESQUELETO = { fuera: "#C9CED6", bien: "#34C9A0", conErrores: "#FF9F1C" };
+// El color de fondo sale de la hoja de estilos (cambia con el modo claro u oscuro).
+const colorFondo = () => getComputedStyle(document.body).getPropertyValue("--fondo").trim() || "#F5F2EC";
 let ejercicio = EJERCICIOS.sentadilla;
 let idEjercicio = "sentadilla";
 let pantalla = "inicio";
@@ -38,7 +39,7 @@ function mostrar(id) {
   $("volver").hidden = id === "inicio";
   $("ir-historial").hidden = id !== "inicio" || !leerSesiones().length;
   // La barra del navegador toma el color de la pantalla.
-  document.querySelector('meta[name="theme-color"]').content = id === "tutorial" ? ejercicio.color : COLOR_FONDO;
+  document.querySelector('meta[name="theme-color"]').content = id === "tutorial" ? colorEjercicio() : colorFondo();
   if (id !== "analizando") pararAnimacion();
   if (id !== "resultado") $("video").pause();
   if (id === "inicio") mostrarInicio();
@@ -161,33 +162,62 @@ function ajustarTitulos() {
 addEventListener("resize", ajustarTitulos);
 document.fonts?.ready.then(ajustarTitulos); // la letra ancha llega después y ocupa más
 
-// Un bloque de color por ejercicio; los que tienen variantes (remo,
-// abdominales) van en un solo bloque que lleva a elegir la variante.
-const tarjeta = (dato, valor, e) => `
-  <button class="tarjeta" data-${dato}="${valor}" style="background: ${e.color}">
-    <svg width="36" height="36" viewBox="${e.icono.caja}" fill="none" stroke="currentColor" stroke-width="5"
-      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${e.icono.trazos}</svg>
+// Inicio: una pestaña por disciplina (Gym, Calistenia, Movilidad, Yoga) y sus
+// ejercicios. Los que tienen variantes (remo, abdominales) van en un solo
+// recuadro que lleva a elegir la variante. Se recuerda la última disciplina.
+let disciplina = "gym";
+try { disciplina = DISCIPLINAS[localStorage.getItem("disciplina")] ? localStorage.getItem("disciplina") : "gym"; } catch { /* sin almacenamiento */ }
+
+// El color del ejercicio es el de la disciplina en la que se lo eligió
+// (la sentadilla de Calistenia se ve amarilla; la de Gym, naranja).
+const claveDe = (e) => e.grupo
+  ?? Object.keys(EJERCICIOS).find((k) => EJERCICIOS[k] === e)
+  ?? Object.keys(GRUPOS).find((k) => GRUPOS[k] === e);
+const enDisciplina = (e) => DISCIPLINAS[disciplina].ejercicios.includes(claveDe(e));
+const colorEjercicio = (e = ejercicio) => (enDisciplina(e) ? DISCIPLINAS[disciplina].color : e.color);
+
+const tarjeta = (dato, valor, e, color) => `
+  <button class="tarjeta" data-${dato}="${valor}" style="--color: ${color}">
+    <span class="tarjeta-icono">
+      <svg width="34" height="34" viewBox="${e.icono.caja}" fill="none" stroke="currentColor" stroke-width="5"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${e.icono.trazos}</svg>
+    </span>
     <span>
       <span class="tarjeta-titulo">${e.nombre}</span>
       <span class="tarjeta-texto">${e.resumen}</span>
     </span>
   </button>`;
-const gruposPuestos = new Set();
-$("tarjetas").innerHTML = Object.entries(EJERCICIOS).map(([id, e]) => {
-  if (!e.grupo) return tarjeta("ejercicio", id, e);
-  if (gruposPuestos.has(e.grupo)) return "";
-  gruposPuestos.add(e.grupo);
-  return tarjeta("grupo", e.grupo, GRUPOS[e.grupo]);
-}).join("");
+
+$("disciplinas").innerHTML = Object.entries(DISCIPLINAS).map(([id, d]) => `
+  <button class="disciplina" role="tab" id="disciplina-${id}" data-disciplina="${id}" style="--color: ${d.color}">${d.nombre}</button>`).join("");
+
+function elegirDisciplina(id) {
+  disciplina = id;
+  try { localStorage.setItem("disciplina", id); } catch { /* sin almacenamiento */ }
+  const d = DISCIPLINAS[id];
+  document.querySelectorAll(".disciplina").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.disciplina === id)));
+  $("tarjetas").setAttribute("aria-labelledby", `disciplina-${id}`);
+  $("disciplina-descripcion").textContent = d.descripcion;
+  $("tarjetas").innerHTML = d.ejercicios.map((clave) => GRUPOS[clave]
+    ? tarjeta("grupo", clave, GRUPOS[clave], d.color)
+    : tarjeta("ejercicio", clave, EJERCICIOS[clave], d.color)).join("");
+  ajustarTitulos();
+}
+$("disciplinas").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".disciplina");
+  if (b) elegirDisciplina(b.dataset.disciplina);
+});
+elegirDisciplina(disciplina);
 
 function elegirGrupo(idGrupo) {
   const g = GRUPOS[idGrupo];
-  document.body.style.setProperty("--ejercicio", g.color);
+  const color = colorEjercicio(g);
+  document.body.style.setProperty("--ejercicio", color);
   $("variantes-titulo").textContent = g.nombre;
   $("variantes-intro").textContent = g.intro;
   $("variantes-nota").textContent = g.noSeRevisan;
   $("tarjetas-variantes").innerHTML = Object.entries(EJERCICIOS)
-    .filter(([, e]) => e.grupo === idGrupo).map(([id, e]) => tarjeta("ejercicio", id, e)).join("");
+    .filter(([, e]) => e.grupo === idGrupo).map(([id, e]) => tarjeta("ejercicio", id, e, color)).join("");
 }
 
 document.addEventListener("click", (ev) => {
@@ -227,7 +257,7 @@ const CELULAR = {
 function elegirEjercicio(id) {
   idEjercicio = id;
   ejercicio = EJERCICIOS[id];
-  document.body.style.setProperty("--ejercicio", ejercicio.color);
+  document.body.style.setProperty("--ejercicio", colorEjercicio());
   $("tutorial-titulo").textContent = ejercicio.nombre;
   $("tutorial-resumen").textContent = ejercicio.resumen;
   const celular = CELULAR[ejercicio.orientacion] ?? CELULAR.vertical;
@@ -431,7 +461,7 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
   $("puntaje").textContent = puntaje ?? "–";
   const conErrores = repeticiones.filter((r) => r.problemas.length).length;
   $("chip-reps").textContent = ejercicio.isometrico ? `${analisis.segundos} s` : reps(repeticiones.length);
-  $("titulo-reps").textContent = ejercicio.isometrico ? "Tu plancha" : "Repetición por repetición";
+  $("titulo-reps").textContent = ejercicio.isometrico ? ejercicio.tuPostura : "Repetición por repetición";
   // Lo que salió, en palabras: sin inventar categorías que el análisis no tiene.
   $("veredicto").textContent = !repeticiones.length ? (ejercicio.isometrico ? "Sin medición" : "Sin repeticiones")
     : !conErrores ? "Sin errores"
