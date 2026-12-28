@@ -14,10 +14,11 @@ import { guardar as guardarSesion, sesiones as leerSesiones, comparar as compara
 import { dibujar } from "./dibujo.js";
 import { animar } from "./animacion.js";
 import { VERSION } from "./version.js";
+import * as datos from "./datos.js";
 import { PREGUNTAS, completo, sugerirDisciplina, armarSemana, hoyEnSemana, NOMBRE_DIA, DIA_CORTO } from "./perfil.js";
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ["perfil", "inicio", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
+const PANTALLAS = ["perfil", "permiso", "tuperfil", "inicio", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
 const COLOR_ESQUELETO = { fuera: "#C9CED6", bien: "#34C9A0", conErrores: "#FF9F1C" };
 // El color de fondo sale de la hoja de estilos (cambia con el modo claro u oscuro).
 const colorFondo = () => getComputedStyle(document.body).getPropertyValue("--fondo").trim() || "#F5F2EC";
@@ -40,7 +41,7 @@ function mostrar(id) {
   document.body.dataset.pantalla = id;
   $("volver").hidden = id === "inicio" || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0);
   $("ir-historial").hidden = id !== "inicio" || !leerSesiones().length;
-  $("cambiar-tema").hidden = !["inicio", "ejercicios", "historial"].includes(id);
+  $("cambiar-tema").hidden = !["inicio", "ejercicios", "historial", "tuperfil"].includes(id);
   // La barra del navegador toma el color de la pantalla.
   document.querySelector('meta[name="theme-color"]').content = id === "tutorial" ? colorEjercicio() : colorFondo();
   if (id !== "analizando") pararAnimacion();
@@ -48,6 +49,7 @@ function mostrar(id) {
   if (id === "inicio") mostrarInicio();
   if (id === "historial") mostrarHistorial();
   if (id === "perfil") mostrarPerfil();
+  if (id === "tuperfil") mostrarTuPerfil();
   ajustarTitulos();
   window.scrollTo(0, 0);
 }
@@ -136,7 +138,7 @@ const sesionesConocidas = () => leerSesiones().filter((s) => EJERCICIOS[s.ejerci
 function mostrarInicio() {
   mostrarDisciplinas();
   mostrarSemana();
-  $("editar-perfil-texto").textContent = perfil ? "Cambiar tus respuestas" : "Contanos sobre vos";
+  $("editar-perfil-texto").textContent = perfil ? "Tu perfil" : "Contanos sobre vos";
   const lista = sesionesConocidas();
   const s = lista[0];
   $("seguir").hidden = !s;
@@ -356,12 +358,106 @@ $("perfil-opciones").addEventListener("click", (ev) => {
   try { localStorage.setItem("perfil", JSON.stringify(perfil)); } catch { /* sin almacenamiento */ }
   // La semana arranca con la disciplina sugerida.
   elegirDisciplina(sugerirDisciplina(perfil).id);
+  // La primera vez, el permiso para compartir; después solo se manda (si hay permiso).
+  if (datos.permiso() === null) {
+    history.replaceState({ pantalla: "permiso", n: profundidad() }, "");
+    mostrar("permiso");
+    return;
+  }
+  datos.registrar("perfil", datos.datosPerfil(perfil, disciplina));
   salirDelPerfil();
 });
 $("perfil-omitir").addEventListener("click", salirDelPerfil);
 $("editar-perfil").addEventListener("click", () => {
+  if (perfil) return ir("tuperfil");
   empezarPerfil();
   ir("perfil");
+});
+
+// ---------------------------------------------------------------------------
+// Permiso para compartir datos sin el nombre (ver js/datos.js y privacidad.html).
+
+$("permiso-si").addEventListener("click", () => {
+  const email = $("permiso-email").value.trim();
+  if (email && !datos.emailValido(email)) {
+    $("permiso-error").hidden = false;
+    $("permiso-email").focus();
+    return;
+  }
+  datos.decidir(true);
+  datos.registrar("perfil", datos.datosPerfil(perfil, disciplina));
+  datos.registrarApertura();
+  if (email) datos.guardarEmail(email);
+  salirDelPerfil();
+});
+$("permiso-no").addEventListener("click", () => {
+  datos.decidir(false);
+  salirDelPerfil();
+});
+$("permiso-email").addEventListener("input", () => { $("permiso-error").hidden = true; });
+
+// ---------------------------------------------------------------------------
+// Tu perfil: las respuestas, el progreso y qué se comparte.
+
+function mostrarTuPerfil() {
+  const lista = sesionesConocidas();
+  const hace7 = Date.now() - 7 * 864e5;
+  const diasSemana = new Set(lista.filter((s) => new Date(s.fecha) >= hace7).map((s) => new Date(s.fecha).toDateString())).size;
+  const totalReps = lista.reduce((t, s) => t + (s.reps ?? 0), 0);
+  const cifras = [
+    [lista.length, lista.length === 1 ? "sesión" : "sesiones"],
+    [totalReps, "repeticiones"],
+    [perfil ? `${diasSemana}/${perfil.dias}` : diasSemana, "días esta semana"],
+  ];
+  $("tuperfil-progreso").innerHTML = cifras.map(([n, t]) => `
+    <div class="cifra"><strong>${n}</strong><span>${t}</span></div>`).join("");
+  $("tuperfil-respuestas").innerHTML = perfil
+    ? PREGUNTAS.map((q) => `<div><dt>${q.corto ?? q.titulo}</dt><dd>${q.opciones.find((o) => o.valor === perfil[q.id])?.texto ?? "–"}</dd></div>`).join("")
+    : `<div><dd>Todavía no respondiste las preguntas.</dd></div>`;
+  $("tuperfil-editar-texto").textContent = perfil ? "Cambiar tus respuestas" : "Contanos sobre vos";
+  $("tuperfil-compartir").checked = datos.permiso() === "si";
+  $("tuperfil-email").value = datos.emailGuardado() ?? "";
+  $("tuperfil-email-aviso").hidden = true;
+  $("tuperfil-borrar-aviso").hidden = true;
+  confirmarBorrado = false;
+  $("tuperfil-borrar").textContent = "Borrar lo que compartí";
+}
+$("tuperfil-editar").addEventListener("click", () => {
+  empezarPerfil();
+  ir("perfil");
+});
+$("tuperfil-compartir").addEventListener("change", (ev) => {
+  datos.decidir(ev.currentTarget.checked);
+  if (ev.currentTarget.checked && perfil) datos.registrar("perfil", datos.datosPerfil(perfil, disciplina));
+});
+function avisoEmail(texto) {
+  $("tuperfil-email-aviso").textContent = texto;
+  $("tuperfil-email-aviso").hidden = false;
+}
+$("tuperfil-email-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const email = $("tuperfil-email").value.trim();
+  if (!datos.emailValido(email)) return avisoEmail("Revisá el email, parece que le falta algo.");
+  avisoEmail("Guardando…");
+  avisoEmail(await datos.guardarEmail(email) ? "Listo, te vamos a escribir a ese email." : "No se pudo guardar. Probá de nuevo con conexión.");
+});
+// Borrar pide un segundo toque, para no hacerlo sin querer.
+let confirmarBorrado = false;
+$("tuperfil-borrar").addEventListener("click", async () => {
+  if (!confirmarBorrado) {
+    confirmarBorrado = true;
+    $("tuperfil-borrar").textContent = "Tocá de nuevo para borrar todo";
+    return;
+  }
+  confirmarBorrado = false;
+  $("tuperfil-borrar").textContent = "Borrar lo que compartí";
+  const ok = await datos.borrarCompartido();
+  $("tuperfil-borrar-aviso").textContent = ok
+    ? "Listo, borramos lo que compartiste y dejamos de compartir."
+    : "No se pudo borrar. Probá de nuevo con conexión.";
+  $("tuperfil-borrar-aviso").hidden = false;
+  $("tuperfil-compartir").checked = datos.permiso() === "si";
+  $("tuperfil-email").value = datos.emailGuardado() ?? "";
 });
 
 function elegirGrupo(idGrupo) {
@@ -589,6 +685,7 @@ function analizarUltimo() {
   const otraVariante = parecida && parecida !== idEjercicio ? parecida : null;
   // Historial: una sesión por video (si se reanaliza como otra variante, se reemplaza).
   const anterior = compararSesion(idEjercicio, ultimo.idSesion);
+  const videoNuevo = !ultimo.idSesion;
   ultimo.idSesion = guardarSesion({
     ejercicio: idEjercicio,
     nombre: ejercicio.nombre,
@@ -596,6 +693,8 @@ function analizarUltimo() {
     reps: analisis.repeticiones.length,
     errores: analisis.principales.slice(0, 2).map(({ tipo }) => ejercicio.problemas[tipo].titulo),
   }, ultimo.idSesion);
+  // Con permiso, el resumen del análisis (una vez por video; nunca el video).
+  if (videoNuevo) datos.registrar("analisis", datos.datosAnalisis({ ejercicio: idEjercicio, disciplina, analisis, vista, toma }));
   mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior });
   window.ultimoAnalisis = { ejercicio: ejercicio.nombre, toma, analisis, lado, otraVariante, vista, cuadros: poses.length, cuadros3d: poses.filter((p) => p.mundo).length }; // para las pruebas y para depurar
 }
@@ -720,6 +819,8 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
   ir("resultado", { reemplazar: pantalla === "analizando" || pantalla === "resultado" });
   redibujar();
 }
+
+datos.registrarApertura();
 
 // La primera vez, las preguntas antes del inicio.
 if (!perfil && !perfilVisto) {
