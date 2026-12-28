@@ -53,6 +53,23 @@ Los números exactos (por ejemplo 20° de rodilla para "parado del todo" o
 25° para el pecho hundido) no salen de estas fuentes: son un punto de partida
 para calibrar con videos reales, como el resto.
 
+## Ejercicios nuevos (1.22)
+
+| Ejercicio | Criterio | Fuente |
+|---|---|---|
+| Fondos en paralelas | Bajar hasta que los hombros queden por debajo de los codos, pero no más; empezar y terminar cada repetición con los brazos estirados, sin trabar de golpe; inclinarse un poco hacia adelante, lo justo para que los antebrazos queden verticales | [StrongLifts, fondos](https://stronglifts.com/dips/) |
+| Puente de glúteos | Subir la cadera hasta que hombros, cadera y rodillas formen una línea; no arquear la zona lumbar para subir más, los omóplatos apoyados; quedarse arriba y bajar despacio; si duele la espalda, subir menos | [Cleveland Clinic, puente de glúteos](https://health.clevelandclinic.org/glute-bridges) |
+| Marcha en el lugar | Con una silla adelante y una pared atrás para agarrarse; rodillas altas, hacia el techo; 20 pasos dos veces por día, hasta llegar a 30 | [HealthLink BC, marcha en el lugar](https://www.healthlinkbc.ca/healthwise/marching-place-exercise-improve-balance) |
+| Guerrero I | La rodilla de adelante no pasa el tobillo; el pie de atrás a 45° o menos; cadera y hombros hacia adelante; el mentón paralelo al piso | [Yoga Journal, guerrero I](https://www.yogajournal.com/poses/poses-by-level/beginners-poses/master-warrior-1-pose/) |
+| Cobra | Manos debajo de los hombros, al menos un poco doblados los codos, hombros lejos de las orejas; subir el esternón, no el mentón, con la nuca larga; si aprieta la zona lumbar, subir menos | [Yoga Journal, cobra](https://www.yogajournal.com/poses/cobra-pose-2) |
+
+Como en el resto, los números (por ejemplo 45° de muslo en la marcha, que es
+la mitad de "rodilla a la altura de la cadera", o 0,3 largos de tronco para
+"bajar de más" en los fondos) son un punto de partida: hay que ajustarlos con
+videos reales. Yoga Journal no habla de la pierna de atrás estirada ni del
+tronco derecho en el guerrero I (dice que el pecho va un poco adelante de la
+pelvis), así que esos dos umbrales son amplios.
+
 ## Videos para calibrar
 
 El material que mejor sirve es el **Multi-View Raw Video Dataset of Seven

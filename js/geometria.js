@@ -165,10 +165,17 @@ export function angulos(p, lado) {
       rodilla: flexion(m("cadera"), m("rodilla"), m("tobillo")),
       tibia: anguloFirmado(arriba, resta(m("rodilla"), m("tobillo"))),
       tobilloX: m("tobillo").x,
+      // Marcha: el muslo respecto de la vertical hacia abajo: 0 = parado,
+      // 90 = muslo horizontal (rodilla a la altura de la cadera).
+      elevacion: grados(Math.atan2(Math.abs(m("rodilla").x - m("cadera").x), m("rodilla").y - m("cadera").y)),
     };
   };
   const pi = pierna("izq"), pd = pierna("der");
   a.rodillaDelantera = a.tibiaDelantera = a.rodillaTrasera = null;
+  // Marcha en el lugar: cuánto sube cada muslo (cada pierna por separado,
+  // porque una baja mientras la otra sube).
+  a.elevacionIzq = pi ? pi.elevacion : null;
+  a.elevacionDer = pd ? pd.elevacion : null;
   if (pi && pd) {
     const [delantera, trasera] = pi.tobilloX >= pd.tobilloX ? [pi, pd] : [pd, pi];
     a.rodillaDelantera = delantera.rodilla;
@@ -207,6 +214,12 @@ export function angulos(p, lado) {
   // Positivo = el hombro queda por debajo (el pecho se hunde hacia el piso);
   // negativo = por encima (la espalda alta se redondea).
   a.lineaBrazos = visto("muneca") ? desvioDeLinea(sin("muneca"), sin("hombro"), sin("cadera")) : null;
+  // Fondos en paralelas: el hombro respecto del codo, en largos de tronco:
+  // positivo = el hombro quedó por debajo del codo.
+  a.hombroBajoCodo = visto("codo") && largoTronco > 0 ? (sin("hombro").y - sin("codo").y) / largoTronco : null;
+  // Cobra (boca abajo): la cadera por encima de la rodilla, en largos de
+  // tibia: ~0 con la cadera y los muslos apoyados en el piso.
+  a.caderaSobreRodilla = (sin("rodilla").y - sin("cadera").y) / largoPierna;
   // Cabeza respecto de la prolongación cadera-hombro: positivo = colgando.
   a.cabeza = visto("oreja") ? anguloBajoLinea(sin("cadera"), sin("hombro"), sin("oreja")) : null;
   const hi = p.hombro_izq, hd = p.hombro_der;

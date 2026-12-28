@@ -1,11 +1,17 @@
-// Movilidad para personas mayores: dos ejercicios de fuerza de piernas con
-// una silla, del programa Otago para prevenir caídas.
+// Movilidad para personas mayores: fuerza de piernas y equilibrio. Pararse
+// de la silla y las puntas de pie son del programa Otago para prevenir
+// caídas; el puente de glúteos y la marcha en el lugar, ejercicios de casa
+// para la cadera y el equilibrio.
 //
 // - Pararse de la silla (sit to stand): se cuenta cada vez que se para y se
 //   revisa que se pare del todo y que se siente sin dejarse caer. Con los
 //   brazos cruzados y 30 segundos de video, da también la prueba de 30
 //   segundos (CDC STEADI; Rikli y Jones).
 // - Puntas de pie (elevación de talones), agarrado del respaldo de la silla.
+// - Puente de glúteos, acostado boca arriba: que la cadera suba hasta la
+//   línea hombros-rodillas, sin pasarse, y que baje despacio.
+// - Marcha en el lugar: cada paso es una repetición; que la rodilla suba y
+//   el cuerpo quede derecho.
 //
 // Los umbrales son un punto de partida para probar con videos reales y que
 // revise un kinesiólogo. Ver docs/criterios-y-fuentes.md.
@@ -271,5 +277,143 @@ export const talones = {
       };
     });
     return resumir(repeticiones, []);
+  },
+};
+
+// ─── Puente de glúteos ───────────────────────────────────────────────────
+
+export const puente = {
+  UMBRALES: {
+    // Repetición: la cadera sube al menos esto (90° menos su desvío de la
+    // línea hombro-rodilla, como en el hip thrust).
+    inicioRep: 20,
+    duracionMinimaRep: 0.8, // s
+    // Arriba: hombros, cadera y rodillas en línea (Cleveland Clinic).
+    caderaAbajoMaxima: 20, // más abajo: no subió
+    caderaArribaMaxima: 15, // más arriba: arquea la zona lumbar
+    bajadaMinima: 0.8, // s
+  },
+  PROBLEMAS: {
+    recorrido: {
+      titulo: "Subís poco la cadera",
+      partes: ["tronco", "muslo"],
+      consejo: "Apretá los glúteos y empujá con los talones hasta que los hombros, la cadera y las rodillas queden en una línea. Si te duele, subí menos.",
+      peso: 25,
+    },
+    arqueo: {
+      titulo: "Arqueás la espalda",
+      partes: ["tronco"],
+      consejo: "Subí solo hasta la línea hombros-rodillas: el movimiento sale de la cadera, no de la zona lumbar. Los omóplatos quedan apoyados.",
+      peso: 20,
+    },
+    rapida: {
+      titulo: "Bajás de golpe",
+      partes: ["tronco", "muslo"],
+      momento: "fin",
+      consejo: "Quedate un momento arriba y bajá despacio, sin rebotar.",
+      peso: 15,
+    },
+  },
+  analizar(cuadros, u = puente.UMBRALES) {
+    const conSubida = cuadros.map((c) => (c.a?.caderaHombroRodilla != null
+      ? { ...c, a: { ...c.a, subida: 90 - c.a.caderaHombroRodilla } } : c));
+    const reps = separarRepeticiones(conSubida, "subida", u);
+    const puntaje = puntajeCon(puente.PROBLEMAS);
+    const repeticiones = reps.map((rep, i) => {
+      const arriba = cuadros[rep.fondo].a;
+      // La bajada empieza cuando deja el punto más alto, no al llegar (si se
+      // queda un momento arriba, eso no cuenta como bajar despacio).
+      let deja = rep.fondo;
+      for (let j = rep.fondo; j <= rep.fin; j++) {
+        if (conSubida[j].a?.subida != null && conSubida[j].a.subida >= conSubida[rep.fondo].a.subida - 3) deja = j;
+      }
+      const medidas = { cadera: arriba.caderaHombroRodilla, bajada: cuadros[rep.fin].t - cuadros[deja].t };
+      const problemas = [];
+      if (medidas.cadera > u.caderaAbajoMaxima) {
+        problemas.push({ tipo: "recorrido", detalle: `Arriba, la cadera quedó ${medidas.cadera.toFixed(0)}° por debajo de la línea hombros-rodillas.` });
+      } else if (medidas.cadera < -u.caderaArribaMaxima) {
+        problemas.push({ tipo: "arqueo", detalle: `Arriba, la cadera subió ${(-medidas.cadera).toFixed(0)}° por encima de la línea hombros-rodillas.` });
+      }
+      if (medidas.bajada < u.bajadaMinima) {
+        problemas.push({ tipo: "rapida", detalle: `Bajaste en ${medidas.bajada.toFixed(1).replace(".", ",")} s.` });
+      }
+      return {
+        numero: i + 1,
+        tInicio: cuadros[rep.inicio].t,
+        tFondo: cuadros[rep.fondo].t,
+        tFin: cuadros[rep.fin].t,
+        problemas,
+        medidas,
+        puntaje: puntaje(problemas),
+      };
+    });
+    const avisos = [];
+    const tronco = valores(cuadros, "elevacionTronco");
+    if (tronco.length && Math.min(...tronco) > 60) {
+      avisos.push("Parece que estás parado: el puente se hace acostado boca arriba, con las rodillas dobladas y los pies apoyados.");
+    }
+    return resumir(repeticiones, avisos);
+  },
+};
+
+// ─── Marcha en el lugar ──────────────────────────────────────────────────
+
+export const marcha = {
+  UMBRALES: {
+    // Repetición: el muslo sube al menos esto desde la vertical (cada paso).
+    inicioRep: 20,
+    duracionMinimaRep: 0.4, // s
+    // Muslo respecto de la vertical en el punto más alto: 90 = horizontal.
+    // La guía dice "rodillas altas, hacia el techo"; para empezar, la mitad.
+    rodillaMinima: 45,
+    troncoMaximo: 15, // ° hacia adelante o atrás
+    pasosSugeridos: 20, // HealthLink BC: 20 pasos, hasta llegar a 30
+  },
+  PROBLEMAS: {
+    baja: {
+      titulo: "Rodilla baja",
+      partes: ["muslo"],
+      consejo: "Subí la rodilla hacia el techo, hasta donde puedas sin perder el equilibrio. Con el tiempo, acercá el muslo a la altura de la cadera.",
+      peso: 25,
+    },
+    inclinado: {
+      titulo: "Cuerpo inclinado",
+      partes: ["tronco"],
+      consejo: "Quedate derecho, mirando adelante: no te tires hacia atrás para subir la rodilla. Tené una silla adelante para agarrarte si hace falta.",
+      peso: 20,
+    },
+  },
+  analizar(cuadros, u = marcha.UMBRALES) {
+    // Cada pierna por separado: una baja mientras la otra sube, así que
+    // juntas no vuelven a cero entre paso y paso.
+    const reps = ["elevacionIzq", "elevacionDer"]
+      .flatMap((campo) => separarRepeticiones(cuadros, campo, u).map((rep) => ({ ...rep, campo })))
+      .sort((x, y) => x.fondo - y.fondo);
+    const puntaje = puntajeCon(marcha.PROBLEMAS);
+    const repeticiones = reps.map((rep, i) => {
+      const arriba = cuadros[rep.fondo].a;
+      const medidas = { rodilla: arriba[rep.campo], tronco: arriba.tronco };
+      const problemas = [];
+      if (medidas.rodilla < u.rodillaMinima) {
+        problemas.push({ tipo: "baja", detalle: `El muslo subió ${medidas.rodilla.toFixed(0)}° (horizontal es 90°).` });
+      }
+      if (Math.abs(medidas.tronco) > u.troncoMaximo) {
+        problemas.push({ tipo: "inclinado", detalle: `El cuerpo se inclinó ${Math.abs(medidas.tronco).toFixed(0)}°.` });
+      }
+      return {
+        numero: i + 1,
+        tInicio: cuadros[rep.inicio].t,
+        tFondo: cuadros[rep.fondo].t,
+        tFin: cuadros[rep.fin].t,
+        problemas,
+        medidas,
+        puntaje: puntaje(problemas),
+      };
+    });
+    const avisos = [];
+    if (repeticiones.length && repeticiones.length < u.pasosSugeridos) {
+      avisos.push(`Contamos ${repeticiones.length} pasos. La guía sugiere unos ${u.pasosSugeridos}, dos veces por día, y de a poco llegar a 30.`);
+    }
+    return resumir(repeticiones, avisos);
   },
 };
