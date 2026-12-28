@@ -203,6 +203,10 @@ export function angulos(p, lado) {
   // Hip thrust: cadera respecto de la línea hombro-rodilla: positivo = abajo
   // (sin extender), negativo = por encima (espalda arqueada de más).
   a.caderaHombroRodilla = desvioDeLinea(sin("hombro"), sin("cadera"), sin("rodilla"));
+  // Perro boca abajo: el hombro respecto de la línea muñeca-cadera.
+  // Positivo = el hombro queda por debajo (el pecho se hunde hacia el piso);
+  // negativo = por encima (la espalda alta se redondea).
+  a.lineaBrazos = visto("muneca") ? desvioDeLinea(sin("muneca"), sin("hombro"), sin("cadera")) : null;
   // Cabeza respecto de la prolongación cadera-hombro: positivo = colgando.
   a.cabeza = visto("oreja") ? anguloBajoLinea(sin("cadera"), sin("hombro"), sin("oreja")) : null;
   const hi = p.hombro_izq, hd = p.hombro_der;

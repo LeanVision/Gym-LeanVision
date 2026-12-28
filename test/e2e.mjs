@@ -62,7 +62,9 @@ try {
     ruta.fulfill({ body: await readFile(MODELO_POSE), contentType: "application/octet-stream" }));
 
   await pagina.goto(url);
-  await pagina.click(`.tarjeta-titulo:text-is("${process.env.EJERCICIO ?? "Sentadilla"}")`);
+  // Los ejercicios están separados por disciplina: DISCIPLINA=gym (por defecto), calistenia, movilidad o yoga.
+  await pagina.click(`[data-disciplina="${process.env.DISCIPLINA ?? "gym"}"]`);
+  await pagina.click(`#tarjetas .tarjeta-titulo:text-is("${process.env.EJERCICIO ?? "Sentadilla"}")`);
   // Los grupos (Abdominales) llevan a elegir la variante: VARIANTE=Plancha, etc.
   if (process.env.VARIANTE) await pagina.click(`#tarjetas-variantes .tarjeta-titulo:text-is("${process.env.VARIANTE}")`);
   if (process.env.MODO) await pagina.click(`[data-modo="${process.env.MODO}"]`);

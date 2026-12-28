@@ -12,6 +12,8 @@ import * as hipThrust from "./hip-thrust.js";
 import * as pressMilitar from "./press-militar.js";
 import * as remo from "./remo.js";
 import * as abdominales from "./abdominales.js";
+import * as movilidad from "./movilidad.js";
+import * as yoga from "./yoga.js";
 
 // Lo que se repite en todas las variantes de abdominales.
 const LUMBAR = "Si la zona lumbar se despega del piso: el modelo no tiene puntos en la columna y no lo puede medir. Mantenela apoyada.";
@@ -30,7 +32,6 @@ export const EJERCICIOS = {
   sentadilla: {
     nombre: "Sentadilla",
     resumen: "Profundidad · tronco · talones",
-    color: "#FF9F1C",
     // Dibujo de la tarjeta: viewBox y trazos del muñequito.
     icono: { caja: "0 0 54 64", trazos: '<circle cx="32" cy="9" r="6"/><path d="M30 17l-10 18 14 6-4 18M20 35l-7 22"/>' },
     pasoClave: 3, // el paso que se resalta en el tutorial (desde 0)
@@ -51,7 +52,6 @@ export const EJERCICIOS = {
   pesoMuerto: {
     nombre: "Peso muerto",
     resumen: "Cadera · barra · final",
-    color: "#FFB5C8",
     icono: { caja: "0 0 58 60", trazos: '<circle cx="40" cy="10" r="6"/><path d="M36 17L18 28l6 9-4 17M18 28l12 4 2 22M4 46h50"/>' },
     pasoClave: 3,
     pasos: [
@@ -71,7 +71,6 @@ export const EJERCICIOS = {
   flexiones: {
     nombre: "Flexiones de brazos",
     resumen: "Línea · codos · cabeza",
-    color: "#FFF8EE",
     icono: { caja: "0 0 64 44", trazos: '<circle cx="54" cy="10" r="6"/><path d="M48 15L6 26M46 17l3 16M4 38h56"/>' },
     pasoClave: 1,
     pasos: [
@@ -91,7 +90,6 @@ export const EJERCICIOS = {
   estocadas: {
     nombre: "Estocadas",
     resumen: "Profundidad · paso · torso",
-    color: "#7CF2C0",
     icono: { caja: "0 0 64 64", trazos: '<circle cx="34" cy="9" r="6"/><path d="M33 16l-1 20M32 36l14 8-2 16M32 36l-14 12-12 2"/>' },
     pasoClave: 2,
     pasos: [
@@ -111,7 +109,6 @@ export const EJERCICIOS = {
   dominadas: {
     nombre: "Dominadas",
     resumen: "Barbilla · brazos · balanceo",
-    color: "#9ED8FF",
     icono: { caja: "0 0 56 64", trazos: '<path d="M4 5h48M20 5l5 14M36 5l-5 14"/><circle cx="28" cy="20" r="6"/><path d="M28 27v16l-2 17"/>' },
     pasoClave: 2,
     pasos: [
@@ -131,7 +128,6 @@ export const EJERCICIOS = {
   pressBanca: {
     nombre: "Press de banca",
     resumen: "Pecho · bloqueo · cola",
-    color: "#FFE14D",
     icono: { caja: "0 0 64 48", trazos: '<circle cx="54" cy="28" r="5"/><path d="M14 33h34M14 33l-6 12M42 33V12M36 12h12M8 39h44"/>' },
     pasoClave: 2,
     pasos: [
@@ -151,7 +147,6 @@ export const EJERCICIOS = {
   pressMilitar: {
     nombre: "Press militar",
     resumen: "Torso · piernas · bloqueo",
-    color: "#FFC48C",
     icono: { caja: "0 0 48 64", trazos: '<path d="M8 6h32"/><circle cx="24" cy="18" r="5"/><path d="M24 24v18l-4 18M24 42l4 18M24 27l-8-6v-15M24 27l8-6v-15"/>' },
     pasoClave: 2,
     pasos: [
@@ -171,7 +166,6 @@ export const EJERCICIOS = {
   curl: {
     nombre: "Curl de bíceps",
     resumen: "Balanceo · codo · recorrido",
-    color: "#FF8A80",
     icono: { caja: "0 0 48 64", trazos: '<circle cx="24" cy="8" r="6"/><path d="M24 15v24l-5 22M24 39l5 22M24 18v14l10-8"/><circle cx="36" cy="22" r="3"/>' },
     pasoClave: 2,
     pasos: [
@@ -191,7 +185,6 @@ export const EJERCICIOS = {
   hipThrust: {
     nombre: "Hip thrust",
     resumen: "Cadera · pies · bajada",
-    color: "#B8C0FF",
     icono: { caja: "0 0 64 44", trazos: '<circle cx="9" cy="20" r="5"/><path d="M14 24l20-2 12 0 4 18M4 30h14v10M34 22v-6"/><circle cx="34" cy="14" r="4"/>' },
     pasoClave: 2,
     pasos: [
@@ -213,7 +206,6 @@ export const EJERCICIOS = {
     nombre: "Remo con barra",
     grupo: "remo",
     resumen: "Torso · impulso · recorrido",
-    color: "#C6F36B",
     icono: { caja: "0 0 60 56", trazos: '<circle cx="45" cy="11" r="5"/><path d="M40 16L18 30l6 10-2 14M36 19l-4 12M26 31h14M10 54h40"/>' },
     pasoClave: 2,
     pasos: [
@@ -234,7 +226,6 @@ export const EJERCICIOS = {
     nombre: "Remo en polea",
     grupo: "remo",
     resumen: "Torso · balanceo · recorrido",
-    color: "#C6F36B",
     icono: { caja: "0 0 64 48", trazos: '<circle cx="16" cy="9" r="5"/><path d="M16 15v19h16l8 6M16 22l12 6h26M8 36h20M56 20v24"/>' },
     pasoClave: 2,
     pasos: [
@@ -255,7 +246,6 @@ export const EJERCICIOS = {
     nombre: "Remo en máquina",
     grupo: "remo",
     resumen: "Pecho · vuelta · recorrido",
-    color: "#C6F36B",
     icono: { caja: "0 0 64 52", trazos: '<circle cx="18" cy="9" r="5"/><path d="M18 15v20h18v14M18 22l10 6h12M44 8v28M10 36h26"/>' },
     pasoClave: 2,
     pasos: [
@@ -277,7 +267,6 @@ export const EJERCICIOS = {
     nombre: "Encogimiento",
     grupo: "abdominales",
     resumen: "Pies · ritmo",
-    color: "#C3B1FF",
     icono: { caja: "0 0 64 44", trazos: '<circle cx="51" cy="14" r="6"/><path d="M30 38l14-16M30 38L18 22 8 38M44 22l-14 2M4 38h56"/>' },
     pasoClave: 2,
     pasos: [
@@ -298,7 +287,6 @@ export const EJERCICIOS = {
     nombre: "Abdominal completo",
     grupo: "abdominales",
     resumen: "Recorrido · pies · ritmo",
-    color: "#C3B1FF",
     icono: { caja: "0 0 64 44", trazos: '<circle cx="40" cy="8" r="6"/><path d="M28 38l9-23M28 38L16 22 6 38M36 17l-12 6M2 38h58"/>' },
     pasoClave: 2,
     pasos: [
@@ -319,7 +307,6 @@ export const EJERCICIOS = {
     nombre: "Elevación de piernas",
     grupo: "abdominales",
     resumen: "Rodillas · recorrido · bajada",
-    color: "#C3B1FF",
     icono: { caja: "0 0 64 44", trazos: '<circle cx="55" cy="33" r="5"/><path d="M26 37h22M26 37L23 5M4 41h56"/>' },
     pasoClave: 3,
     pasos: [
@@ -340,7 +327,6 @@ export const EJERCICIOS = {
     nombre: "Crunch inverso",
     grupo: "abdominales",
     resumen: "Recorrido · rodillas · ritmo",
-    color: "#C3B1FF",
     icono: { caja: "0 0 64 44", trazos: '<circle cx="55" cy="33" r="5"/><path d="M28 37h20M28 37l10-16-14-4M4 41h56"/>' },
     pasoClave: 2,
     pasos: [
@@ -361,10 +347,10 @@ export const EJERCICIOS = {
     nombre: "Plancha",
     grupo: "abdominales",
     resumen: "Cadera · cabeza · tiempo",
-    color: "#C3B1FF",
     icono: { caja: "0 0 64 44", trazos: '<circle cx="54" cy="18" r="5"/><path d="M6 36l42-14M47 23v13h10M4 40h56"/>' },
     // Se queda quieta: no hay repeticiones, se mide cuánto aguantás.
     isometrico: true,
+    tuPostura: "Tu plancha",
     pasoClave: 2,
     pasos: [
       "Apoyá los antebrazos en el piso, con los codos justo debajo de los hombros.",
@@ -380,6 +366,93 @@ export const EJERCICIOS = {
     problemas: abdominales.plancha.PROBLEMAS,
     analizar: abdominales.plancha.analizar,
   },
+
+  // ─── Movilidad (personas mayores) ───
+  pararseSilla: {
+    nombre: "Pararse de la silla",
+    resumen: "Pararte del todo · sentarte despacio",
+    icono: { caja: "0 0 60 64", trazos: '<circle cx="34" cy="9" r="6"/><path d="M33 17l-3 18 12 2 2 20M30 35l-14 0M10 37v24M10 37V14"/>' },
+    pasoClave: 3,
+    pasos: [
+      "Usá una silla firme, sin rueditas, apoyada contra la pared. Si te cuesta el equilibrio, que haya alguien cerca.",
+      "Sentate en el medio de la silla, con la espalda derecha y los pies apoyados, un poco por detrás de las rodillas.",
+      "Cruzá los brazos sobre el pecho. Si todavía no podés, apoyá las manos en los apoyabrazos o en los muslos.",
+      "Inclinate un poco hacia adelante y parate del todo, con las rodillas y la cadera estiradas.",
+      "Sentate despacio hasta apoyar la cola. Repetí unas 10 veces, sin aguantar la respiración.",
+    ],
+    noRevisamos: "Si la silla se mueve o si las rodillas se van hacia adentro (eso se ve de frente). Si sentís mareo, dolor en el pecho o falta de aire, pará y consultá a tu médico.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: [
+      "Que se vea la silla y todo tu cuerpo, de la cabeza a los pies, sentado y parado.",
+      "Para la prueba de 30 segundos: brazos cruzados, empezá sentado y pedile a alguien que te avise cuando pasen 30 segundos. Grabá un poco más.",
+    ],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado y que empieces sentado en la silla.",
+    problemas: movilidad.pararse.PROBLEMAS,
+    analizar: movilidad.pararse.analizar,
+  },
+  talones: {
+    nombre: "Puntas de pie",
+    resumen: "Altura · rodillas · bajada",
+    icono: { caja: "0 0 60 64", trazos: '<circle cx="26" cy="8" r="6"/><path d="M26 15v22l1 18-3 6h8M26 22l16 6M44 20v42"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Parate derecho frente al respaldo de una silla firme, con los pies separados al ancho de los hombros.",
+      "Agarrate del respaldo con las dos manos. Cuando estés más firme, probá con una sola y después sin manos.",
+      "Subí en puntas de pie despacio, todo lo que puedas sin dolor, con las rodillas estiradas.",
+      "Bajá los talones despacio hasta apoyarlos.",
+      "Repetí unas 10 veces, sin aguantar la respiración.",
+    ],
+    noRevisamos: "Si te apoyás en los dedos o hacia afuera del pie: eso se ve de frente o de cerca. Si sentís mareo o dolor, pará.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["Que se vean bien los pies: el celular a la altura de las rodillas, a 2 o 3 metros."],
+    sinRepeticiones: "Revisá que se vean bien los pies de costado y que subas los talones del piso.",
+    problemas: movilidad.talones.PROBLEMAS,
+    analizar: movilidad.talones.analizar,
+  },
+
+  // ─── Yoga ───
+  sillaYoga: {
+    nombre: "Postura de la silla",
+    resumen: "Utkatasana · rodillas · tronco",
+    icono: { caja: "0 0 60 64", trazos: '<path d="M30 4l6 12"/><circle cx="34" cy="22" r="5"/><path d="M33 28L22 42l14 4-4 14M33 28l8-20"/>' },
+    isometrico: true,
+    tuPostura: "Tu postura",
+    pasoClave: 2,
+    pasos: [
+      "Parate derecho con los pies juntos o al ancho de la cadera.",
+      "Al tomar aire, llevá los brazos hacia arriba, al lado de las orejas (o juntá las manos frente al pecho).",
+      "Al soltar el aire, doblá las rodillas y llevá la cadera hacia atrás y abajo, como si te sentaras.",
+      "Mantené el peso en los talones y el pecho arriba, con el tronco apenas inclinado.",
+      "Quedate unas 5 respiraciones lentas y subí al tomar aire.",
+    ],
+    noRevisamos: "Cómo ponés los brazos (arriba o con las manos en el pecho están bien) ni si las rodillas se abren hacia los costados: eso se ve de frente.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["Empezá a grabar de pie, antes de bajar: así podemos ver si se despegan los talones."],
+    sinRepeticiones: "No encontramos la postura sostenida más de 3 segundos. Revisá que se vea todo el cuerpo de costado, con las rodillas dobladas y quieto.",
+    problemas: yoga.silla.PROBLEMAS,
+    analizar: yoga.silla.analizar,
+  },
+  perroBocaAbajo: {
+    nombre: "Perro boca abajo",
+    resumen: "Cadera arriba · brazos y espalda",
+    icono: { caja: "0 0 64 44", trazos: '<path d="M8 40l20-30 26 28"/><circle cx="50" cy="30" r="5"/><path d="M4 41h56"/>' },
+    isometrico: true,
+    tuPostura: "Tu postura",
+    pasoClave: 2,
+    pasos: [
+      "Empezá en cuatro apoyos: las manos debajo de los hombros y las rodillas debajo de la cadera.",
+      "Abrí bien los dedos de las manos y apoyá las puntas de los pies.",
+      "Al soltar el aire, despegá las rodillas y llevá la cadera hacia arriba y atrás, formando una V invertida.",
+      "Brazos y espalda en una línea, con la cabeza entre los brazos. Si te tiran las piernas, doblá las rodillas.",
+      "No fuerces los talones al piso: con el tiempo bajan. Quedate unas 5 respiraciones.",
+    ],
+    noRevisamos: "La forma de la columna punto por punto: el modelo no tiene puntos en la espalda, así que miramos la línea de los brazos con el tronco. Tampoco las manos ni los dedos.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular bajo, a unos 50 cm del piso y a 2 o 3 metros, de costado: que entren las manos y los pies."],
+    sinRepeticiones: "No encontramos la postura sostenida más de 3 segundos. Revisá que se vea todo el cuerpo de costado, con las manos y los pies en el piso y la cadera arriba.",
+    problemas: yoga.perro.PROBLEMAS,
+    analizar: yoga.perro.analizar,
+  },
 };
 
 // Grupos de ejercicios con variantes: en el inicio se ven como una sola
@@ -389,7 +462,6 @@ export const GRUPOS = {
   remo: {
     nombre: "Remo",
     resumen: "3 formas",
-    color: "#C6F36B",
     icono: { caja: "0 0 60 56", trazos: '<circle cx="45" cy="11" r="5"/><path d="M40 16L18 30l6 10-2 14M36 19l-4 12M26 31h14M10 54h40"/>' },
     intro: "Elegí cómo lo hacés. Si el video parece de otra forma, te avisamos.",
     noSeRevisan: "Por ahora no revisamos el remo con mancuerna a una mano ni el remo al mentón.",
@@ -398,10 +470,53 @@ export const GRUPOS = {
   abdominales: {
     nombre: "Abdominales",
     resumen: "5 variantes",
-    color: "#C3B1FF",
     icono: { caja: "0 0 64 44", trazos: '<circle cx="51" cy="14" r="6"/><path d="M30 38l14-16M30 38L18 22 8 38M44 22l-14 2M4 38h56"/>' },
     intro: "Elegí la variante. Si el video parece de otra, te avisamos.",
     noSeRevisan: "Las de giro (bicicleta, oblicuos, russian twist) no se ven de costado: por ahora no las revisamos.",
     detectar: abdominales.detectarVariante,
   },
 };
+
+// Disciplinas: las pestañas del inicio. Cada una lista sus ejercicios y
+// grupos; un ejercicio puede estar en más de una (la sentadilla va en gym y
+// en calistenia) y toma el color de la primera. Los colores se leen con
+// texto oscuro encima (contraste de al menos 4,5 a 1).
+export const DISCIPLINAS = {
+  gym: {
+    nombre: "Gym",
+    descripcion: "Con barra, mancuernas y máquinas.",
+    color: "#FF7A59",
+    ejercicios: ["sentadilla", "pesoMuerto", "pressBanca", "pressMilitar", "remo", "curl", "hipThrust", "estocadas"],
+  },
+  calistenia: {
+    nombre: "Calistenia",
+    descripcion: "Con el peso de tu cuerpo.",
+    color: "#FFB627",
+    ejercicios: ["flexiones", "dominadas", "abdominales", "sentadilla", "estocadas"],
+  },
+  movilidad: {
+    nombre: "Movilidad",
+    descripcion: "Fuerza y equilibrio con una silla, pensado para personas mayores.",
+    color: "#34C9A0",
+    ejercicios: ["pararseSilla", "talones"],
+  },
+  yoga: {
+    nombre: "Yoga",
+    descripcion: "Posturas que se sostienen: miramos la alineación y el tiempo.",
+    color: "#B49CFF",
+    ejercicios: ["sillaYoga", "perroBocaAbajo"],
+  },
+};
+
+// Cada ejercicio (y cada variante de un grupo) toma el color de la primera
+// disciplina que lo lista.
+for (const [id, d] of Object.entries(DISCIPLINAS)) {
+  for (const clave of d.ejercicios) {
+    const elegidos = GRUPOS[clave]
+      ? [GRUPOS[clave], ...Object.values(EJERCICIOS).filter((e) => e.grupo === clave)]
+      : [EJERCICIOS[clave]];
+    for (const e of elegidos) {
+      if (!e.disciplina) { e.disciplina = id; e.color = d.color; }
+    }
+  }
+}

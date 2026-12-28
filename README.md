@@ -8,6 +8,14 @@ bíceps**, **hip thrust**, **remo** (con barra, en polea y en máquina) y
 **abdominales** (encogimiento, abdominal completo, elevación de piernas, crunch
 inverso y plancha). Diecisiete análisis contando las variantes.
 
+Desde la 1.21 el inicio separa cuatro disciplinas, cada una con su color:
+**Gym** (con barra, mancuernas y máquinas), **Calistenia** (con el peso del
+cuerpo), **Movilidad** (fuerza y equilibrio con una silla, pensado para
+personas mayores: **pararse de la silla** y **puntas de pie**) y **Yoga**
+(posturas sostenidas: **postura de la silla** y **perro boca abajo**). Un
+ejercicio puede estar en más de una disciplina (la sentadilla y las estocadas
+están en Gym y en Calistenia).
+
 - Se abre desde el navegador del celular, sin instalar nada.
 - El video se analiza **en el celular** (MediaPipe Pose): no se sube a ningún servidor.
 - Tutorial del ejercicio: cómo se hace, qué revisamos y cómo filmarse.
@@ -343,15 +351,54 @@ No exige volver exactamente a la posición inicial: así una repetición que
 no termina arriba (sin estirar los brazos, sin pararse derecho) igual se
 cierra y se marca como error.
 
+## Qué revisa en Movilidad
+
+Pensado para personas mayores, con ejercicios del programa Otago de
+prevención de caídas y la prueba de pararse de la silla en 30 segundos
+(`js/movilidad.js`).
+
+| Ejercicio | Error | Cómo se mide | Umbral |
+|---|---|---|---|
+| Pararse de la silla | No te paraste del todo | Rodilla y cadera arriba de todo | más de 20° / 25° de flexión |
+| | Te sentaste de golpe | Tiempo de bajada | menos de 0,5 s |
+| Puntas de pie | Subiste poco | Cuánto sube el tobillo | menos de 0,09 largos de pierna |
+| | Rodillas dobladas | Flexión de rodilla arriba | más de 25° |
+| | Cuerpo inclinado hacia la silla | Tronco respecto de la vertical | más de 20° |
+| | Bajada muy rápida | Tiempo de bajada | menos de 1 s |
+
+Pararse de la silla cuenta una vez cuando se para del todo, desde sentado
+(la rodilla doblada más de 65°). Usar las manos no es un error: se avisa
+cuántas veces se ayudó con ellas, porque el programa Otago empieza con las
+manos y las va sacando. Si el video dura 30 segundos o más, el resultado da
+cuántas veces se paró en los primeros 30 segundos (las que van más de la
+mitad a los 30 s cuentan) y la referencia de Rikli y Jones por edad.
+
+## Qué revisa en Yoga
+
+Las posturas no tienen repeticiones: se mide cuánto se sostiene la postura
+(el tramo quieto más largo, de al menos 3 s) y cómo está alineada en ese
+tramo (`js/yoga.js`). Si se sostiene menos de 15 s, avisa que se puede
+sostener unas 5 respiraciones lentas.
+
+| Postura | Error | Cómo se mide | Umbral |
+|---|---|---|---|
+| Silla | Rodillas poco dobladas | Muslo respecto del piso | más de 40° |
+| | Pecho sobre los muslos | Tronco respecto de la vertical | más de 50° |
+| | Se levantan los talones | Altura del tobillo contra parado | más de 0,07 largos de tibia |
+| Perro boca abajo | Cadera baja | Flexión de cadera | menos de 60° |
+| | Manos y pies muy cerca | Flexión de cadera | más de 135° |
+| | Espalda redondeada | Hombro respecto de la línea muñeca-cadera | más de 20° por encima |
+| | Pecho hundido | Igual | más de 25° por debajo |
+
 ## Estructura
 
 - `index.html`, `css/estilos.css`: las pantallas (inicio, tutorial, análisis, resultado).
 - `js/app.js`: el recorrido entre pantallas y el resultado.
-- `js/ejercicios.js`: los ejercicios de la app (tutorial, errores y análisis de cada uno). Para agregar uno: su módulo de análisis y una entrada acá.
+- `js/ejercicios.js`: los ejercicios de la app (tutorial, errores y análisis de cada uno) y las disciplinas del inicio (`DISCIPLINAS`, con su color). Para agregar uno: su módulo de análisis, una entrada acá y sumarlo a una disciplina.
 - `js/repeticiones.js`: separa la serie en repeticiones (común a todos los ejercicios).
 - `js/pose.js`: MediaPipe Pose en el navegador; recorre el video cuadro a cuadro.
 - `js/geometria.js`: ángulos del cuerpo a partir de los puntos del esqueleto.
-- `js/sentadilla.js`, `js/peso-muerto.js`, `js/flexiones.js`, `js/estocadas.js`, `js/dominadas.js`, `js/press-banca.js`, `js/press-militar.js`, `js/curl.js`, `js/hip-thrust.js`, `js/remo.js`, `js/abdominales.js`: revisan cada repetición de su ejercicio.
+- `js/sentadilla.js`, `js/peso-muerto.js`, `js/flexiones.js`, `js/estocadas.js`, `js/dominadas.js`, `js/press-banca.js`, `js/press-militar.js`, `js/curl.js`, `js/hip-thrust.js`, `js/remo.js`, `js/abdominales.js`, `js/movilidad.js`, `js/yoga.js`: revisan cada repetición de su ejercicio.
 - `js/suavizado.js`: rellena huecos y saca el temblor de los puntos antes de medir.
 - `js/serie.js`: el ritmo de cada repetición y el aviso de cansancio.
 - `js/historial.js`: las sesiones guardadas en el celular.
@@ -395,6 +442,8 @@ o si falta un módulo en el import map.
 | 1.18 | Errores marcados en el video, ritmo por repetición e historial de sesiones |
 | 1.18.1 | Calibración de abdominales con videos reales: el encogimiento ya no revisa el cuello y cuenta repeticiones más cortas; arreglo del aviso de cuerpo entero en modo preciso |
 | 1.19 | Criterios revisados con fuentes: tronco de la sentadilla hasta 55°, "rodilla muy adelante" de la estocada pasa a "paso corto"; cómo poner el celular en cada ejercicio; herramienta para calibrar con muchos videos; arreglado un error que cortaba el análisis cuando en el fondo de una repetición no se veía la articulación medida |
+| 1.20 | Diseño pensado para usar con el celular en la mano: botones abajo, botón atrás del celular, tutorial en pestañas |
+| 1.21 | Paleta clara (con modo oscuro) y un color por disciplina; inicio separado en Gym, Calistenia, Movilidad y Yoga; pararse de la silla, puntas de pie, postura de la silla y perro boca abajo |
 
 ## Probarla en la computadora
 

@@ -38,6 +38,21 @@ módulo de `js/`; la tabla completa de cada ejercicio está en el README.
 El resto de los umbrales sigue siendo un punto de partida razonable, sin
 una fuente que dé el número: es lo que tiene que revisar el kinesiólogo.
 
+## Movilidad y yoga (1.21)
+
+| Ejercicio | Criterio | Fuente |
+|---|---|---|
+| Pararse de la silla | Contar las veces que se para del todo en 30 s, brazos cruzados, silla de unos 43 cm; si a los 30 s va más de la mitad, cuenta | Prueba de 30 segundos ([Shirley Ryan AbilityLab](https://www.sralab.org/rehabilitation-measures/30-second-sit-stand-test); [CDC STEADI](https://www.cdc.gov/steadi/media/pdfs/STEADI-Assessment-30Sec-508.pdf)) |
+| Pararse de la silla | Valores de referencia por edad y sexo (por ejemplo 70–74 años: 14 mujeres, 15 hombres) | Rikli y Jones, 2013, en la misma ficha de SRA Lab |
+| Pararse de la silla | Usar las manos no es error: el programa empieza con las dos manos, después una, después ninguna | Programa Otago, guía para pacientes ([UNC, 2024](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Patient-Exercise-Guide_April-2024-Revision.pdf)) |
+| Puntas de pie | Con las manos en una silla, subir a puntas de pie y bajar, 10 veces; consultar al médico si hay mareo, dolor de pecho o falta de aire; no aguantar la respiración | Misma guía Otago |
+| Silla (yoga) | Muslos tan cerca del paralelo como sea cómodo, el peso en los talones, el pecho no cae hacia adelante, hombros relajados | [DoYouYoga, postura de la silla](https://www.doyouyoga.com/how-to-do-chair-pose) |
+| Perro boca abajo | Cadera arriba y atrás, una V invertida; la espalda recta, no redondeada; se pueden doblar un poco las rodillas; los talones no tienen que tocar el piso | [Cleveland Clinic, perro boca abajo](https://health.clevelandclinic.org/downward-dog-adho-mukha-svanasana) |
+
+Los números exactos (por ejemplo 20° de rodilla para "parado del todo" o
+25° para el pecho hundido) no salen de estas fuentes: son un punto de partida
+para calibrar con videos reales, como el resto.
+
 ## Videos para calibrar
 
 El material que mejor sirve es el **Multi-View Raw Video Dataset of Seven
