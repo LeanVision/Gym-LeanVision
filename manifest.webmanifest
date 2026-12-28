@@ -1,7 +1,7 @@
 {
-  "name": "Técnica Gym",
-  "short_name": "Técnica Gym",
-  "description": "Filmate entrenando y mirá qué corregir, repetición por repetición. El video no sale del celular.",
+  "name": "Movete Bien",
+  "short_name": "Movete Bien",
+  "description": "Filmate moviéndote y mirá qué corregir, repetición por repetición. El video no sale del celular.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

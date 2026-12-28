@@ -1,7 +1,7 @@
 {
   "name": "gym-leanvision",
-  "version": "1.21.0",
-  "description": "Corrección de técnica en el gimnasio con visión artificial",
+  "version": "1.21.1",
+  "description": "Movete Bien: corrección de la técnica del ejercicio con visión artificial, pensada para la salud",
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "test:e2e": "node test/e2e.mjs",
