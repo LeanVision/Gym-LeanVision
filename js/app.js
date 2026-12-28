@@ -1,4 +1,5 @@
-// Pantallas de la app y el recorrido: inicio → tutorial → video → análisis → resultado.
+// Pantallas de la app y el recorrido: (la primera vez, unas preguntas) →
+// inicio con las disciplinas → ejercicios → tutorial → video → análisis → resultado.
 // Pensada para usarla con el celular en la mano, en el gimnasio: los botones
 // importantes abajo, al alcance del pulgar, y el botón "atrás" del celular
 // vuelve a la pantalla anterior (no cierra la app).
@@ -13,9 +14,10 @@ import { guardar as guardarSesion, sesiones as leerSesiones, comparar as compara
 import { dibujar } from "./dibujo.js";
 import { animar } from "./animacion.js";
 import { VERSION } from "./version.js";
+import { PREGUNTAS, completo, sugerirDisciplina, armarSemana, hoyEnSemana, NOMBRE_DIA, DIA_CORTO } from "./perfil.js";
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ["inicio", "historial", "variantes", "tutorial", "analizando", "resultado"];
+const PANTALLAS = ["perfil", "inicio", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
 const COLOR_ESQUELETO = { fuera: "#C9CED6", bien: "#34C9A0", conErrores: "#FF9F1C" };
 // El color de fondo sale de la hoja de estilos (cambia con el modo claro u oscuro).
 const colorFondo = () => getComputedStyle(document.body).getPropertyValue("--fondo").trim() || "#F5F2EC";
@@ -36,22 +38,23 @@ function mostrar(id) {
   pantalla = id;
   for (const p of PANTALLAS) $(p).hidden = p !== id;
   document.body.dataset.pantalla = id;
-  $("volver").hidden = id === "inicio";
+  $("volver").hidden = id === "inicio" || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0);
   $("ir-historial").hidden = id !== "inicio" || !leerSesiones().length;
-  $("cambiar-tema").hidden = id !== "inicio" && id !== "historial";
+  $("cambiar-tema").hidden = !["inicio", "ejercicios", "historial"].includes(id);
   // La barra del navegador toma el color de la pantalla.
   document.querySelector('meta[name="theme-color"]').content = id === "tutorial" ? colorEjercicio() : colorFondo();
   if (id !== "analizando") pararAnimacion();
   if (id !== "resultado") $("video").pause();
   if (id === "inicio") mostrarInicio();
   if (id === "historial") mostrarHistorial();
+  if (id === "perfil") mostrarPerfil();
   ajustarTitulos();
   window.scrollTo(0, 0);
 }
 
 const profundidad = () => history.state?.n ?? 0;
 function ir(id, { reemplazar = false } = {}) {
-  const estado = { pantalla: id, n: reemplazar ? profundidad() : profundidad() + 1, ejercicio: idEjercicio };
+  const estado = { pantalla: id, n: reemplazar ? profundidad() : profundidad() + 1, ejercicio: idEjercicio, disciplina };
   if (reemplazar) history.replaceState(estado, "");
   else history.pushState(estado, "");
   mostrar(id);
@@ -64,13 +67,21 @@ addEventListener("popstate", (ev) => {
   let destino = estado.pantalla;
   // Hacia adelante no se vuelve a "analizando": se muestra el tutorial.
   if (destino === "analizando") destino = "tutorial";
+  if (destino === "ejercicios" && DISCIPLINAS[estado.disciplina]) elegirDisciplina(estado.disciplina);
+  if (destino === "perfil") empezarPerfil();
   if (destino === "tutorial" && EJERCICIOS[estado.ejercicio] && !["tutorial", "resultado", "analizando"].includes(pantalla)) {
     elegirEjercicio(estado.ejercicio);
   }
   mostrar(destino);
 });
 
-$("volver").addEventListener("click", () => history.back());
+$("volver").addEventListener("click", () => {
+  // En las preguntas, "atrás" vuelve a la pregunta anterior.
+  if (pantalla === "perfil" && pasoPerfil > 0) {
+    pasoPerfil -= 1;
+    mostrar("perfil");
+  } else history.back();
+});
 $("ir-inicio").addEventListener("click", () => history.go(-profundidad()));
 $("ir-historial").addEventListener("click", () => ir("historial"));
 
@@ -123,6 +134,9 @@ function cuando(fecha) {
 const sesionesConocidas = () => leerSesiones().filter((s) => EJERCICIOS[s.ejercicio]);
 
 function mostrarInicio() {
+  mostrarDisciplinas();
+  mostrarSemana();
+  $("editar-perfil-texto").textContent = perfil ? "Cambiar tus respuestas" : "Contanos sobre vos";
   const lista = sesionesConocidas();
   const s = lista[0];
   $("seguir").hidden = !s;
@@ -222,26 +236,133 @@ const tarjeta = (dato, valor, e, color) => `
     </span>
   </button>`;
 
-$("disciplinas").innerHTML = Object.entries(DISCIPLINAS).map(([id, d]) => `
-  <button class="disciplina" role="tab" id="disciplina-${id}" data-disciplina="${id}" style="--color: ${d.color}">${d.nombre}</button>`).join("");
+const cantidad = (n) => `${n} ${n === 1 ? "ejercicio" : "ejercicios"}`;
+const nombreDe = (clave) => (GRUPOS[clave] ?? EJERCICIOS[clave]).nombre;
+// Inicio: una tarjeta grande por disciplina, con la sugerida marcada.
+function mostrarDisciplinas() {
+  const sugerencia = sugerirDisciplina(perfil);
+  const sugerida = sugerencia?.id;
+  $("lista-disciplinas").innerHTML = Object.entries(DISCIPLINAS).map(([id, d]) => {
+    const e = GRUPOS[d.ejercicios[0]] ?? EJERCICIOS[d.ejercicios[0]];
+    return `
+    <button class="disciplina-tarjeta" data-disciplina="${id}" style="--color: ${d.color}">
+      <span class="tarjeta-icono">
+        <svg width="34" height="34" viewBox="${e.icono.caja}" fill="none" stroke="currentColor" stroke-width="5"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${e.icono.trazos}</svg>
+      </span>
+      <span class="disciplina-texto">
+        ${id === sugerida ? '<span class="sugerida">Sugerida para vos</span>' : ""}
+        <span class="disciplina-nombre">${d.nombre}</span>
+        <span class="disciplina-detalle">${id === sugerida ? sugerencia.motivo : d.descripcion} ${cantidad(d.ejercicios.length)}.</span>
+      </span>
+    </button>`;
+  }).join("");
+}
+$("lista-disciplinas").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".disciplina-tarjeta");
+  if (!b) return;
+  elegirDisciplina(b.dataset.disciplina);
+  ir("ejercicios");
+});
 
+// La pantalla de ejercicios de una disciplina. Se recuerda la última elegida
+// (la semana sugerida del inicio usa esa).
 function elegirDisciplina(id) {
   disciplina = id;
   try { localStorage.setItem("disciplina", id); } catch { /* sin almacenamiento */ }
   const d = DISCIPLINAS[id];
-  document.querySelectorAll(".disciplina").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.disciplina === id)));
-  $("tarjetas").setAttribute("aria-labelledby", `disciplina-${id}`);
+  document.body.style.setProperty("--ejercicio", d.color);
+  $("ejercicios-titulo").textContent = d.nombre;
   $("disciplina-descripcion").textContent = d.descripcion;
   $("tarjetas").innerHTML = d.ejercicios.map((clave) => GRUPOS[clave]
     ? tarjeta("grupo", clave, GRUPOS[clave], d.color)
     : tarjeta("ejercicio", clave, EJERCICIOS[clave], d.color)).join("");
   ajustarTitulos();
 }
-$("disciplinas").addEventListener("click", (ev) => {
-  const b = ev.target.closest(".disciplina");
-  if (b) elegirDisciplina(b.dataset.disciplina);
-});
 elegirDisciplina(disciplina);
+
+// La semana sugerida: los días, lo que toca hoy (o el próximo día) y cuánto hacer.
+const chipEjercicio = (clave) => `<button class="chip-ejercicio" data-${GRUPOS[clave] ? "grupo" : "ejercicio"}="${clave}">${nombreDe(clave)}</button>`;
+function mostrarSemana() {
+  const d = DISCIPLINAS[disciplina];
+  const semana = armarSemana(perfil, disciplina, d.ejercicios);
+  $("semana").hidden = !semana;
+  if (!semana) return;
+  const hoy = new Date().getDay();
+  const toca = hoyEnSemana(semana, hoy);
+  const entrena = new Set(semana.dias.map((x) => x.dia));
+  $("semana").style.setProperty("--color", d.color);
+  $("semana").innerHTML = `
+    <p class="seguir-rotulo">Tu semana de ${d.nombre}</p>
+    <div class="semana-dias">${[1, 2, 3, 4, 5, 6, 0].map((n) => `
+      <span class="semana-dia${entrena.has(n) ? " entrena" : ""}${n === hoy ? " hoy" : ""}">${DIA_CORTO[n]}</span>`).join("")}</div>
+    <p class="semana-hoy">${toca.hoy ? "Hoy toca" : `Hoy descansás. El ${NOMBRE_DIA[toca.dia].toLowerCase()} toca`}</p>
+    <div class="semana-ejercicios">${toca.ejercicios.map(chipEjercicio).join("")}</div>
+    <p class="semana-dosis">${semana.dosis}${semana.consejo ? ` ${semana.consejo}` : ""}</p>`;
+}
+
+// ---------------------------------------------------------------------------
+// Perfil: una pregunta por pantalla. La primera vez aparece antes del inicio;
+// después se cambia desde el inicio. "Ahora no" la saltea.
+
+let perfil = null;
+let perfilVisto = false;
+try {
+  perfil = JSON.parse(localStorage.getItem("perfil") ?? "null");
+  perfilVisto = localStorage.getItem("perfilVisto") === "1";
+} catch { /* sin almacenamiento */ }
+if (!completo(perfil)) perfil = null;
+let pasoPerfil = 0;
+let borrador = {};
+
+function empezarPerfil() {
+  pasoPerfil = 0;
+  borrador = { ...perfil };
+}
+function mostrarPerfil() {
+  const q = PREGUNTAS[pasoPerfil];
+  $("perfil-barra").style.width = `${((pasoPerfil + 1) / PREGUNTAS.length) * 100}%`;
+  $("perfil-paso").textContent = `Pregunta ${pasoPerfil + 1} de ${PREGUNTAS.length}`;
+  $("perfil-pregunta").textContent = q.titulo;
+  $("perfil-intro").textContent = pasoPerfil === 0
+    ? "Con estas respuestas te sugerimos por dónde empezar y armamos tu semana."
+    : "";
+  $("perfil-intro").hidden = pasoPerfil !== 0;
+  $("perfil-opciones").innerHTML = q.opciones.map((o, i) => `
+    <button class="opcion" role="radio" aria-checked="${borrador[q.id] === o.valor}" data-indice="${i}">${o.texto}</button>`).join("");
+  $("perfil-omitir").textContent = perfil ? "Dejar como estaba" : "Ahora no";
+  ajustarTitulos();
+}
+function salirDelPerfil() {
+  perfilVisto = true;
+  try { localStorage.setItem("perfilVisto", "1"); } catch { /* sin almacenamiento */ }
+  if (profundidad() > 0) history.back();
+  else {
+    history.replaceState({ pantalla: "inicio", n: 0 }, "");
+    mostrar("inicio");
+  }
+}
+$("perfil-opciones").addEventListener("click", (ev) => {
+  const b = ev.target.closest(".opcion");
+  if (!b) return;
+  const q = PREGUNTAS[pasoPerfil];
+  borrador[q.id] = q.opciones[Number(b.dataset.indice)].valor;
+  if (pasoPerfil < PREGUNTAS.length - 1) {
+    pasoPerfil += 1;
+    mostrar("perfil");
+    return;
+  }
+  perfil = { ...borrador };
+  try { localStorage.setItem("perfil", JSON.stringify(perfil)); } catch { /* sin almacenamiento */ }
+  // La semana arranca con la disciplina sugerida.
+  elegirDisciplina(sugerirDisciplina(perfil).id);
+  salirDelPerfil();
+});
+$("perfil-omitir").addEventListener("click", salirDelPerfil);
+$("editar-perfil").addEventListener("click", () => {
+  empezarPerfil();
+  ir("perfil");
+});
 
 function elegirGrupo(idGrupo) {
   const g = GRUPOS[idGrupo];
@@ -255,7 +376,7 @@ function elegirGrupo(idGrupo) {
 }
 
 document.addEventListener("click", (ev) => {
-  const b = ev.target.closest(".tarjeta");
+  const b = ev.target.closest(".tarjeta, .chip-ejercicio");
   if (!b) return;
   if (b.dataset.grupo) {
     elegirGrupo(b.dataset.grupo);
@@ -600,4 +721,9 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
   redibujar();
 }
 
-mostrar("inicio");
+// La primera vez, las preguntas antes del inicio.
+if (!perfil && !perfilVisto) {
+  empezarPerfil();
+  history.replaceState({ pantalla: "perfil", n: 0 }, "");
+  mostrar("perfil");
+} else mostrar("inicio");
