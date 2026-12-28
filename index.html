@@ -14,41 +14,43 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;100,600;100,700;100,800;100,900;125,800;125,900&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=1.24.0">
+  <link rel="stylesheet" href="css/estilos.css?v=1.25.0">
   <!-- El tema elegido antes de pintar, para que no se vea un instante el otro. -->
   <script>try { const t = localStorage.getItem("tema"); if (t === "claro" || t === "oscuro") document.documentElement.dataset.tema = t; } catch { /* sin almacenamiento */ }</script>
   <!-- Cada módulo con la versión: así el navegador no usa archivos viejos guardados. -->
   <script type="importmap">
   {
     "imports": {
-      "./js/abdominales.js": "./js/abdominales.js?v=1.24.0",
-      "./js/animacion.js": "./js/animacion.js?v=1.24.0",
-      "./js/app.js": "./js/app.js?v=1.24.0",
-      "./js/calidad.js": "./js/calidad.js?v=1.24.0",
-      "./js/curl.js": "./js/curl.js?v=1.24.0",
-      "./js/datos.js": "./js/datos.js?v=1.24.0",
-      "./js/dibujo.js": "./js/dibujo.js?v=1.24.0",
-      "./js/estocadas.js": "./js/estocadas.js?v=1.24.0",
-      "./js/dominadas.js": "./js/dominadas.js?v=1.24.0",
-      "./js/ejercicios.js": "./js/ejercicios.js?v=1.24.0",
-      "./js/flexiones.js": "./js/flexiones.js?v=1.24.0",
-      "./js/fondos.js": "./js/fondos.js?v=1.24.0",
-      "./js/geometria.js": "./js/geometria.js?v=1.24.0",
-      "./js/movilidad.js": "./js/movilidad.js?v=1.24.0",
-      "./js/historial.js": "./js/historial.js?v=1.24.0",
-      "./js/perfil.js": "./js/perfil.js?v=1.24.0",
-      "./js/peso-muerto.js": "./js/peso-muerto.js?v=1.24.0",
-      "./js/hip-thrust.js": "./js/hip-thrust.js?v=1.24.0",
-      "./js/pose.js": "./js/pose.js?v=1.24.0",
-      "./js/press-banca.js": "./js/press-banca.js?v=1.24.0",
-      "./js/press-militar.js": "./js/press-militar.js?v=1.24.0",
-      "./js/remo.js": "./js/remo.js?v=1.24.0",
-      "./js/serie.js": "./js/serie.js?v=1.24.0",
-      "./js/repeticiones.js": "./js/repeticiones.js?v=1.24.0",
-      "./js/suavizado.js": "./js/suavizado.js?v=1.24.0",
-      "./js/sentadilla.js": "./js/sentadilla.js?v=1.24.0",
-      "./js/version.js": "./js/version.js?v=1.24.0",
-      "./js/yoga.js": "./js/yoga.js?v=1.24.0"
+      "./js/abdominales.js": "./js/abdominales.js?v=1.25.0",
+      "./js/animacion.js": "./js/animacion.js?v=1.25.0",
+      "./js/app.js": "./js/app.js?v=1.25.0",
+      "./js/calidad.js": "./js/calidad.js?v=1.25.0",
+      "./js/curl.js": "./js/curl.js?v=1.25.0",
+      "./js/datos.js": "./js/datos.js?v=1.25.0",
+      "./js/dibujo.js": "./js/dibujo.js?v=1.25.0",
+      "./js/estocadas.js": "./js/estocadas.js?v=1.25.0",
+      "./js/dominadas.js": "./js/dominadas.js?v=1.25.0",
+      "./js/ejercicios.js": "./js/ejercicios.js?v=1.25.0",
+      "./js/flexiones.js": "./js/flexiones.js?v=1.25.0",
+      "./js/fondos.js": "./js/fondos.js?v=1.25.0",
+      "./js/geometria.js": "./js/geometria.js?v=1.25.0",
+      "./js/movilidad.js": "./js/movilidad.js?v=1.25.0",
+      "./js/historial.js": "./js/historial.js?v=1.25.0",
+      "./js/perfil.js": "./js/perfil.js?v=1.25.0",
+      "./js/personita.js": "./js/personita.js?v=1.25.0",
+      "./js/plan.js": "./js/plan.js?v=1.25.0",
+      "./js/peso-muerto.js": "./js/peso-muerto.js?v=1.25.0",
+      "./js/hip-thrust.js": "./js/hip-thrust.js?v=1.25.0",
+      "./js/pose.js": "./js/pose.js?v=1.25.0",
+      "./js/press-banca.js": "./js/press-banca.js?v=1.25.0",
+      "./js/press-militar.js": "./js/press-militar.js?v=1.25.0",
+      "./js/remo.js": "./js/remo.js?v=1.25.0",
+      "./js/serie.js": "./js/serie.js?v=1.25.0",
+      "./js/repeticiones.js": "./js/repeticiones.js?v=1.25.0",
+      "./js/suavizado.js": "./js/suavizado.js?v=1.25.0",
+      "./js/sentadilla.js": "./js/sentadilla.js?v=1.25.0",
+      "./js/version.js": "./js/version.js?v=1.25.0",
+      "./js/yoga.js": "./js/yoga.js?v=1.25.0"
     }
   }
   </script>
@@ -66,16 +68,37 @@
         <svg class="icono-tema icono-luna" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
       </button>
       <p class="aviso-tema" id="aviso-tema" role="status" aria-live="polite" hidden></p>
-      <button class="boton-icono" id="ir-historial" aria-label="Historial" hidden>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
-      </button>
     </header>
 
     <main>
-      <!-- Inicio -->
+      <!-- Hoy: arriba la personita y la racha; debajo lo que toca hoy y la semana
+           (js/app.js arma las partes). Sin perfil, la invitación a armar la semana. -->
       <section id="inicio" class="pantalla">
-        <h1 class="titulo-grande">Movete<br>mejor.</h1>
-        <p class="intro">Grabate de costado con el celular. Te decimos qué corregir.</p>
+        <button class="encabezado" id="encabezado" aria-label="Ir a tu perfil">
+          <span class="avatar" id="enc-avatar"></span>
+          <span class="encabezado-texto">
+            <span class="encabezado-hola" id="enc-hola">Hola</span>
+            <span class="encabezado-dato" id="enc-dato"></span>
+          </span>
+          <span class="encabezado-semana" id="enc-semana" hidden></span>
+        </button>
+
+        <div id="sin-perfil">
+          <h1 class="titulo-grande">Movete<br>mejor.</h1>
+          <p class="intro">Grabate de costado con el celular. Te decimos qué corregir.</p>
+          <div class="invitacion">
+            <p><strong>Armá tu semana.</strong> Cinco preguntas y te proponemos qué hacer cada día, combinando disciplinas.</p>
+            <button class="boton principal" id="empezar-perfil">Contanos sobre vos</button>
+          </div>
+        </div>
+
+        <!-- Lo que toca hoy (o el próximo día), con los ejercicios en orden. -->
+        <section class="hoy" id="hoy" hidden></section>
+
+        <div id="tira-bloque" hidden>
+          <h2 class="subtitulo">Tu semana</h2>
+          <button class="tira" id="tira" aria-label="Ver tu semana completa"></button>
+        </div>
 
         <!-- Con historial: la última sesión, para repetir con un toque. -->
         <section class="seguir" id="seguir" hidden>
@@ -92,21 +115,11 @@
           </button>
         </section>
 
-        <!-- Con perfil: la semana sugerida y lo que toca hoy (js/app.js la arma). -->
-        <section class="semana" id="semana" hidden></section>
-
-        <h2 class="subtitulo">¿Qué querés entrenar?</h2>
-        <!-- Una tarjeta grande por disciplina; tocarla lleva a sus ejercicios. -->
-        <div class="lista-disciplinas" id="lista-disciplinas"></div>
-
-        <button class="enlace-historial" id="editar-perfil">
-          <span id="editar-perfil-texto">Tu perfil</span>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
-        <button class="enlace-historial" id="ver-historial" hidden>
-          <span>Ver todas tus sesiones</span>
-          <span class="enlace-cantidad" id="cantidad-sesiones"></span>
-        </button>
+        <div id="explorar-inicio">
+          <h2 class="subtitulo">¿Qué querés entrenar?</h2>
+          <!-- Una tarjeta grande por disciplina; tocarla lleva a sus ejercicios. -->
+          <div class="lista-disciplinas" id="lista-disciplinas"></div>
+        </div>
 
         <footer class="pie">
           <span class="privado">
@@ -115,6 +128,15 @@
           </span>
           <span data-version></span>
         </footer>
+      </section>
+
+      <!-- Semana: la mezcla de disciplinas, el plan día por día y explorar. -->
+      <section id="plan" class="pantalla" hidden>
+        <h1 class="titulo-grande">Tu semana</h1>
+        <p class="intro" id="plan-resumen"></p>
+        <div id="plan-contenido"></div>
+        <h2 class="subtitulo">Explorar por disciplina</h2>
+        <div class="lista-disciplinas" id="lista-disciplinas-plan"></div>
       </section>
 
       <!-- Perfil: unas preguntas, una por pantalla (js/app.js las arma). -->
@@ -149,10 +171,29 @@
         <p class="nota">Más detalles en la <a href="privacidad.html">política de privacidad</a>.</p>
       </section>
 
-      <!-- Tu perfil: respuestas, progreso y qué se comparte (js/app.js lo arma). -->
+      <!-- Tu perfil: la personita, el progreso, qué combinar, cuidados, equipo,
+           las respuestas y qué se comparte (js/app.js lo arma). -->
       <section id="tuperfil" class="pantalla" hidden>
-        <h1 class="titulo-grande">Tu perfil</h1>
+        <div class="perfil-cabeza">
+          <span class="avatar grande" id="tuperfil-avatar"></span>
+          <h1 class="titulo-grande" id="tuperfil-nombre">Tu perfil</h1>
+          <p class="perfil-resumen" id="tuperfil-resumen"></p>
+          <button class="boton-texto" id="editar-personita">Editar tu personita</button>
+        </div>
         <div class="progreso-resumen" id="tuperfil-progreso"></div>
+
+        <div id="tuperfil-preferencias">
+          <h2 class="subtitulo">Qué querés combinar</h2>
+          <div class="eleccion" id="pref-combinar" role="group" aria-label="Disciplinas que querés combinar"></div>
+          <p class="nota">La semana arma cada día con fuerza primero y movilidad o yoga para terminar.</p>
+          <h2 class="subtitulo">Cuidados</h2>
+          <div class="eleccion" id="pref-cuidados" role="group" aria-label="Zonas que querés cuidar"></div>
+          <p class="nota" id="pref-cuidados-nota"></p>
+          <h2 class="subtitulo">Qué tenés para entrenar</h2>
+          <div class="eleccion" id="pref-equipo" role="group" aria-label="Equipo que tenés"></div>
+          <p class="nota">Sin nada marcado, la semana usa solo el peso de tu cuerpo.</p>
+        </div>
+
         <h2 class="subtitulo">Tus respuestas</h2>
         <dl class="respuestas" id="tuperfil-respuestas"></dl>
         <button class="enlace-historial" id="tuperfil-editar">
@@ -164,7 +205,7 @@
           <label class="interruptor">
             <span>
               <span class="interruptor-titulo">Compartir sin tu nombre</span>
-              <span class="interruptor-texto">Respuestas y resultados de cada análisis. El video nunca sale del celular.</span>
+              <span class="interruptor-texto">Respuestas y resultados de cada análisis. El video, tu apodo, tus cuidados y tu equipo nunca salen del celular.</span>
             </span>
             <input type="checkbox" role="switch" id="tuperfil-compartir">
           </label>
@@ -182,6 +223,23 @@
         <p class="nota">Más detalles en la <a href="privacidad.html">política de privacidad</a>.</p>
       </section>
 
+      <!-- Armá tu personita: apodo, pose y color. -->
+      <section id="personita" class="pantalla" hidden>
+        <h1 class="titulo-grande">Tu personita</h1>
+        <div class="personita-vista"><span class="avatar enorme" id="personita-avatar"></span></div>
+        <label class="campo">
+          <span class="campo-titulo">¿Cómo te llamamos?</span>
+          <input type="text" id="personita-nombre" maxlength="20" autocomplete="nickname" placeholder="Tu nombre o apodo">
+        </label>
+        <p class="nota">Queda solo en tu celular.</p>
+        <h2 class="subtitulo">Pose</h2>
+        <div class="poses" id="personita-poses" role="radiogroup" aria-label="Pose"></div>
+        <h2 class="subtitulo">Color</h2>
+        <div class="colores" id="personita-colores" role="radiogroup" aria-label="Color"></div>
+        <button class="boton principal ancho" id="personita-listo">Listo</button>
+        <p class="nota centrada">Con racha, la personita tiene un borde naranja.</p>
+      </section>
+
       <!-- Ejercicios de la disciplina elegida -->
       <section id="ejercicios" class="pantalla" hidden>
         <h1 class="titulo-grande" id="ejercicios-titulo"></h1>
@@ -191,7 +249,7 @@
 
       <!-- Historial -->
       <section id="historial" class="pantalla" hidden>
-        <h1 class="titulo-grande">Historial</h1>
+        <h1 class="titulo-grande">Progreso</h1>
         <p class="intro">Guardado solo en este celular. Tocá una sesión para grabar otra serie de ese ejercicio.</p>
         <div class="mejores" id="mejores"></div>
         <ul class="lista-sesiones" id="lista-sesiones"></ul>
@@ -394,8 +452,24 @@
         </div>
       </section>
     </main>
+
+    <!-- Barra de abajo: las cuatro partes de la app, al alcance del pulgar. -->
+    <nav class="pestanas-app" id="pestanas-app" aria-label="Secciones">
+      <button data-ir="inicio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg><span>Hoy</span>
+      </button>
+      <button data-ir="plan">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Semana</span>
+      </button>
+      <button data-ir="historial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6"/></svg><span>Progreso</span>
+      </button>
+      <button data-ir="tuperfil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Perfil</span>
+      </button>
+    </nav>
   </div>
 
-  <script type="module" src="./js/app.js?v=1.24.0"></script>
+  <script type="module" src="./js/app.js?v=1.25.0"></script>
 </body>
 </html>
