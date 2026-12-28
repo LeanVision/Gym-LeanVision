@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup 1.25 · Movete Bien</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;100,600;100,700;100,800;100,900;125,800;125,900&display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#F5F2EC;--sup:#fff;--sup2:#ECE7DF;--tx:#16212B;--suave:#55606B;--borde:#DED8CE;--gym:#FF7A59;--cal:#FFB627;--mov:#34C9A0;--yoga:#B49CFF}
+*{box-sizing:border-box}
+body{margin:0;background:#D9D3C8;font:500 14px/1.4 Archivo,system-ui,sans-serif;color:var(--tx)}
+.titulo-mock{max-width:1600px;margin:24px auto 8px;padding:0 24px}
+.titulo-mock h1{margin:0;font-size:22px;font-weight:900;font-stretch:125%;text-transform:uppercase}
+.titulo-mock p{margin:4px 0 0;color:var(--suave)}
+.tablero{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;padding:16px 24px 40px}
+.marco{width:360px}
+.marco>h2{margin:0 0 8px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#3a434c}
+.marco>p{margin:8px 2px 0;font-size:12.5px;color:#3a434c}
+.tel{position:relative;width:360px;height:760px;border-radius:40px;background:var(--fondo);overflow:hidden;box-shadow:0 0 0 10px #16212B,0 20px 40px rgba(0,0,0,.25)}
+.scroll{height:100%;overflow:hidden;padding:18px 16px 90px}
+h3{margin:18px 0 8px;font-size:13px;font-weight:900;font-stretch:125%;text-transform:uppercase}
+.carta{background:var(--sup);border-radius:22px;box-shadow:0 0 0 1px var(--borde);padding:14px}
+.fila{display:flex;align-items:center;gap:10px}
+.entre{justify-content:space-between}
+.suave{color:var(--suave)}
+.chico{font-size:12px}
+.grande{font-size:28px;font-weight:900;font-stretch:125%;line-height:1;text-transform:uppercase}
+.boton{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:999px;background:var(--tx);color:var(--fondo);font:800 16px Archivo,sans-serif}
+.boton.color{background:var(--gym);color:var(--tx)}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--tx)}
+.punto{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+/* Personita */
+.avatar{position:relative;display:grid;place-items:center;border-radius:50%;flex-shrink:0}
+.avatar svg{width:62%;height:62%}
+.avatar .borde-racha{position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--gym)}
+/* Barra de abajo */
+.tabs{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:8px 10px 18px;background:var(--sup);box-shadow:0 -1px 0 var(--borde)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--suave);min-width:64px}
+.tab svg{width:24px;height:24px}
+.tab.activa{color:var(--tx)}
+.tab.activa svg{background:var(--sup2);border-radius:999px;padding:3px;width:44px;height:28px}
+/* Semana compacta */
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.dia{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700}
+.dia .col{width:100%;height:44px;border-radius:12px;background:var(--sup2);display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding:3px;gap:2px}
+.dia .col i{display:block;border-radius:5px}
+.dia.hoy .col{outline:2px solid var(--tx);outline-offset:1px}
+.dia.hecho .col{opacity:.55}
+.ejer{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--borde)}
+.ejer:last-child{border-bottom:0}
+.ejer .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.ejer .ic svg{width:24px;height:24px}
+.ejer b{display:block;font-size:14px}
+.ejer span{font-size:12px;color:var(--suave)}
+.check{margin-left:auto;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--borde)}
+.check.ok{background:var(--mov);box-shadow:none;display:grid;place-items:center}
+.mezcla{display:flex;height:12px;border-radius:999px;overflow:hidden;margin:8px 0 6px}
+.cifras{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cifra{background:var(--sup);border-radius:16px;box-shadow:0 0 0 1px var(--borde);padding:10px}
+.cifra b{display:block;font-size:22px;font-weight:900;font-stretch:125%;line-height:1}
+.cifra span{font-size:11px;color:var(--suave);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:8px 12px;border-radius:999px;background:var(--sup);box-shadow:0 0 0 1px var(--borde);font-size:12.5px;font-weight:700}
+.chip.si{background:var(--tx);color:var(--fondo);box-shadow:none}
+.diasem{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--sup);border-radius:18px;box-shadow:0 0 0 1px var(--borde);margin-bottom:6px}
+.diasem .nom{width:34px;font-weight:900;font-stretch:125%;font-size:12px;text-transform:uppercase}
+.diasem.hoy{box-shadow:0 0 0 2px var(--tx)}
+.diasem.libre{background:transparent;box-shadow:0 0 0 1px var(--borde) inset}
+.grid-av{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.op-av{display:grid;place-items:center;aspect-ratio:1;border-radius:20px;background:var(--sup);box-shadow:0 0 0 1px var(--borde)}
+.op-av.si{box-shadow:0 0 0 3px var(--tx)}
+.colores{display:flex;gap:10px}
+.colores i{width:34px;height:34px;border-radius:50%}
+.colores i.si{box-shadow:0 0 0 3px var(--fondo),0 0 0 5px var(--tx)}
+input.campo{width:100%;min-height:48px;padding:0 14px;border:0;border-radius:14px;background:var(--sup);box-shadow:0 0 0 1px var(--borde);font:700 16px Archivo,sans-serif;color:var(--tx)}
+.nota{font-size:12px;color:var(--suave);margin:6px 2px 0}
+</style>
+</head>
+<body>
+<div class="titulo-mock">
+  <h1>Movete Bien 1.25 · mockup</h1>
+  <p>Perfil arriba con tu personita, semana combinando disciplinas, más personalización y barra de navegación abajo. Es solo dibujo: no cambia la app.</p>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- Personitas (mismo trazo que los dibujos de los ejercicios) -->
+    <symbol id="p-parada" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="10" r="5" fill="currentColor"/><path d="M24 17v14M24 31l-6 11M24 31l6 11M14 22l10-3 10 3"/></g></symbol>
+    <symbol id="p-brazos" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="12" r="5" fill="currentColor"/><path d="M24 19v13M24 32l-7 10M24 32l7 10M24 21l-10-12M24 21l10-12"/></g></symbol>
+    <symbol id="p-sentadilla" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="10" r="5" fill="currentColor"/><path d="M21 17l-3 13M18 30l12 1M30 31l-2 11M20 21h16"/></g></symbol>
+    <symbol id="p-yoga" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="9" r="5" fill="currentColor"/><path d="M24 16v16M24 32v10M24 32l-8-4M24 22l-12-4M24 22l12-4"/></g></symbol>
+    <symbol id="p-corre" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="9" r="5" fill="currentColor"/><path d="M26 16l-4 14M22 30l-8 6M22 30l8 4 2 8M25 19l-9 4M25 19l8 6"/></g></symbol>
+    <symbol id="p-silla" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="10" r="5" fill="currentColor"/><path d="M20 17v12h10v13M20 22h12M12 20v22M12 32h8"/></g></symbol>
+    <!-- Iconos -->
+    <symbol id="i-hoy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></g></symbol>
+    <symbol id="i-semana" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></g></symbol>
+    <symbol id="i-hist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V11M12 19V5M19 19v-6"/></g></symbol>
+    <symbol id="i-perfil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></g></symbol>
+    <symbol id="i-ok" viewBox="0 0 24 24"><path d="M6 12l4 4 8-8" fill="none" stroke="#16212B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="tablero">
+
+<!-- 1. INICIO -->
+<div class="marco">
+  <h2>1 · Inicio (pestaña Hoy)</h2>
+  <div class="tel"><div class="scroll">
+    <div class="fila entre">
+      <div class="fila">
+        <div class="avatar" style="width:52px;height:52px;background:var(--gym);color:var(--tx)"><svg><use href="#p-brazos"/></svg><span class="borde-racha"></span></div>
+        <div><div style="font-weight:900;font-size:18px;font-stretch:125%;text-transform:uppercase;line-height:1">Hola, Lucho</div>
+        <div class="chico suave">Racha de 3 días · objetivo: más fuerza</div></div>
+      </div>
+      <div class="chico" style="font-weight:800">2/4<br><span class="suave" style="font-weight:600">esta semana</span></div>
+    </div>
+
+    <div class="carta" style="margin-top:14px;background:var(--tx);color:var(--fondo);box-shadow:none">
+      <div class="chico" style="opacity:.75;font-weight:700;text-transform:uppercase;letter-spacing:.04em">Hoy · Lunes · 25 min</div>
+      <div class="grande" style="margin:4px 0 6px;font-size:24px">Piernas + movilidad</div>
+      <div class="fila" style="gap:6px;flex-wrap:wrap">
+        <span class="pill" style="background:var(--gym)">Gym</span><span class="pill" style="background:var(--mov)">Movilidad</span><span class="pill" style="background:var(--yoga)">Yoga</span>
+      </div>
+      <div style="margin-top:10px;background:var(--fondo);color:var(--tx);border-radius:16px;padding:2px 12px">
+        <div class="ejer"><div class="ic" style="background:var(--gym)"><svg><use href="#p-sentadilla"/></svg></div><div><b>Sentadilla</b><span>3 × 10 · descanso 2 min</span></div><div class="check ok"><svg width="16" height="16"><use href="#i-ok"/></svg></div></div>
+        <div class="ejer"><div class="ic" style="background:var(--gym)"><svg><use href="#p-corre"/></svg></div><div><b>Estocadas</b><span>3 × 8 por pierna</span></div><div class="check"></div></div>
+        <div class="ejer"><div class="ic" style="background:var(--mov)"><svg><use href="#p-parada"/></svg></div><div><b>Puente de glúteos</b><span>2 × 12 · para la cadera</span></div><div class="check"></div></div>
+        <div class="ejer"><div class="ic" style="background:var(--yoga)"><svg><use href="#p-yoga"/></svg></div><div><b>Perro boca abajo</b><span>2 × 30 s · para estirar al final</span></div><div class="check"></div></div>
+      </div>
+      <button class="boton color" style="margin-top:12px"><svg width="18" height="18"><use href="#i-play"/></svg>Seguir: Estocadas</button>
+    </div>
+
+    <h3>Tu semana</h3>
+    <div class="carta">
+      <div class="dias">
+        <div class="dia hecho"><div class="col"><i style="height:22px;background:var(--gym)"></i><i style="height:10px;background:var(--mov)"></i></div>Lun</div>
+        <div class="dia"><div class="col"></div>Mar</div>
+        <div class="dia hoy"><div class="col"><i style="height:20px;background:var(--gym)"></i><i style="height:8px;background:var(--mov)"></i><i style="height:6px;background:var(--yoga)"></i></div>Mié</div>
+        <div class="dia"><div class="col"></div>Jue</div>
+        <div class="dia"><div class="col"><i style="height:24px;background:var(--cal)"></i><i style="height:10px;background:var(--yoga)"></i></div>Vie</div>
+        <div class="dia"><div class="col"><i style="height:16px;background:var(--mov)"></i><i style="height:14px;background:var(--yoga)"></i></div>Sáb</div>
+        <div class="dia"><div class="col"></div>Dom</div>
+      </div>
+      <div class="chico suave" style="margin-top:8px">Fuerza 3 días, movilidad y yoga como complemento. Tocá un día para verlo.</div>
+    </div>
+  </div>
+  <nav class="tabs"><span class="tab activa"><svg><use href="#i-hoy"/></svg>Hoy</span><span class="tab"><svg><use href="#i-semana"/></svg>Semana</span><span class="tab"><svg><use href="#i-hist"/></svg>Progreso</span><span class="tab"><svg><use href="#i-perfil"/></svg>Perfil</span></nav>
+  </div>
+  <p>Arriba tu personita, tu nombre y la racha. Debajo, lo que toca hoy con los ejercicios en orden, series y descansos, y un botón grande para seguir. Las disciplinas se exploran desde Semana.</p>
+</div>
+
+<!-- 2. SEMANA -->
+<div class="marco">
+  <h2>2 · Semana combinada</h2>
+  <div class="tel"><div class="scroll">
+    <div class="grande">Tu semana</div>
+    <div class="chico suave" style="margin-top:4px">4 días · unos 25 minutos cada uno</div>
+    <div class="carta" style="margin-top:12px">
+      <div class="fila entre"><b>Tu mezcla</b><span class="chico" style="font-weight:800;text-decoration:underline">Cambiar</span></div>
+      <div class="mezcla"><i style="flex:55;background:var(--gym)"></i><i style="flex:15;background:var(--cal)"></i><i style="flex:18;background:var(--mov)"></i><i style="flex:12;background:var(--yoga)"></i></div>
+      <div class="fila chico" style="gap:12px;flex-wrap:wrap"><span class="fila" style="gap:4px"><i class="punto" style="background:var(--gym)"></i>Gym</span><span class="fila" style="gap:4px"><i class="punto" style="background:var(--cal)"></i>Calistenia</span><span class="fila" style="gap:4px"><i class="punto" style="background:var(--mov)"></i>Movilidad</span><span class="fila" style="gap:4px"><i class="punto" style="background:var(--yoga)"></i>Yoga</span></div>
+    </div>
+    <h3>Día por día</h3>
+    <div class="diasem"><span class="nom">Lun</span><div style="flex:1"><b>Piernas + movilidad</b><div class="chico suave">Sentadilla, estocadas, puente, perro boca abajo</div></div><div class="check ok"><svg width="16" height="16"><use href="#i-ok"/></svg></div></div>
+    <div class="diasem libre"><span class="nom">Mar</span><div style="flex:1" class="chico suave">Descanso · caminata suave si tenés ganas</div></div>
+    <div class="diasem hoy"><span class="nom">Mié</span><div style="flex:1"><b>Empuje + espalda</b><div class="chico suave">Press militar, remo, flexiones, cobra</div><div class="fila" style="gap:4px;margin-top:4px"><span class="pill" style="background:var(--gym)">Gym</span><span class="pill" style="background:var(--cal)">Calistenia</span><span class="pill" style="background:var(--yoga)">Yoga</span></div></div></div>
+    <div class="diasem libre"><span class="nom">Jue</span><div style="flex:1" class="chico suave">Descanso</div></div>
+    <div class="diasem"><span class="nom">Vie</span><div style="flex:1"><b>Cuerpo completo</b><div class="chico suave">Peso muerto, dominadas, guerrero I</div></div></div>
+    <div class="diasem"><span class="nom">Sáb</span><div style="flex:1"><b>Movilidad y calma</b><div class="chico suave">Marcha, puntas de pie, postura de la silla</div></div></div>
+    <div class="diasem libre"><span class="nom">Dom</span><div style="flex:1" class="chico suave">Descanso</div></div>
+  </div>
+  <nav class="tabs"><span class="tab"><svg><use href="#i-hoy"/></svg>Hoy</span><span class="tab activa"><svg><use href="#i-semana"/></svg>Semana</span><span class="tab"><svg><use href="#i-hist"/></svg>Progreso</span><span class="tab"><svg><use href="#i-perfil"/></svg>Perfil</span></nav>
+  </div>
+  <p>Elegís la mezcla de disciplinas (por ejemplo Gym con Movilidad) y la semana arma cada día combinando: fuerza primero, movilidad o yoga para terminar. Cada día dice qué se trabaja.</p>
+</div>
+
+<!-- 3. PERFIL -->
+<div class="marco">
+  <h2>3 · Perfil</h2>
+  <div class="tel"><div class="scroll">
+    <div class="fila" style="flex-direction:column;gap:6px;margin-top:6px">
+      <div class="avatar" style="width:96px;height:96px;background:var(--gym);color:var(--tx)"><svg><use href="#p-brazos"/></svg><span class="borde-racha"></span></div>
+      <div class="grande" style="font-size:24px">Lucho</div>
+      <div class="chico suave">Más fuerza · 4 días · en el gimnasio</div>
+      <span class="chico" style="font-weight:800;text-decoration:underline">Editar personita y datos</span>
+    </div>
+    <div class="cifras" style="margin-top:12px">
+      <div class="cifra"><b>3</b><span>días de racha</span></div>
+      <div class="cifra"><b>14</b><span>sesiones</span></div>
+      <div class="cifra"><b>86</b><span>mejor puntaje</span></div>
+    </div>
+    <h3>Qué querés combinar</h3>
+    <div class="chips"><span class="chip si">Gym</span><span class="chip">Calistenia</span><span class="chip si">Movilidad</span><span class="chip si">Yoga</span></div>
+    <h3>Cuidados</h3>
+    <div class="chips"><span class="chip si">Rodilla</span><span class="chip">Espalda baja</span><span class="chip">Hombro</span><span class="chip">Nada</span></div>
+    <p class="nota">Con rodilla marcada, la semana suaviza estocadas y saltos.</p>
+    <h3>Qué tenés para entrenar</h3>
+    <div class="chips"><span class="chip si">Barra y discos</span><span class="chip si">Mancuernas</span><span class="chip">Barra de dominadas</span><span class="chip">Banda elástica</span><span class="chip">Solo mi cuerpo</span></div>
+    <h3>Recordatorio</h3>
+    <div class="carta fila entre" style="padding:10px 14px"><span><b>Lun, Mié, Vie y Sáb</b><br><span class="chico suave">a las 19:00</span></span><span style="width:46px;height:28px;border-radius:999px;background:var(--tx);position:relative"><i style="position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:var(--fondo)"></i></span></div>
+  </div>
+  <nav class="tabs"><span class="tab"><svg><use href="#i-hoy"/></svg>Hoy</span><span class="tab"><svg><use href="#i-semana"/></svg>Semana</span><span class="tab"><svg><use href="#i-hist"/></svg>Progreso</span><span class="tab activa"><svg><use href="#i-perfil"/></svg>Perfil</span></nav>
+  </div>
+  <p>Más datos para personalizar: qué disciplinas combinar, cuidados (lesiones) y equipo disponible, que cambian los ejercicios sugeridos. Abajo siguen datos compartidos y privacidad.</p>
+</div>
+
+<!-- 4. PERSONITA -->
+<div class="marco">
+  <h2>4 · Armá tu personita</h2>
+  <div class="tel"><div class="scroll">
+    <div class="grande">Tu personita</div>
+    <div class="fila" style="justify-content:center;margin:16px 0 6px">
+      <div class="avatar" style="width:120px;height:120px;background:var(--gym);color:var(--tx)"><svg><use href="#p-brazos"/></svg></div>
+    </div>
+    <h3>¿Cómo te llamamos?</h3>
+    <input class="campo" value="Lucho">
+    <p class="nota">Solo queda en tu celular.</p>
+    <h3>Pose</h3>
+    <div class="grid-av">
+      <div class="op-av"><svg width="44" height="44"><use href="#p-parada"/></svg></div>
+      <div class="op-av si"><svg width="44" height="44"><use href="#p-brazos"/></svg></div>
+      <div class="op-av"><svg width="44" height="44"><use href="#p-sentadilla"/></svg></div>
+      <div class="op-av"><svg width="44" height="44"><use href="#p-yoga"/></svg></div>
+      <div class="op-av"><svg width="44" height="44"><use href="#p-corre"/></svg></div>
+      <div class="op-av"><svg width="44" height="44"><use href="#p-silla"/></svg></div>
+    </div>
+    <h3>Color</h3>
+    <div class="colores"><i class="si" style="background:var(--gym)"></i><i style="background:var(--cal)"></i><i style="background:var(--mov)"></i><i style="background:var(--yoga)"></i><i style="background:#5AA9FF"></i><i style="background:#FF6FA8"></i></div>
+    <button class="boton" style="margin-top:20px">Listo</button>
+    <p class="nota" style="text-align:center">El borde naranja aparece cuando tenés racha.</p>
+  </div>
+  </div>
+  <p>Se elige una pose (de los mismos dibujos de los ejercicios), un color y un nombre o apodo. La personita aparece arriba en Hoy y en el Perfil.</p>
+</div>
+
+</div>
+</body>
+</html>
