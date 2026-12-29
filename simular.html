@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><script>
 // Solo para probar: 6 semanas de sesiones de ejemplo y la rutina empezada hace 5 semanas.
 const dia = 864e5, ahora = Date.now(), h = [];
-const datos = [["sentadilla",[58,63,66,71,74,79]],["flexiones",[61,64,70,72]],["peso-muerto",[70,73,76]]];
+const datos = [["sentadilla",[58,63,66,71,74,79]],["flexiones",[61,64,70,72]],["pesoMuerto",[70,73,76]]];
 for (const [ej, ps] of datos) ps.forEach((p, i) => h.push({ id: ej + i, ejercicio: ej, puntaje: p, reps: 8, errores: [], fecha: new Date(ahora - (ps.length - 1 - i) * 7 * dia - 3600e3).toISOString() }));
 h.sort((a, b) => a.fecha.localeCompare(b.fecha));
 localStorage.setItem("historial", JSON.stringify(h));
