@@ -632,8 +632,8 @@ const FIGURAS = {
   },
   nino: {
     // De rodillas, sentado sobre los talones, con el pecho sobre los muslos y la frente abajo. Respira.
-    arriba: { muslo: 148, tronco: -8 },
-    abajo: { muslo: 158, tronco: -13 },
+    arriba: { muslo: 136, tronco: -9 },
+    abajo: { muslo: 146, tronco: -14 },
     figura: (p) => {
       const suelo = PISO - 3;
       const rodilla = [66, suelo];
