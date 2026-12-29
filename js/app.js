@@ -399,7 +399,8 @@ function mostrarHoy(semana) {
   if (!dia) return;
   const sesiones = sesionesConocidas();
   // Si terminó y pidió más, se suman ejercicios de las mismas disciplinas.
-  const extra = dia.hoy && extrasHoy() ? plan.extras(perfil, prefs(), dia, extrasHoy()) : [];
+  // Los que eligió quedan guardados por hoy, así no cambian cuando los hace.
+  const extra = dia.hoy ? extrasHoy().map((c) => plan.itemExtra(perfil, c, dia)) : [];
   const items = [...dia.ejercicios, ...extra].map((x) => ({ ...x, hecho: dia.hoy && plan.hechoHoy(sesiones, x.clave) }));
   const siguiente = items.find((x) => !x.hecho);
   const empezado = items.some((x) => x.hecho);
@@ -423,7 +424,7 @@ function mostrarHoy(semana) {
       style="--color: ${DISCIPLINAS[(siguiente ?? items[0]).disciplina].color}">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>${boton}
     </button>
-    ${dia.hoy && !siguiente && plan.extras(perfil, prefs(), dia, extrasHoy() + 2).length > extra.length
+    ${dia.hoy && !siguiente && masExtras(dia, sesiones).length
       ? `<button class="boton-texto hoy-mas" data-mas="1">¿Te quedaste con ganas? Sumá 2 ejercicios más</button>` : ""}`;
   const semanas = plan.semanasConRutina(prefs().desde);
   if (plan.proponerCambio(prefs())) {
@@ -447,9 +448,12 @@ const fechaHoy = () => new Date().toDateString();
 function extrasHoy() {
   try {
     const e = JSON.parse(localStorage.getItem("extraHoy") ?? "null");
-    return e?.fecha === fechaHoy() ? e.n : 0;
-  } catch { return 0; }
+    return e?.fecha === fechaHoy() && Array.isArray(e.claves) ? e.claves.filter((c) => EJERCICIOS[c] || GRUPOS[c]) : [];
+  } catch { return []; }
 }
+// Dos más de las disciplinas del día, sin repetir lo que ya hizo hoy.
+const masExtras = (dia, sesiones) => plan.extras(perfil, prefs(), dia, 2,
+  [...extrasHoy(), ...Object.keys({ ...EJERCICIOS, ...GRUPOS }).filter((c) => plan.hechoHoy(sesiones, c))]);
 $("kine-consejo").addEventListener("click", (ev) => {
   const b = ev.target.closest("[data-rutina]");
   if (!b) return;
@@ -466,7 +470,9 @@ function cambiarRutina(cambiar) {
 }
 $("hoy").addEventListener("click", (ev) => {
   if (ev.target.closest("[data-mas]")) {
-    try { localStorage.setItem("extraHoy", JSON.stringify({ fecha: fechaHoy(), n: extrasHoy() + 2 })); } catch { /* sin almacenamiento */ }
+    const dia = plan.diaDe(semanaActual());
+    const nuevos = dia ? masExtras(dia, sesionesConocidas()).map((x) => x.clave) : [];
+    try { localStorage.setItem("extraHoy", JSON.stringify({ fecha: fechaHoy(), claves: [...extrasHoy(), ...nuevos] })); } catch { /* sin almacenamiento */ }
     mostrarInicio();
     return;
   }

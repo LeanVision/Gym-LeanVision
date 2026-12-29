@@ -246,18 +246,24 @@ export function proponerCambio(prefs, hoy = new Date()) {
 }
 
 /** Ejercicios de más para hoy: de las mismas disciplinas, los que no están en el día. */
-export function extras(p, prefs, dia, n = 2) {
+export function extras(p, prefs, dia, n = 2, evitar = []) {
   if (!dia || !completo(p)) return [];
-  const ya = new Set(dia.ejercicios.map((x) => x.clave));
+  const ya = new Set([...dia.ejercicios.map((x) => x.clave), ...evitar]);
   const salida = [];
   for (const d of dia.disciplinas) {
     for (const clave of DISCIPLINAS[d].ejercicios) {
       if (salida.length >= n) break;
       if (!ya.has(clave) && permitido(clave, prefs)) {
         ya.add(clave);
-        salida.push({ clave, disciplina: d, cuanto: cuanto(p, d).texto, extra: true });
+        salida.push(itemExtra(p, clave, dia));
       }
     }
   }
   return salida;
+}
+
+/** Un ejercicio de más ya elegido, con su disciplina y cuánto hacer. */
+export function itemExtra(p, clave, dia) {
+  const d = dia.disciplinas.find((x) => DISCIPLINAS[x].ejercicios.includes(clave)) ?? dia.disciplinas[0];
+  return { clave, disciplina: d, cuanto: cuanto(p, d).texto, extra: true };
 }

@@ -78,3 +78,13 @@ test("los logros se alcanzan con semanas distintas de entrenamiento", () => {
   assert.equal(l.proximo.id, "fuerza");
   assert.equal(l.faltan, 4);
 });
+
+test("los ejercicios de más evitan los que ya eligió o hizo hoy", () => {
+  const prefs = plan.preferencias(perfil, {});
+  const dia = plan.armarSemanaMixta(perfil, prefs).dias[0];
+  const primeros = plan.extras(perfil, prefs, dia, 2);
+  const otros = plan.extras(perfil, prefs, dia, 2, primeros.map((x) => x.clave));
+  for (const x of otros) assert.ok(!primeros.some((y) => y.clave === x.clave));
+  const item = plan.itemExtra(perfil, primeros[0].clave, dia);
+  assert.deepEqual(item, primeros[0]);
+});
