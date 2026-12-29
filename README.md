@@ -11,11 +11,11 @@ barra, en polea y en máquina) y **abdominales** (encogimiento, abdominal
 completo, elevación de piernas, crunch inverso y plancha). Más cuatro de
 movilidad y cuatro posturas de yoga: veintiséis análisis contando las variantes.
 
-La primera vez que se abre, la app hace cinco preguntas cortas (qué querés
-lograr, tu edad, cuánto entrenás, dónde y cuántos días por semana). Con eso
-sugiere una disciplina y arma una semana de ejemplo: qué días, qué ejercicios
-toca hoy y cuántas series o segundos hacer. Las respuestas quedan solo en el
-celular, se pueden saltear y se cambian desde el inicio.
+La primera vez que se abre, la app hace seis preguntas cortas (qué querés
+lograr, tu edad, cuánto entrenás, qué te gusta, dónde y cuántos días por
+semana). Con eso el kine recomienda una disciplina y arma una semana: qué días,
+qué ejercicios toca hoy y cuántas series o segundos hacer. Las respuestas quedan
+solo en el celular y se cambian desde Perfil.
 
 Desde la 1.23 el inicio es la pantalla para elegir la disciplina, y cada una
 abre la pantalla con sus ejercicios. Desde la 1.21 hay cuatro disciplinas, cada una con su color:
