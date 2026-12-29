@@ -53,6 +53,9 @@ están en Gym y en Calistenia).
   Semana (cuántos días llevás), antes de grabar (un consejo para filmar),
   mientras analiza (va diciendo qué mira) y en el resultado (reacciona al
   puntaje). Cuando terminás todo lo del día, **festeja** con una tarjeta.
+- Desde la 1.29, la primera vez el kine **presenta la app** en cuatro pasos;
+  después armás tu **personita** y marcás si tenés que **cuidar** alguna zona,
+  y recién ahí vienen las preguntas. El kine ahora tiene **bigote** en lugar de barba.
   **Hoy** muestra tu personita, la racha y los ejercicios del día; **Semana** combina
   disciplinas (por ejemplo Gym + Movilidad) y deja afuera los ejercicios que cargan una zona
   que querés cuidar o que piden equipo que no tenés. El apodo, la personita, los cuidados y
@@ -535,6 +538,7 @@ o si falta un módulo en el import map.
 | 1.26 | El kine como mascota animada, seis rangos de edad sin cruces, consultorio y recordatorio en el calendario |
 | 1.27 | Preguntas obligatorias la primera vez, gustos antes del lugar y recomendación, guía del kine, ejercicios de más, cambio de rutina cada 4 semanas y logros en Progreso |
 | 1.28 | El kine más animado (habla, piensa, guiña, festeja con papelitos y reacciona al tocarlo) y presente en las preguntas, Semana, cómo filmar, el análisis y el resultado; festejo al terminar el día |
+| 1.29 | Presentación de la app la primera vez, personita y cuidados antes de las preguntas, kine con bigote |
 
 ## Probarla en la computadora
 

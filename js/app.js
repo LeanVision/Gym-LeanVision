@@ -22,7 +22,7 @@ import * as logrosYMejoras from "./progreso.js";
 import * as personita from "./personita.js";
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ["perfil", "permiso", "guia", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
+const PANTALLAS = ["presentacion", "perfil", "permiso", "guia", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
 // Las pantallas de la barra de abajo (Hoy, Semana, Progreso y Perfil).
 const PESTANAS_APP = ["inicio", "plan", "historial", "tuperfil"];
 const COLOR_ESQUELETO = { fuera: "#C9CED6", bien: "#34C9A0", conErrores: "#FF9F1C" };
@@ -45,7 +45,8 @@ function mostrar(id) {
   pantalla = id;
   for (const p of PANTALLAS) $(p).hidden = p !== id;
   document.body.dataset.pantalla = id;
-  $("volver").hidden = PESTANAS_APP.includes(id) || id === "guia" || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0);
+  $("volver").hidden = PESTANAS_APP.includes(id) || ["guia", "presentacion"].includes(id)
+    || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0 && !primerRecorrido);
   $("cambiar-tema").hidden = ![...PESTANAS_APP, "ejercicios"].includes(id);
   $("pestanas-app").hidden = !PESTANAS_APP.includes(id);
   document.querySelectorAll("#pestanas-app [data-ir]").forEach((b) => {
@@ -63,6 +64,7 @@ function mostrar(id) {
   if (id === "plan") mostrarPlan();
   if (id === "personita") mostrarPersonita();
   if (id === "guia") mostrarGuia();
+  if (id === "presentacion") mostrarPresentacion();
   ajustarTitulos();
   window.scrollTo(0, 0);
 }
@@ -96,6 +98,10 @@ $("volver").addEventListener("click", () => {
   if (pantalla === "perfil" && pasoPerfil > 0) {
     pasoPerfil -= 1;
     mostrar("perfil");
+  } else if (primerRecorrido && pantalla === "perfil") pasoPrimeraVez("personita");
+  else if (primerRecorrido && pantalla === "personita") {
+    pasoPresentacion = kine.PRESENTACION.length - 1;
+    pasoPrimeraVez("presentacion");
   } else history.back();
 });
 $("ir-inicio").addEventListener("click", () => history.go(-profundidad()));
@@ -622,6 +628,42 @@ function mostrarPlan() {
 }
 
 // ---------------------------------------------------------------------------
+// La primera vez: el kine presenta la app, después la personita y los
+// cuidados, y recién ahí las preguntas. Todo en el mismo lugar del historial
+// (sin "atrás" del celular entre pasos), y el botón de volver va al paso anterior.
+
+let primerRecorrido = false;
+let pasoPresentacion = 0;
+function pasoPrimeraVez(id) {
+  history.replaceState({ pantalla: id, n: 0 }, "");
+  mostrar(id);
+}
+function mostrarPresentacion() {
+  const pasos = kine.PRESENTACION;
+  const p = pasos[pasoPresentacion];
+  $("presentacion-kine").innerHTML = kine.dibujo({ estado: p.estado, titulo: "El kine", habla: true });
+  $("presentacion-paso").textContent = `${pasoPresentacion + 1} de ${pasos.length}`;
+  $("presentacion-titulo").textContent = p.titulo;
+  $("presentacion-texto").textContent = p.texto;
+  $("presentacion-puntos").innerHTML = pasos.map((_, i) => `<span${i === pasoPresentacion ? ' class="actual"' : ""}></span>`).join("");
+  const ultimo = pasoPresentacion === pasos.length - 1;
+  $("presentacion-siguiente").textContent = ultimo ? "Empezar" : "Siguiente";
+  $("presentacion-saltar").hidden = ultimo;
+}
+function terminarPresentacion() {
+  try { localStorage.setItem("presentacionVista", "1"); } catch { /* sin almacenamiento */ }
+  pasoPrimeraVez("personita");
+}
+$("presentacion-siguiente").addEventListener("click", () => {
+  if (pasoPresentacion < kine.PRESENTACION.length - 1) {
+    pasoPresentacion += 1;
+    mostrarPresentacion();
+    ajustarTitulos();
+  } else terminarPresentacion();
+});
+$("presentacion-saltar").addEventListener("click", terminarPresentacion);
+
+// ---------------------------------------------------------------------------
 // Perfil: una pregunta por pantalla. La primera vez aparece antes del inicio;
 // después se cambia desde el inicio. "Ahora no" la saltea.
 
@@ -723,6 +765,7 @@ function avanzarPerfil() {
   const primeraVez = !perfil;
   const gustosAntes = JSON.stringify(perfil?.gustos ?? null);
   perfil = { ...borrador };
+  primerRecorrido = false;
   try { localStorage.setItem("perfil", JSON.stringify(perfil)); } catch { /* sin almacenamiento */ }
   // Con gustos nuevos, la mezcla vuelve a salir de ellos; la rutina arranca de nuevo.
   if (primeraVez || JSON.stringify(perfil.gustos ?? null) !== gustosAntes) {
@@ -918,8 +961,38 @@ let borradorPersonita = personita.leer();
 function mostrarPersonita() {
   borradorPersonita = personita.leer();
   $("personita-nombre").value = borradorPersonita.nombre;
+  // La primera vez: antes de las preguntas, con los cuidados y "Seguir".
+  $("personita-paso").hidden = !primerRecorrido;
+  $("personita-titulo").textContent = primerRecorrido ? "Armá tu personita" : "Tu personita";
+  decirKine("personita-kine", primerRecorrido
+    ? { estado: "saluda", texto: "Elegí cómo te vas a ver y contame si tenés que cuidar algo. Después te hago unas preguntas." } : null);
+  $("personita-cuidados-bloque").hidden = !primerRecorrido;
+  $("personita-racha").hidden = primerRecorrido;
+  $("personita-listo").textContent = primerRecorrido ? "Seguir" : "Listo";
   pintarPersonita();
+  pintarCuidadosPrimeraVez();
 }
+function pintarCuidadosPrimeraVez() {
+  if (!primerRecorrido) return;
+  const elegidos = prefs().cuidados;
+  $("personita-cuidados").innerHTML = [
+    ...plan.CUIDADOS.map((c) => opcion("cuidados", c.id, c.texto, elegidos.includes(c.id))),
+    opcion("cuidados", "", "Nada", !elegidos.length),
+  ].join("");
+  const avisos = plan.CUIDADOS.filter((c) => elegidos.includes(c.id)).map((c) => c.aviso);
+  $("personita-cuidados-nota").textContent = avisos.length
+    ? `${avisos.join(" ")} Si te duele, consultá a un profesional.`
+    : "Queda solo en tu celular. Lo podés cambiar cuando quieras en Perfil.";
+}
+// Solo los cuidados: el resto de las preferencias sale de las respuestas.
+$("personita-cuidados").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-grupo-pref]");
+  if (!b) return;
+  const actual = prefs().cuidados;
+  const v = b.dataset.valor;
+  guardarRutina({ cuidados: !v ? [] : actual.includes(v) ? actual.filter((x) => x !== v) : [...actual, v] });
+  pintarCuidadosPrimeraVez();
+});
 function pintarPersonita() {
   const b = borradorPersonita;
   const avatar = $("personita-avatar");
@@ -945,7 +1018,10 @@ $("personita-colores").addEventListener("click", (ev) => {
 $("personita-nombre").addEventListener("input", (ev) => { borradorPersonita.nombre = ev.target.value; });
 $("personita-listo").addEventListener("click", () => {
   personita.guardar(borradorPersonita);
-  history.back();
+  if (primerRecorrido) {
+    empezarPerfil();
+    pasoPrimeraVez("perfil");
+  } else history.back();
 });
 
 $("tuperfil-editar").addEventListener("click", () => {
@@ -1372,9 +1448,11 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
 
 datos.registrarApertura();
 
-// La primera vez, las preguntas antes del inicio.
+// La primera vez: la presentación (si no la vio), la personita y las preguntas.
 if (!perfil) {
+  primerRecorrido = true;
   empezarPerfil();
-  history.replaceState({ pantalla: "perfil", n: 0 }, "");
-  mostrar("perfil");
+  let vista = false;
+  try { vista = localStorage.getItem("presentacionVista") === "1"; } catch { /* sin almacenamiento */ }
+  pasoPrimeraVez(vista ? "personita" : "presentacion");
 } else mostrar("inicio");
