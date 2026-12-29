@@ -14,43 +14,44 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;100,600;100,700;100,800;100,900;125,800;125,900&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=1.25.0">
+  <link rel="stylesheet" href="css/estilos.css?v=1.26.0">
   <!-- El tema elegido antes de pintar, para que no se vea un instante el otro. -->
   <script>try { const t = localStorage.getItem("tema"); if (t === "claro" || t === "oscuro") document.documentElement.dataset.tema = t; } catch { /* sin almacenamiento */ }</script>
   <!-- Cada módulo con la versión: así el navegador no usa archivos viejos guardados. -->
   <script type="importmap">
   {
     "imports": {
-      "./js/abdominales.js": "./js/abdominales.js?v=1.25.0",
-      "./js/animacion.js": "./js/animacion.js?v=1.25.0",
-      "./js/app.js": "./js/app.js?v=1.25.0",
-      "./js/calidad.js": "./js/calidad.js?v=1.25.0",
-      "./js/curl.js": "./js/curl.js?v=1.25.0",
-      "./js/datos.js": "./js/datos.js?v=1.25.0",
-      "./js/dibujo.js": "./js/dibujo.js?v=1.25.0",
-      "./js/estocadas.js": "./js/estocadas.js?v=1.25.0",
-      "./js/dominadas.js": "./js/dominadas.js?v=1.25.0",
-      "./js/ejercicios.js": "./js/ejercicios.js?v=1.25.0",
-      "./js/flexiones.js": "./js/flexiones.js?v=1.25.0",
-      "./js/fondos.js": "./js/fondos.js?v=1.25.0",
-      "./js/geometria.js": "./js/geometria.js?v=1.25.0",
-      "./js/movilidad.js": "./js/movilidad.js?v=1.25.0",
-      "./js/historial.js": "./js/historial.js?v=1.25.0",
-      "./js/perfil.js": "./js/perfil.js?v=1.25.0",
-      "./js/personita.js": "./js/personita.js?v=1.25.0",
-      "./js/plan.js": "./js/plan.js?v=1.25.0",
-      "./js/peso-muerto.js": "./js/peso-muerto.js?v=1.25.0",
-      "./js/hip-thrust.js": "./js/hip-thrust.js?v=1.25.0",
-      "./js/pose.js": "./js/pose.js?v=1.25.0",
-      "./js/press-banca.js": "./js/press-banca.js?v=1.25.0",
-      "./js/press-militar.js": "./js/press-militar.js?v=1.25.0",
-      "./js/remo.js": "./js/remo.js?v=1.25.0",
-      "./js/serie.js": "./js/serie.js?v=1.25.0",
-      "./js/repeticiones.js": "./js/repeticiones.js?v=1.25.0",
-      "./js/suavizado.js": "./js/suavizado.js?v=1.25.0",
-      "./js/sentadilla.js": "./js/sentadilla.js?v=1.25.0",
-      "./js/version.js": "./js/version.js?v=1.25.0",
-      "./js/yoga.js": "./js/yoga.js?v=1.25.0"
+      "./js/abdominales.js": "./js/abdominales.js?v=1.26.0",
+      "./js/animacion.js": "./js/animacion.js?v=1.26.0",
+      "./js/app.js": "./js/app.js?v=1.26.0",
+      "./js/calidad.js": "./js/calidad.js?v=1.26.0",
+      "./js/curl.js": "./js/curl.js?v=1.26.0",
+      "./js/datos.js": "./js/datos.js?v=1.26.0",
+      "./js/dibujo.js": "./js/dibujo.js?v=1.26.0",
+      "./js/estocadas.js": "./js/estocadas.js?v=1.26.0",
+      "./js/dominadas.js": "./js/dominadas.js?v=1.26.0",
+      "./js/ejercicios.js": "./js/ejercicios.js?v=1.26.0",
+      "./js/flexiones.js": "./js/flexiones.js?v=1.26.0",
+      "./js/fondos.js": "./js/fondos.js?v=1.26.0",
+      "./js/geometria.js": "./js/geometria.js?v=1.26.0",
+      "./js/movilidad.js": "./js/movilidad.js?v=1.26.0",
+      "./js/historial.js": "./js/historial.js?v=1.26.0",
+      "./js/perfil.js": "./js/perfil.js?v=1.26.0",
+      "./js/personita.js": "./js/personita.js?v=1.26.0",
+      "./js/plan.js": "./js/plan.js?v=1.26.0",
+      "./js/kine.js": "./js/kine.js?v=1.26.0",
+      "./js/peso-muerto.js": "./js/peso-muerto.js?v=1.26.0",
+      "./js/hip-thrust.js": "./js/hip-thrust.js?v=1.26.0",
+      "./js/pose.js": "./js/pose.js?v=1.26.0",
+      "./js/press-banca.js": "./js/press-banca.js?v=1.26.0",
+      "./js/press-militar.js": "./js/press-militar.js?v=1.26.0",
+      "./js/remo.js": "./js/remo.js?v=1.26.0",
+      "./js/serie.js": "./js/serie.js?v=1.26.0",
+      "./js/repeticiones.js": "./js/repeticiones.js?v=1.26.0",
+      "./js/suavizado.js": "./js/suavizado.js?v=1.26.0",
+      "./js/sentadilla.js": "./js/sentadilla.js?v=1.26.0",
+      "./js/version.js": "./js/version.js?v=1.26.0",
+      "./js/yoga.js": "./js/yoga.js?v=1.26.0"
     }
   }
   </script>
@@ -84,8 +85,17 @@
         </button>
 
         <div id="sin-perfil">
-          <h1 class="titulo-grande">Movete<br>mejor.</h1>
-          <p class="intro">Grabate de costado con el celular. Te decimos qué corregir.</p>
+          <div class="bienvenida">
+            <div class="bienvenida-kine" id="kine-bienvenida"></div>
+            <div>
+              <h1 class="titulo-grande">Movete<br>bien.</h1>
+              <p class="lema">Tu kinesiólogo deportivo donde lo necesites.</p>
+            </div>
+          </div>
+          <ul class="lugares" aria-label="Dónde la podés usar">
+            <li>Gimnasio</li><li>Consultorio</li><li>En casa</li>
+          </ul>
+          <p class="intro">Grabate de costado con el celular y te digo qué corregir.</p>
           <div class="invitacion">
             <p><strong>Armá tu semana.</strong> Cinco preguntas y te proponemos qué hacer cada día, combinando disciplinas.</p>
             <button class="boton principal" id="empezar-perfil">Contanos sobre vos</button>
@@ -94,6 +104,9 @@
 
         <!-- Lo que toca hoy (o el próximo día), con los ejercicios en orden. -->
         <section class="hoy" id="hoy" hidden></section>
+
+        <!-- El consejo del kine para hoy. -->
+        <div class="kine-consejo" id="kine-consejo" hidden></div>
 
         <div id="tira-bloque" hidden>
           <h2 class="subtitulo">Tu semana</h2>
@@ -135,6 +148,15 @@
         <h1 class="titulo-grande">Tu semana</h1>
         <p class="intro" id="plan-resumen"></p>
         <div id="plan-contenido"></div>
+        <div class="recordatorio" id="plan-recordatorio" hidden>
+          <h2 class="subtitulo">Recordatorio</h2>
+          <p class="nota">Lo agregamos a tu calendario, solo los días que entrenás y con un aviso 10 minutos antes.</p>
+          <div class="campo campo-fila">
+            <input type="time" id="recordatorio-hora" value="19:00" aria-label="Hora para entrenar">
+            <button class="boton principal chico" id="recordatorio-agregar">Agregar al calendario</button>
+          </div>
+          <p class="nota" id="recordatorio-aviso" hidden></p>
+        </div>
         <h2 class="subtitulo">Explorar por disciplina</h2>
         <div class="lista-disciplinas" id="lista-disciplinas-plan"></div>
       </section>
@@ -145,9 +167,10 @@
         <p class="perfil-paso" id="perfil-paso"></p>
         <h1 class="titulo-grande" id="perfil-pregunta"></h1>
         <p class="intro" id="perfil-intro"></p>
+        <div class="kine-consejo" id="perfil-kine" hidden></div>
         <div class="opciones" id="perfil-opciones" role="radiogroup" aria-labelledby="perfil-pregunta"></div>
         <button class="boton-texto" id="perfil-omitir">Ahora no</button>
-        <p class="nota">Tus respuestas se guardan en este celular. Al final te preguntamos si querés compartirlas, sin tu nombre.</p>
+        <p class="nota" id="perfil-nota">Tus respuestas se guardan en este celular. Al final te preguntamos si querés compartirlas, sin tu nombre.</p>
       </section>
 
       <!-- Permiso para compartir datos anónimos (una vez, después de las preguntas). -->
@@ -209,6 +232,7 @@
             </span>
             <input type="checkbox" role="switch" id="tuperfil-compartir">
           </label>
+          <p class="nota" id="tuperfil-menor" hidden>Como tenés menos de 18, la app no comparte nada. Entrená con un adulto o un profe cerca.</p>
           <form class="campo" id="tuperfil-email-form">
             <span class="campo-titulo">Email para novedades (opcional)</span>
             <span class="campo-fila">
@@ -470,6 +494,6 @@
     </nav>
   </div>
 
-  <script type="module" src="./js/app.js?v=1.25.0"></script>
+  <script type="module" src="./js/app.js?v=1.26.0"></script>
 </body>
 </html>

@@ -45,8 +45,8 @@ test("con permiso se manda a mb_eventos con un número al azar, sin leer", async
 });
 
 test("el perfil manda solo las respuestas conocidas", () => {
-  const d = datos.datosPerfil({ objetivo: "fuerza", edad: "30a49", experiencia: "aveces", lugar: "casa", dias: 3, otra: "x" }, "calistenia");
-  assert.deepEqual(d, { objetivo: "fuerza", edad: "30a49", experiencia: "aveces", lugar: "casa", dias: 3, disciplina: "calistenia" });
+  const d = datos.datosPerfil({ objetivo: "fuerza", edad: "18a44", experiencia: "aveces", lugar: "casa", dias: 3, otra: "x" }, "calistenia");
+  assert.deepEqual(d, { objetivo: "fuerza", edad: "18a44", experiencia: "aveces", lugar: "casa", dias: 3, disciplina: "calistenia" });
 });
 
 test("el análisis manda solo el resumen, nunca poses ni cuadros", () => {
@@ -105,4 +105,12 @@ test("la plataforma sale del navegador", () => {
   assert.equal(datos.plataforma("Mozilla/5.0 (Linux; Android 14)"), "android");
   assert.equal(datos.plataforma("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"), "ios");
   assert.equal(datos.plataforma("Mozilla/5.0 (Windows NT 10.0)"), "otro");
+});
+
+test("con menos de 18 no se manda nada aunque haya permiso", async () => {
+  datos.decidir(true);
+  datos.marcarMenor(true);
+  assert.equal(await datos.registrar("abrir"), false);
+  assert.equal(await datos.guardarEmail("a@b.co"), false);
+  datos.marcarMenor(false);
 });

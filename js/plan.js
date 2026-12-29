@@ -6,7 +6,7 @@
 // Las series y repeticiones salen de las mismas recomendaciones del ACSM que
 // usa perfil.js (ver docs/criterios-y-fuentes.md, "Perfil y semana sugerida").
 
-import { DIAS_SEMANA, completo, sugerirDisciplina } from "./perfil.js";
+import { DIAS_SEMANA, esMayor, completo, sugerirDisciplina } from "./perfil.js";
 import { DISCIPLINAS, EJERCICIOS, GRUPOS } from "./ejercicios.js";
 
 export const FUERZA = ["gym", "calistenia"];
@@ -50,7 +50,7 @@ export function preferencias(p, guardadas = {}) {
   return {
     combinar: combinar?.length ? combinar : combinarPorDefecto(p),
     cuidados: cuidados ?? [],
-    equipo: equipo ?? (p?.lugar === "gimnasio" ? EQUIPO.map((e) => e.id) : []),
+    equipo: equipo ?? (p?.lugar === "gimnasio" ? EQUIPO.map((e) => e.id) : p?.lugar === "consultorio" ? ["mancuernas"] : []),
   };
 }
 
@@ -64,7 +64,7 @@ export function permitido(clave, prefs) {
 export const nombreDe = (clave) => (GRUPOS[clave] ?? EJERCICIOS[clave])?.nombre ?? clave;
 
 function cuanto(p, disciplina) {
-  const mayor = p.edad === "65mas";
+  const mayor = esMayor(p);
   const suave = mayor || p.experiencia === "empiezo";
   if (disciplina === "yoga") return { texto: mayor ? "2 × 45 s" : "2 × 30 s", minutos: 3 };
   if (disciplina === "movilidad") return { texto: "2 × 12", minutos: 4 };
@@ -79,7 +79,7 @@ export function armarSemanaMixta(p, prefs) {
   const principales = prefs.combinar.filter((d) => FUERZA.includes(d));
   const complementos = prefs.combinar.filter((d) => COMPLEMENTO.includes(d));
   const bases = principales.length ? principales : complementos;
-  const cuantos = p.experiencia === "empiezo" || p.edad === "65mas" ? 2 : 3;
+  const cuantos = p.experiencia === "empiezo" || esMayor(p) ? 2 : 3;
   const ejercicios = {};
   for (const d of prefs.combinar) ejercicios[d] = DISCIPLINAS[d].ejercicios.filter((c) => permitido(c, prefs));
   const cursor = {};
@@ -167,4 +167,48 @@ export function hechoHoy(sesiones, clave, hoy = new Date()) {
   const dia = new Date(hoy).toDateString();
   return sesiones.some((s) => new Date(s.fecha).toDateString() === dia
     && (s.ejercicio === clave || EJERCICIOS[s.ejercicio]?.grupo === clave));
+}
+
+// ---------------------------------------------------------------------------
+// Recordatorio: un evento que se repite cada semana en los días que entrena,
+// para agregar al calendario del celular (archivo .ics). No pide permisos ni
+// usa notificaciones de la app.
+
+const ICS_DIA = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+const dos = (n) => String(n).padStart(2, "0");
+const fechaIcs = (d) => `${d.getFullYear()}${dos(d.getMonth() + 1)}${dos(d.getDate())}`;
+
+export function recordatorio(semana, { hora = "19:00", url = "", hoy = new Date() } = {}) {
+  if (!semana?.dias?.length) return null;
+  const [h, m] = (/^\d{1,2}:\d{2}$/.test(hora) ? hora : "19:00").split(":").map(Number);
+  const dias = semana.dias.map((d) => d.dia);
+  // El primer día que toca desde hoy (hoy incluido si todavía no pasó la hora).
+  const inicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate(), h, m);
+  for (let i = 0; i < 8 && !(dias.includes(inicio.getDay()) && inicio > hoy); i++) inicio.setDate(inicio.getDate() + 1);
+  const fin = new Date(inicio.getTime() + (semana.dias[0].minutos || 30) * 60000);
+  const sello = new Date(hoy);
+  const utc = `${sello.getUTCFullYear()}${dos(sello.getUTCMonth() + 1)}${dos(sello.getUTCDate())}T${dos(sello.getUTCHours())}${dos(sello.getUTCMinutes())}00Z`;
+  const texto = (s) => s.replace(/[\\;,]/g, (c) => `\\${c}`);
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Lean Vision//Movete Bien//ES",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:movete-bien-${utc}@leanvision.ai`,
+    `DTSTAMP:${utc}`,
+    `DTSTART:${fechaIcs(inicio)}T${dos(h)}${dos(m)}00`,
+    `DTEND:${fechaIcs(fin)}T${dos(fin.getHours())}${dos(fin.getMinutes())}00`,
+    `RRULE:FREQ=WEEKLY;BYDAY=${dias.map((d) => ICS_DIA[d]).join(",")}`,
+    "SUMMARY:Movete Bien: hora de entrenar",
+    `DESCRIPTION:${texto(`Abrí Movete Bien y mirá lo que toca hoy.${url ? ` ${url}` : ""}`)}`,
+    "BEGIN:VALARM",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:Movete Bien: hora de entrenar",
+    "TRIGGER:-PT10M",
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
 }

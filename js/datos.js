@@ -74,9 +74,14 @@ export async function enviar(tabla, fila) {
   }
 }
 
+// Con menos de 18 años no se comparte nada, aunque antes se haya dado permiso.
+let menor = false;
+export function marcarMenor(si) { menor = !!si; }
+export const esMenorDeEdad = () => menor;
+
 /** Manda un evento ("perfil", "analisis" o "abrir") solo si hay permiso. */
 export function registrar(tipo, datos = {}) {
-  if (permiso() !== "si") return Promise.resolve(false);
+  if (menor || permiso() !== "si") return Promise.resolve(false);
   return enviar("mb_eventos", { usuario: usuario(), tipo, datos, version: VERSION, plataforma: plataforma() });
 }
 
@@ -115,7 +120,7 @@ export const emailGuardado = () => leer(CLAVES.email);
 /** Guarda el email para novedades (en el servidor y, para mostrarlo, acá). */
 export async function guardarEmail(email) {
   const limpio = email.trim().toLowerCase();
-  if (!emailValido(limpio)) return false;
+  if (menor || !emailValido(limpio)) return false;
   const ok = await enviar("mb_contactos", { usuario: usuario(), email: limpio, novedades: true });
   if (ok) escribir(CLAVES.email, limpio);
   return ok;
