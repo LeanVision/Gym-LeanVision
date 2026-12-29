@@ -7,6 +7,7 @@
 // reacciona cuando lo tocás. Acompaña en más pantallas: las preguntas, la
 // semana, cómo filmar, mientras analiza y el resultado.
 // 1.29: bigote en lugar de barba, y presenta la app la primera vez.
+// 1.30: el recorrido dentro de la app, en lugar de la guía después de las preguntas.
 
 const PIEL = "#EBAE82";
 const PIEL_SOMBRA = "#D38E62";
@@ -92,6 +93,35 @@ export const PRESENTACION = [
   { titulo: "Grabate", texto: "Apoyá el celular de costado, hacé la serie y te digo qué corregir. Tu video no sale del celular.", estado: "piensa" },
   { titulo: "Mirá cómo mejorás", texto: "Vas a ver tu técnica, tus logros y lo que ganás entrenando. Empecemos por conocerte.", estado: "festeja" },
 ];
+
+// El recorrido de la primera vez, ya dentro de la app: el kine señala cada
+// parte de Hoy y acompaña el primer ejercicio hasta el botón de grabar.
+// objetivo es un selector; tocar: el paso sigue cuando tocan lo señalado.
+export function recorrido({ nombre = "", recomendada = "", motivo = "", ejercicio = "" } = {}) {
+  const pasos = [
+    { pantalla: "inicio", objetivo: "#encabezado", titulo: "Esta sos vos", estado: "saluda",
+      texto: `${nombre ? `Hola, ${nombre}. ` : ""}Esta es tu personita. Tocala cuando quieras para ver tu perfil y cambiar tus respuestas.` },
+    { pantalla: "inicio", objetivo: "#hoy", titulo: recomendada ? `Arrancamos con ${recomendada}` : "Lo que toca hoy", estado: "guina",
+      texto: `${motivo ? `${motivo} ` : ""}Acá ves los ejercicios del día, y se tildan cuando los hacés.` },
+    { pantalla: "inicio", objetivo: "#pestanas-app", titulo: "Todo lo demás", estado: "",
+      texto: "Abajo tenés tu semana completa, tu progreso y tu perfil." },
+  ];
+  if (!ejercicio) {
+    pasos.push({ pantalla: "inicio", objetivo: "#hoy", titulo: "Probá un ejercicio", estado: "festeja",
+      texto: "Tocá cualquier ejercicio y te muestro cómo se hace y cómo grabarte." });
+    return pasos;
+  }
+  return [...pasos,
+    { pantalla: "inicio", objetivo: ".hoy-ejercicio[data-ejercicio]", titulo: "Probá un ejercicio", estado: "saluda", tocar: true,
+      texto: `Tocá ${ejercicio} y te muestro cómo se hace.` },
+    { pantalla: "tutorial", objetivo: "#pasos", titulo: "La técnica", estado: "piensa",
+      texto: "Primero leé los pasos. Son los mismos que reviso cuando te grabás." },
+    { pantalla: "tutorial", objetivo: "#preparacion", titulo: "Cómo filmar", estado: "",
+      texto: "Apoyá el celular de costado, a 2 o 3 metros, con todo tu cuerpo en cuadro." },
+    { pantalla: "tutorial", objetivo: ".grabar", titulo: "Grabate", estado: "festeja",
+      texto: "Cuando estés listo, tocá Grabar serie y hacé la serie. Te digo qué corregir, y el video no sale del celular." },
+  ];
+}
 
 const GENERALES = [
   "Antes de cargar peso, hacé cinco minutos de entrada en calor.",

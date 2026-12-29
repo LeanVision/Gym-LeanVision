@@ -56,6 +56,10 @@ están en Gym y en Calistenia).
 - Desde la 1.29, la primera vez el kine **presenta la app** en cuatro pasos;
   después armás tu **personita** y marcás si tenés que **cuidar** alguna zona,
   y recién ahí vienen las preguntas. El kine ahora tiene **bigote** en lugar de barba.
+- Desde la 1.30, después de las preguntas no hay una guía aparte: ya en **Hoy**, el kine
+  hace un **recorrido** señalando tu personita, lo que toca hoy y la barra de abajo, y te
+  acompaña en el primer ejercicio (técnica, cómo filmar y el botón de grabar). Se puede
+  repetir desde Perfil.
   **Hoy** muestra tu personita, la racha y los ejercicios del día; **Semana** combina
   disciplinas (por ejemplo Gym + Movilidad) y deja afuera los ejercicios que cargan una zona
   que querés cuidar o que piden equipo que no tenés. El apodo, la personita, los cuidados y
@@ -539,6 +543,7 @@ o si falta un módulo en el import map.
 | 1.27 | Preguntas obligatorias la primera vez, gustos antes del lugar y recomendación, guía del kine, ejercicios de más, cambio de rutina cada 4 semanas y logros en Progreso |
 | 1.28 | El kine más animado (habla, piensa, guiña, festeja con papelitos y reacciona al tocarlo) y presente en las preguntas, Semana, cómo filmar, el análisis y el resultado; festejo al terminar el día |
 | 1.29 | Presentación de la app la primera vez, personita y cuidados antes de las preguntas, kine con bigote |
+| 1.30 | Recorrido con el kine dentro de la app hasta el primer ejercicio, en lugar de la guía |
 
 ## Probarla en la computadora
 

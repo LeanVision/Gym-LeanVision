@@ -108,3 +108,20 @@ test("1.29: el kine tiene bigote y presenta la app", () => {
   }
   assert.match(kine.PRESENTACION.at(-1).texto, /conocerte/);
 });
+
+test("1.30: el recorrido señala Hoy y acompaña el primer ejercicio", () => {
+  const pasos = kine.recorrido({ nombre: "Sofi", recomendada: "Calistenia", motivo: "Te interesa Calistenia.", ejercicio: "Sentadilla" });
+  assert.equal(pasos[0].objetivo, "#encabezado");
+  assert.match(pasos[0].texto, /Sofi/);
+  assert.match(pasos[1].titulo, /Calistenia/);
+  const tocar = pasos.filter((p) => p.tocar);
+  assert.equal(tocar.length, 1);
+  assert.match(tocar[0].texto, /Sentadilla/);
+  assert.equal(pasos.at(-1).objetivo, ".grabar");
+  assert.equal(pasos.at(-1).pantalla, "tutorial");
+  for (const p of pasos) assert.ok(kine.ESTADOS.includes(p.estado));
+  // Sin un ejercicio para abrir, termina en Hoy y no pide tocar nada.
+  const corto = kine.recorrido({});
+  assert.ok(corto.every((p) => p.pantalla === "inicio" && !p.tocar));
+  assert.doesNotMatch(corto[0].texto, /Hola/);
+});

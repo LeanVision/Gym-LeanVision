@@ -22,7 +22,7 @@ import * as logrosYMejoras from "./progreso.js";
 import * as personita from "./personita.js";
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ["presentacion", "perfil", "permiso", "guia", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
+const PANTALLAS = ["presentacion", "perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
 // Las pantallas de la barra de abajo (Hoy, Semana, Progreso y Perfil).
 const PESTANAS_APP = ["inicio", "plan", "historial", "tuperfil"];
 const COLOR_ESQUELETO = { fuera: "#C9CED6", bien: "#34C9A0", conErrores: "#FF9F1C" };
@@ -45,7 +45,7 @@ function mostrar(id) {
   pantalla = id;
   for (const p of PANTALLAS) $(p).hidden = p !== id;
   document.body.dataset.pantalla = id;
-  $("volver").hidden = PESTANAS_APP.includes(id) || ["guia", "presentacion"].includes(id)
+  $("volver").hidden = PESTANAS_APP.includes(id) || id === "presentacion"
     || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0 && !primerRecorrido);
   $("cambiar-tema").hidden = ![...PESTANAS_APP, "ejercicios"].includes(id);
   $("pestanas-app").hidden = !PESTANAS_APP.includes(id);
@@ -63,10 +63,10 @@ function mostrar(id) {
   if (id === "tuperfil") mostrarTuPerfil();
   if (id === "plan") mostrarPlan();
   if (id === "personita") mostrarPersonita();
-  if (id === "guia") mostrarGuia();
   if (id === "presentacion") mostrarPresentacion();
   ajustarTitulos();
   window.scrollTo(0, 0);
+  if (recorrido) pintarRecorrido();
 }
 
 const profundidad = () => history.state?.n ?? 0;
@@ -86,7 +86,6 @@ addEventListener("popstate", (ev) => {
   if (destino === "analizando") destino = "tutorial";
   if (destino === "ejercicios" && DISCIPLINAS[estado.disciplina]) elegirDisciplina(estado.disciplina);
   if (destino === "perfil") empezarPerfil();
-  if (destino === "guia") pasoGuia = 0;
   if (destino === "tutorial" && EJERCICIOS[estado.ejercicio] && !["tutorial", "resultado", "analizando"].includes(pantalla)) {
     elegirEjercicio(estado.ejercicio);
   }
@@ -682,7 +681,7 @@ datos.marcarMenor(esMenor(perfil));
 if (perfil && !guardadas.desde) guardarRutina({ desde: new Date().toISOString() });
 let pasoPerfil = 0;
 let borrador = {};
-let guiaPendiente = false;
+let recorridoPendiente = false;
 
 function empezarPerfil() {
   pasoPerfil = 0;
@@ -723,12 +722,12 @@ function mostrarPerfil() {
 function salirDelPerfil() {
   perfilVisto = true;
   try { localStorage.setItem("perfilVisto", "1"); } catch { /* sin almacenamiento */ }
-  // La primera vez, después de las preguntas, la guía corta con el kine.
-  if (guiaPendiente) {
-    guiaPendiente = false;
-    pasoGuia = 0;
-    history.replaceState({ pantalla: "guia", n: profundidad() }, "");
-    mostrar("guia");
+  // La primera vez, después de las preguntas, Hoy con el recorrido del kine.
+  if (recorridoPendiente) {
+    recorridoPendiente = false;
+    history.replaceState({ pantalla: "inicio", n: 0 }, "");
+    mostrar("inicio");
+    empezarRecorrido();
     return;
   }
   if (profundidad() > 0) history.back();
@@ -773,7 +772,7 @@ function avanzarPerfil() {
     guardadas = { ...resto, desde: new Date().toISOString(), variante: 0 };
     guardarRutina({});
   }
-  guiaPendiente = primeraVez && !guiaVista();
+  recorridoPendiente = primeraVez && !recorridoVisto();
   datos.marcarMenor(esMenor(perfil));
   // La semana arranca con la disciplina sugerida.
   elegirDisciplina(sugerirDisciplina(perfil).id);
@@ -794,59 +793,105 @@ function avanzarPerfil() {
 $("perfil-omitir").addEventListener("click", salirDelPerfil);
 
 // ---------------------------------------------------------------------------
-// La guía: la primera vez, después de las preguntas, el kine recomienda por
-// dónde empezar y muestra en tres pasos cómo se usa la app.
+// El recorrido: la primera vez, ya en Hoy, el kine señala cada parte y acompaña
+// el primer ejercicio hasta el botón de grabar (los pasos, en js/kine.js).
+// Un hueco oscurece todo menos lo señalado; en los pasos "tocar", lo señalado
+// se puede tocar y el recorrido sigue en la pantalla siguiente.
 
-let pasoGuia = 0;
-const guiaVista = () => { try { return localStorage.getItem("guiaVista") === "1"; } catch { return false; } };
-function pasosGuia() {
+let recorrido = null;
+const recorridoVisto = () => { try { return localStorage.getItem("recorridoVisto") === "1"; } catch { return false; } };
+const pasoActual = () => recorrido?.pasos[recorrido.i];
+const visible = (el) => !!el && el.getClientRects().length > 0;
+function objetivoActual() {
+  const p = pasoActual();
+  if (!p || p.pantalla !== pantalla) return null;
+  const el = document.querySelector(p.objetivo);
+  return visible(el) ? el : null;
+}
+function empezarRecorrido() {
+  if (pantalla !== "inicio" || $("hoy").hidden) return;
   const s = perfil ? sugerirDisciplina(perfil) : null;
-  const mezcla = prefs().combinar.map((d) => DISCIPLINAS[d].nombre);
-  return [
-    s && {
-      titulo: "Te recomiendo",
-      destacado: DISCIPLINAS[s.id].nombre,
-      texto: `${s.motivo} Tu semana combina ${mezcla.join(", ").replace(/, ([^,]*)$/, " y $1")}: lo podés cambiar cuando quieras en Perfil.`,
-      estado: "saluda",
-    },
-    { titulo: "Hoy", texto: "Cada día te muestro qué toca. Tocá un ejercicio para ver cómo se hace y, cuando lo hagas, queda marcado. Y si me tocás a mí, te doy otro consejo.", estado: "guina" },
-    { titulo: "Grabate", texto: "Apoyá el celular de costado, a 2 o 3 metros, y hacé la serie. Te digo qué corregir. El video no sale del celular.", estado: "" },
-    { titulo: "Tu progreso", texto: "En Progreso ves cómo mejora tu técnica y lo que vas logrando. Después de unas semanas te propongo cambiar los ejercicios.", estado: "festeja" },
-  ].filter(Boolean);
+  const b = document.querySelector("#hoy .hoy-ejercicio[data-ejercicio]");
+  recorrido = {
+    i: 0,
+    pasos: kine.recorrido({
+      nombre: personita.leer().nombre?.trim() ?? "",
+      recomendada: s ? DISCIPLINAS[s.id].nombre : "",
+      motivo: s?.motivo ?? "",
+      ejercicio: b ? plan.nombreDe(b.dataset.ejercicio) : "",
+    }),
+  };
+  pintarRecorrido();
 }
-function mostrarGuia() {
-  const pasos = pasosGuia();
-  pasoGuia = Math.min(pasoGuia, pasos.length - 1);
-  const p = pasos[pasoGuia];
-  $("guia-kine").innerHTML = kine.dibujo({ estado: p.estado, titulo: "El kine", habla: true });
-  $("guia-paso").textContent = `${pasoGuia + 1} de ${pasos.length}`;
-  $("guia-titulo").textContent = p.titulo;
-  $("guia-destacado").textContent = p.destacado ?? "";
-  $("guia-destacado").hidden = !p.destacado;
-  $("guia-texto").textContent = p.texto;
-  $("guia-puntos").innerHTML = pasos.map((_, i) => `<span${i === pasoGuia ? ' class="actual"' : ""}></span>`).join("");
-  const ultimo = pasoGuia === pasos.length - 1;
-  $("guia-siguiente").textContent = ultimo ? "Empezar" : "Siguiente";
-  $("guia-saltar").hidden = ultimo;
+function terminarRecorrido() {
+  recorrido = null;
+  $("recorrido").hidden = true;
+  try { localStorage.setItem("recorridoVisto", "1"); } catch { /* sin almacenamiento */ }
 }
-function terminarGuia() {
-  try { localStorage.setItem("guiaVista", "1"); } catch { /* sin almacenamiento */ }
-  if (profundidad() > 0) history.back();
-  else {
-    history.replaceState({ pantalla: "inicio", n: 0 }, "");
-    mostrar("inicio");
-  }
+function pintarRecorrido() {
+  const p = pasoActual();
+  const el = objetivoActual();
+  // Si lo señalado no está (otra pantalla, o hoy no hay ejercicios), termina.
+  if (!el) return terminarRecorrido();
+  const total = recorrido.pasos.length;
+  const ultimo = recorrido.i === total - 1;
+  $("recorrido-kine").innerHTML = kine.dibujo({ estado: p.estado, habla: true });
+  $("recorrido-paso").textContent = `${recorrido.i + 1} de ${total}`;
+  $("recorrido-titulo").textContent = p.titulo;
+  $("recorrido-texto").textContent = p.texto;
+  $("recorrido-siguiente").hidden = !!p.tocar;
+  $("recorrido-siguiente").textContent = ultimo ? "Listo" : "Siguiente";
+  $("recorrido-saltar").hidden = ultimo;
+  $("recorrido-hueco").classList.toggle("tocar", !!p.tocar);
+  $("recorrido").hidden = false;
+  // Lo señalado al centro de la pantalla (la barra de abajo ya está a la vista).
+  if (p.objetivo !== "#pestanas-app") el.scrollIntoView({ block: "center" });
+  requestAnimationFrame(ubicarRecorrido);
+  (p.tocar ? $("recorrido-saltar") : $("recorrido-siguiente")).focus({ preventScroll: true });
 }
-$("guia-siguiente").addEventListener("click", () => {
-  if (pasoGuia < pasosGuia().length - 1) {
-    pasoGuia += 1;
-    mostrarGuia();
-  } else terminarGuia();
+function ubicarRecorrido() {
+  const el = objetivoActual();
+  if (!el || $("recorrido").hidden) return;
+  const r = el.getBoundingClientRect();
+  const m = 6;
+  Object.assign($("recorrido-hueco").style, {
+    top: `${r.top - m}px`, left: `${r.left - m}px`, width: `${r.width + 2 * m}px`, height: `${r.height + 2 * m}px`,
+  });
+  // El globo va del lado donde hay más lugar, sin salirse de la pantalla.
+  const g = $("recorrido-globo");
+  const alto = g.offsetHeight;
+  const abajo = r.top + r.height / 2 < innerHeight / 2;
+  const top = abajo ? r.bottom + m + 12 : r.top - m - 12 - alto;
+  g.style.top = `${Math.max(12, Math.min(innerHeight - alto - 12, top))}px`;
+}
+addEventListener("resize", ubicarRecorrido);
+addEventListener("scroll", ubicarRecorrido, { passive: true });
+$("recorrido-siguiente").addEventListener("click", () => {
+  if (recorrido.i < recorrido.pasos.length - 1) {
+    recorrido.i += 1;
+    pintarRecorrido();
+  } else terminarRecorrido();
 });
-$("guia-saltar").addEventListener("click", terminarGuia);
+$("recorrido-saltar").addEventListener("click", terminarRecorrido);
+// Mientras dura, solo responde el globo; en un paso "tocar", también lo
+// señalado, que se abre como siempre (y el recorrido sigue en la pantalla nueva).
+document.addEventListener("click", (ev) => {
+  if (!recorrido || $("recorrido").hidden || ev.target.closest("#recorrido-globo")) return;
+  const el = objetivoActual();
+  if (pasoActual()?.tocar && el?.contains(ev.target)) {
+    recorrido.i += 1;
+    $("recorrido").hidden = true;
+    return;
+  }
+  ev.preventDefault();
+  ev.stopPropagation();
+}, true);
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && recorrido) terminarRecorrido(); });
 $("tuperfil-guia").addEventListener("click", () => {
-  pasoGuia = 0;
-  ir("guia");
+  irPestana("inicio");
+  // Volver a Hoy pasa por el historial: el recorrido arranca cuando llega.
+  if (pantalla === "inicio") empezarRecorrido();
+  else addEventListener("popstate", () => setTimeout(empezarRecorrido), { once: true });
 });
 
 // ---------------------------------------------------------------------------
