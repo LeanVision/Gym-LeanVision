@@ -795,8 +795,8 @@ $("perfil-omitir").addEventListener("click", salirDelPerfil);
 // ---------------------------------------------------------------------------
 // El recorrido: la primera vez, ya en Hoy, el kine señala cada parte y acompaña
 // el primer ejercicio hasta el botón de grabar (los pasos, en js/kine.js).
-// Un hueco oscurece todo menos lo señalado; en los pasos "tocar", tocar lo
-// señalado lo abre y el recorrido sigue en la pantalla siguiente.
+// Un hueco oscurece todo menos lo señalado; en los pasos "tocar", lo señalado
+// se puede tocar y el recorrido sigue en la pantalla siguiente.
 
 let recorrido = null;
 const recorridoVisto = () => { try { return localStorage.getItem("recorridoVisto") === "1"; } catch { return false; } };
@@ -873,18 +873,19 @@ $("recorrido-siguiente").addEventListener("click", () => {
   } else terminarRecorrido();
 });
 $("recorrido-saltar").addEventListener("click", terminarRecorrido);
-// En un paso "tocar", tocar lo señalado lo abre (y el recorrido sigue allá).
-$("recorrido").addEventListener("click", (ev) => {
-  if (ev.target.closest("#recorrido-globo")) return;
-  const p = pasoActual();
+// Mientras dura, solo responde el globo; en un paso "tocar", también lo
+// señalado, que se abre como siempre (y el recorrido sigue en la pantalla nueva).
+document.addEventListener("click", (ev) => {
+  if (!recorrido || $("recorrido").hidden || ev.target.closest("#recorrido-globo")) return;
   const el = objetivoActual();
-  if (!p?.tocar || !el) return;
-  const r = el.getBoundingClientRect();
-  if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) return;
-  recorrido.i += 1;
-  $("recorrido").hidden = true;
-  el.click();
-});
+  if (pasoActual()?.tocar && el?.contains(ev.target)) {
+    recorrido.i += 1;
+    $("recorrido").hidden = true;
+    return;
+  }
+  ev.preventDefault();
+  ev.stopPropagation();
+}, true);
 document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && recorrido) terminarRecorrido(); });
 $("tuperfil-guia").addEventListener("click", () => {
   irPestana("inicio");
