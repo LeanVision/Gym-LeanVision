@@ -51,8 +51,20 @@ async function crearDetector(modelo) {
 }
 
 // Algunos navegadores crean el detector con la placa de video pero fallan al
-// analizar el primer cuadro (WebGL a medias). Se prueba con un cuadro del
-// video y, si falla, se pasa a la versión que usa solo el procesador.
+// analizar (WebGL a medias). Si falla un cuadro, se pasa a la versión que usa
+// solo el procesador y se sigue con esa.
+async function pasarACPU(modo, error) {
+  const detector = detectores[modo];
+  if (!detector?.enGPU) throw error;
+  console.warn("Sin placa de video para el análisis, se usa el procesador", error);
+  detector.pasando ??= detector.crearEnCPU().then((enCPU) => {
+    try { detector.close(); } catch { /* ya estaba cerrado */ }
+    detectores[modo] = enCPU;
+    return enCPU;
+  });
+  return detector.pasando;
+}
+
 async function detectorListo(modo, video) {
   const { modelo } = MODOS[modo] ?? MODOS.rapido;
   detectores[modo] ??= await crearDetector(modelo);
@@ -64,11 +76,7 @@ async function detectorListo(modo, video) {
     detector.probado = true;
     return detector;
   } catch (error) {
-    console.warn("Sin placa de video para el análisis, se usa el procesador", error);
-    const enCPU = await detector.crearEnCPU();
-    try { detector.close(); } catch { /* ya estaba cerrado */ }
-    detectores[modo] = enCPU;
-    return enCPU;
+    return pasarACPU(modo, error);
   }
 }
 
@@ -171,13 +179,20 @@ function recorrerReproduciendo(video, resultado, desde, paso, analizarCuadro, al
  */
 export async function detectorEnVivo(video, modo = "rapido") {
   const { escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
-  const detector = await detectorListo(modo, video);
+  let detector = await detectorListo(modo, video);
   const escalar = (puntos) => (puntos && escalaVisibilidad !== 1
     ? puntos.map((p) => ({ ...p, visibility: Math.min(1, (p.visibility ?? 1) * escalaVisibilidad) }))
     : puntos);
   return () => {
     const ultimaMarca = marcas[modo] = Math.max((marcas[modo] ?? 0) + 1, Math.round(performance.now()));
-    const r = detector.detectForVideo(video, ultimaMarca);
+    let r;
+    try {
+      r = detector.detectForVideo(video, ultimaMarca);
+    } catch (error) {
+      // Mientras se arma la versión sin placa de video, estos cuadros quedan sin pose.
+      pasarACPU(modo, error).then((d) => { detector = d; }, () => {});
+      return { landmarks: null, mundo: null };
+    }
     return { landmarks: escalar(r.landmarks?.[0] ?? null), mundo: escalar(r.worldLandmarks?.[0] ?? null) };
   };
 }
@@ -194,16 +209,23 @@ export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido",
   const { cuadrosPorSegundo, escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
   if (senal?.aborted) throw cancelado();
   await prepararVideo(video);
-  const detector = await detectorListo(modo, video);
+  let detector = await detectorListo(modo, video);
   const duracion = video.duration;
   const paso = 1 / cuadrosPorSegundo;
   const resultado = [];
   // Cada análisis arranca con timestamps nuevos: MediaPipe exige que crezcan.
   const base = Math.max(performance.now(), (marcas[modo] ?? 0) + 1);
   let ultimaMarca = marcas[modo] ?? 0;
+  let cambio = null; // el paso a la versión sin placa de video, si hizo falta
   const analizarCuadro = (t) => {
     ultimaMarca = marcas[modo] = Math.max(ultimaMarca + 1, Math.round(base + t * 1000));
-    const r = detector.detectForVideo(video, ultimaMarca);
+    let r;
+    try {
+      r = detector.detectForVideo(video, ultimaMarca);
+    } catch (error) {
+      cambio ??= pasarACPU(modo, error);
+      r = {};
+    }
     // landmarks: en la imagen (2D, lo que usa el análisis); mundo: los mismos
     // puntos en 3D, en metros (para la vista 3D).
     const escalar = (puntos) => (puntos && escalaVisibilidad !== 1
@@ -220,6 +242,12 @@ export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido",
       break;
     }
     analizarCuadro(t);
+    if (cambio) {
+      detector = await cambio;
+      cambio = null;
+      resultado.pop();
+      analizarCuadro(t); // el mismo cuadro, con el detector nuevo
+    }
     alAvanzar(Math.min(1, t / duracion));
   }
   alAvanzar(1);
