@@ -60,6 +60,10 @@ están en Gym y en Calistenia).
   hace un **recorrido** señalando tu personita, lo que toca hoy y la barra de abajo, y te
   acompaña en el primer ejercicio (técnica, cómo filmar y el botón de grabar). Se puede
   repetir desde Perfil.
+- Desde la 1.31, **cómo grabarte** es un solo botón en el tutorial que abre un **videito
+  animado** de cinco partes: celular parado o acostado, firme a la altura de la cadera, de
+  costado a 2 o 3 metros, entero en el cuadro y grabar la serie (con el muñequito haciendo el
+  ejercicio adentro del celular). Desde ahí mismo se graba.
   **Hoy** muestra tu personita, la racha y los ejercicios del día; **Semana** combina
   disciplinas (por ejemplo Gym + Movilidad) y deja afuera los ejercicios que cargan una zona
   que querés cuidar o que piden equipo que no tenés. El apodo, la personita, los cuidados y
@@ -544,6 +548,7 @@ o si falta un módulo en el import map.
 | 1.28 | El kine más animado (habla, piensa, guiña, festeja con papelitos y reacciona al tocarlo) y presente en las preguntas, Semana, cómo filmar, el análisis y el resultado; festejo al terminar el día |
 | 1.29 | Presentación de la app la primera vez, personita y cuidados antes de las preguntas, kine con bigote |
 | 1.30 | Recorrido con el kine dentro de la app hasta el primer ejercicio, en lugar de la guía |
+| 1.31 | Cómo grabarte en un videito animado desde un solo botón, en lugar de tres recuadros y una pestaña |
 
 ## Probarla en la computadora
 

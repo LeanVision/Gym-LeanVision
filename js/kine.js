@@ -116,8 +116,8 @@ export function recorrido({ nombre = "", recomendada = "", motivo = "", ejercici
       texto: `Tocá ${ejercicio} y te muestro cómo se hace.` },
     { pantalla: "tutorial", objetivo: "#pasos", titulo: "La técnica", estado: "piensa",
       texto: "Primero leé los pasos. Son los mismos que reviso cuando te grabás." },
-    { pantalla: "tutorial", objetivo: "#preparacion", titulo: "Cómo filmar", estado: "",
-      texto: "Apoyá el celular de costado, a 2 o 3 metros, con todo tu cuerpo en cuadro." },
+    { pantalla: "tutorial", objetivo: "#preparacion", titulo: "Cómo grabarte", estado: "",
+      texto: "Acá te muestro en un videito dónde poner el celular. Miralo antes de tu primera serie." },
     { pantalla: "tutorial", objetivo: ".grabar", titulo: "Grabate", estado: "festeja",
       texto: "Cuando estés listo, tocá Grabar serie y hacé la serie. Te digo qué corregir, y el video no sale del celular." },
   ];
