@@ -192,7 +192,7 @@ export async function detectorEnVivo(video, modo = "rapido") {
       // Mientras se arma la versión sin placa de video, estos cuadros quedan sin pose.
       detectar.error = error.message;
       pasarACPU(modo, error).then((d) => { detector = d; detectar.estado = "procesador"; },
-        (e) => { detectar.estado = `sin procesador: ${e.message}`; });
+        (e) => { detectar.estado = `sin procesador: ${e.message}`; detectar.roto = e; });
       return { landmarks: null, mundo: null };
     }
     return { landmarks: escalar(r.landmarks?.[0] ?? null), mundo: escalar(r.worldLandmarks?.[0] ?? null) };

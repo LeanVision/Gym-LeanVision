@@ -1463,6 +1463,11 @@ function seguirEnVivo(vivo, video, detectar) {
   const cuadro = () => {
     if (!vivo.activo) return;
     if (vivo.archivo && video.ended) return terminarEnVivo();
+    // Ni con la placa de video ni con el procesador: este celular no puede en vivo.
+    if (detectar.roto && !pruebaEnVivo) {
+      cancelarEnVivo();
+      return errorEnVivo("Este celular no puede analizar mientras grabás.");
+    }
     const t = vivo.archivo ? video.currentTime : (performance.now() - vivo.inicio) / 1000;
     try { cuadroEnVivo(t); } catch (e) {
       // Un cuadro que falla no corta la serie.
