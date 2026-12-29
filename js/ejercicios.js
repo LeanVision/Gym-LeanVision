@@ -3,6 +3,7 @@
 
 import * as sentadilla from "./sentadilla.js";
 import * as pesoMuerto from "./peso-muerto.js";
+import * as pesoMuertoRumano from "./peso-muerto-rumano.js";
 import * as flexiones from "./flexiones.js";
 import * as estocadas from "./estocadas.js";
 import * as dominadas from "./dominadas.js";
@@ -553,6 +554,165 @@ export const EJERCICIOS = {
     problemas: yoga.cobra.PROBLEMAS,
     analizar: yoga.cobra.analizar,
   },
+  sentadillaGoblet: {
+    nombre: "Sentadilla goblet",
+    resumen: "Con mancuerna · profundidad · tronco",
+    icono: { caja: "0 0 54 64", trazos: '<circle cx="31" cy="9" r="6"/><path d="M30 17l-6 18 12 6-4 18M24 35l-9 22M30 22l8 4"/><rect x="36" y="22" width="7" height="7" rx="2"/>' },
+    pasoClave: 3,
+    pasos: [
+      "Agarrá una mancuerna (o una pesa rusa) con las dos manos, pegada al pecho, con los codos abajo.",
+      "Pies un poco más abiertos que los hombros, las puntas apenas hacia afuera.",
+      "Bajá llevando la cadera hacia atrás y abajo, con el pecho arriba y la pesa pegada al cuerpo.",
+      "Bajá hasta que los muslos queden paralelos al piso o un poco más, con los talones apoyados.",
+      "Subí empujando el piso con los talones, hasta quedar derecho.",
+    ],
+    noRevisamos: "Las rodillas que se van hacia adentro: eso se ve de frente, no de costado.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["Con la pesa adelante del pecho, que el celular quede bien de costado: así se ven la cadera y las rodillas."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado y que bajes al menos hasta la mitad.",
+    problemas: sentadilla.PROBLEMAS,
+    analizar: sentadilla.analizarSentadilla,
+  },
+  pesoMuertoRumano: {
+    nombre: "Peso muerto rumano",
+    resumen: "Cadera atrás · rodillas · barra pegada",
+    icono: { caja: "0 0 60 64", trazos: '<circle cx="44" cy="15" r="6"/><path d="M38 20L20 30l2 14-2 16M38 22l-2 22M28 44h16"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Parate derecho con la barra (o dos mancuernas) en las manos, frente a los muslos, con los pies al ancho de la cadera.",
+      "Doblá apenas las rodillas y dejalas así todo el movimiento.",
+      "Llevá la cadera hacia atrás y bajá la barra pegada a las piernas, con la espalda derecha.",
+      "Pará cuando sientas que se estira la parte de atrás del muslo, más o menos a media tibia.",
+      "Subí empujando la cadera hacia adelante, apretando los glúteos, hasta quedar derecho.",
+    ],
+    noRevisamos: "Si la espalda se redondea: el modelo no tiene puntos en la columna y no lo puede medir. Mantenela derecha, mirando un poco adelante del piso.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["De costado, a la altura de la cadera: que se vean las manos y la barra todo el tiempo."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con las manos a la vista, y que lleves la cadera hacia atrás.",
+    problemas: pesoMuertoRumano.PROBLEMAS,
+    analizar: pesoMuertoRumano.analizarRumano,
+  },
+  bulgara: {
+    nombre: "Sentadilla búlgara",
+    resumen: "Un pie en el banco · profundidad · torso",
+    icono: { caja: "0 0 64 64", trazos: '<circle cx="30" cy="9" r="6"/><path d="M29 16l-1 20M28 36l12 8-2 16M28 36l-10 12 8 0M20 50h16M20 50v12M36 50v12"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Parate a un paso largo delante de un banco o una silla firme, de espaldas a él.",
+      "Apoyá el empeine del pie de atrás en el banco, con el pie de adelante bien plantado.",
+      "Bajá la cadera recto hacia abajo hasta que el muslo de adelante quede más o menos paralelo al piso.",
+      "Pecho arriba y el peso sobre la pierna de adelante, con la rodilla en línea con el pie.",
+      "Empujá con el talón de adelante para subir. Hacé todas con una pierna y cambiá.",
+    ],
+    noRevisamos: "Si la rodilla de adelante se va hacia adentro: eso se ve de frente, no de costado. Si perdés el equilibrio, apoyá una mano en la pared.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["Que entren el banco y el pie de adelante: el celular de costado, a 2 o 3 metros."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con las dos piernas, y que bajes doblando la rodilla de adelante.",
+    problemas: estocadas.bulgara.PROBLEMAS,
+    analizar: estocadas.bulgara.analizar,
+  },
+  fondosBanco: {
+    nombre: "Fondos en banco",
+    resumen: "Codos a 90° · brazos · tronco",
+    icono: { caja: "0 0 64 52", trazos: '<circle cx="18" cy="10" r="5"/><path d="M18 16v14l20 0 12 10M18 18l-6 8 0 6M6 32h14M8 32v18"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Sentate en el borde de un banco o una silla firme y apoyá las manos a los costados de la cola, con los dedos hacia adelante.",
+      "Adelantá la cola fuera del banco y estirá las piernas (o doblalas, que es más fácil), con los talones apoyados.",
+      "Bajá doblando los codos hacia atrás hasta que queden en ángulo recto, con la espalda cerca del banco.",
+      "Hombros lejos de las orejas y el tronco derecho, sin inclinarte hacia adelante.",
+      "Empujá con las manos hasta estirar los brazos, sin trabar de golpe los codos.",
+    ],
+    noRevisamos: "Si los codos se abren hacia los costados: eso se ve de frente. Si te duelen los hombros, bajá menos o pará.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["De costado, a la altura del banco: que se vean los hombros, los codos y las manos."],
+    sinRepeticiones: "Revisá que se vea el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
+    problemas: fondos.banco.PROBLEMAS,
+    analizar: fondos.banco.analizar,
+  },
+  extensionRodilla: {
+    nombre: "Estirar la rodilla sentado",
+    resumen: "Pierna estirada · bajada lenta",
+    icono: { caja: "0 0 64 64", trazos: '<circle cx="22" cy="9" r="6"/><path d="M22 17l-2 18 14 0 18-4M20 35l12 2 0 20M10 37v24M10 37V14"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Sentate derecho en una silla firme, con la espalda apoyada y los dos pies en el piso.",
+      "Agarrate del asiento con las manos.",
+      "Estirá una pierna hacia adelante, todo lo que puedas, y quedate 2 o 3 segundos arriba.",
+      "Bajá el pie despacio, contando hasta 4 o 5, sin tirarte hacia atrás.",
+      "Hacé 10 con una pierna y 10 con la otra. Cuando sea fácil, podés sumar una tobillera con peso.",
+    ],
+    noRevisamos: "Si la pierna se va hacia un costado: eso se ve de frente. Si sentís dolor en la rodilla, estirala menos.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: [
+      "De costado, con la pierna que trabaja del lado del celular: que se vean la silla, la cadera y el pie.",
+      "Grabá una pierna por video.",
+    ],
+    sinRepeticiones: "Revisá que se vea el cuerpo de costado, sentado en la silla, y que estires la rodilla en cada repetición.",
+    problemas: movilidad.extensionRodilla.PROBLEMAS,
+    analizar: movilidad.extensionRodilla.analizar,
+  },
+  flexionRodilla: {
+    nombre: "Doblar la rodilla de pie",
+    resumen: "Talón a la cola · muslo quieto",
+    icono: { caja: "0 0 60 64", trazos: '<circle cx="26" cy="8" r="6"/><path d="M26 15v22l1 24M26 37l-1 12 -10 -6M26 22l16 6M44 20v42"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Parate derecho frente al respaldo de una silla firme y agarrate con las dos manos.",
+      "Los pies un poco separados y el peso sobre una pierna.",
+      "Doblá la otra rodilla y llevá el talón hacia la cola, con el muslo apuntando al piso.",
+      "Bajá el pie despacio, contando hasta 4, hasta apoyarlo.",
+      "Hacé 10 con una pierna y 10 con la otra, sin aguantar la respiración.",
+    ],
+    noRevisamos: "Si la cadera se va hacia un costado: eso se ve de frente. Si sentís mareo o dolor, pará.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["De costado, a 2 o 3 metros: que se vean las dos piernas de la cadera a los pies."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado y que lleves el talón hacia la cola.",
+    problemas: movilidad.flexionRodilla.PROBLEMAS,
+    analizar: movilidad.flexionRodilla.analizar,
+  },
+  nino: {
+    nombre: "Postura del niño",
+    resumen: "Balasana · cola a los talones · descanso",
+    icono: { caja: "0 0 64 44", trazos: '<circle cx="44" cy="34" r="5"/><path d="M18 30l20 2M18 30l-4 10h12M38 34l18 6M4 41h56"/>' },
+    isometrico: true,
+    tuPostura: "Tu postura",
+    pasoClave: 2,
+    pasos: [
+      "Arrodillate en una colchoneta, con los dedos gordos de los pies juntos y las rodillas al ancho de la cadera o un poco más.",
+      "Al soltar el aire, llevá la cola hacia los talones.",
+      "Dejá caer el pecho entre los muslos y apoyá la frente en el piso, en un bloque o en una manta.",
+      "Estirá los brazos adelante o dejalos al costado del cuerpo, con los hombros sueltos.",
+      "Respirá tranquilo, de 30 segundos a unos minutos. Para salir, subí despacio desde la cadera.",
+    ],
+    noRevisamos: "Cuánto se abren las rodillas (eso se ve de frente) ni la forma de la espalda. Si te molestan las rodillas, poné una manta doblada atrás de ellas.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular bajo, a unos 30-50 cm del piso y a 2 o 3 metros, de costado: que entren la cabeza y los pies."],
+    sinRepeticiones: "No encontramos la postura sostenida más de 3 segundos. Revisá que se vea todo el cuerpo de costado, de rodillas y con el pecho hacia el piso.",
+    problemas: yoga.nino.PROBLEMAS,
+    analizar: yoga.nino.analizar,
+  },
+  puenteYoga: {
+    nombre: "Puente",
+    resumen: "Setu Bandha · cadera en línea · pies cerca",
+    icono: { caja: "0 0 64 44", trazos: '<circle cx="9" cy="37" r="5"/><path d="M14 38l18-16 14 2 4 14h6M14 40l10 0M4 41h56"/>' },
+    isometrico: true,
+    tuPostura: "Tu postura",
+    pasoClave: 2,
+    pasos: [
+      "Acostate boca arriba, con las rodillas dobladas y los pies apoyados al ancho de la cadera, los talones cerca de la cola.",
+      "Los brazos al costado del cuerpo, con las palmas hacia abajo.",
+      "Al soltar el aire, empujá con los pies y subí la cadera hasta que los hombros, la cadera y las rodillas queden en una línea.",
+      "Dejá el cuello largo, con su curva natural, y no gires la cabeza mientras estés arriba.",
+      "Quedate de 30 segundos a 1 minuto respirando. Bajá despacio, vértebra por vértebra.",
+    ],
+    noRevisamos: "Si las rodillas se abren o se juntan (eso se ve de frente). Si tenés una lesión de cuello o de hombro, mejor no la hagas sin consultar.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular bajo, a unos 30-50 cm del piso, de costado: que entren los hombros, la cadera y los pies."],
+    sinRepeticiones: "No encontramos la postura sostenida más de 3 segundos. Revisá que se vea todo el cuerpo de costado, boca arriba y con la cadera arriba.",
+    problemas: yoga.puente.PROBLEMAS,
+    analizar: yoga.puente.analizar,
+  },
 };
 
 // Grupos de ejercicios con variantes: en el inicio se ven como una sola
@@ -586,25 +746,25 @@ export const DISCIPLINAS = {
     nombre: "Gym",
     descripcion: "Con barra, mancuernas y máquinas.",
     color: "#FF7A59",
-    ejercicios: ["sentadilla", "pesoMuerto", "pressBanca", "pressMilitar", "remo", "curl", "hipThrust", "estocadas"],
+    ejercicios: ["sentadilla", "pesoMuerto", "pressBanca", "pressMilitar", "remo", "curl", "hipThrust", "estocadas", "sentadillaGoblet", "pesoMuertoRumano"],
   },
   calistenia: {
     nombre: "Calistenia",
     descripcion: "Con el peso de tu cuerpo.",
     color: "#FFB627",
-    ejercicios: ["flexiones", "dominadas", "fondos", "abdominales", "sentadilla", "estocadas"],
+    ejercicios: ["flexiones", "dominadas", "fondos", "abdominales", "sentadilla", "estocadas", "bulgara", "fondosBanco"],
   },
   movilidad: {
     nombre: "Movilidad",
     descripcion: "Fuerza y equilibrio en casa, pensado para personas mayores.",
     color: "#34C9A0",
-    ejercicios: ["pararseSilla", "talones", "puenteGluteos", "marcha"],
+    ejercicios: ["pararseSilla", "talones", "puenteGluteos", "marcha", "extensionRodilla", "flexionRodilla"],
   },
   yoga: {
     nombre: "Yoga",
     descripcion: "Posturas que se sostienen: miramos la alineación y el tiempo.",
     color: "#B49CFF",
-    ejercicios: ["sillaYoga", "perroBocaAbajo", "guerrero", "cobra"],
+    ejercicios: ["sillaYoga", "perroBocaAbajo", "guerrero", "cobra", "nino", "puenteYoga"],
   },
 };
 
