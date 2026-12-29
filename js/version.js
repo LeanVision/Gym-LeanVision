@@ -24,4 +24,5 @@
 // 1.30 recorrido con el kine dentro de la app, en lugar de la guía después de las preguntas
 // 1.31 cómo grabarte en un videito animado, abierto desde un solo botón
 // 1.32 ocho ejercicios nuevos, dos por disciplina
-export const VERSION = "1.32.0";
+// 1.33 avisos en vivo: cuenta y corrige mientras grabás
+export const VERSION = "1.33.0";

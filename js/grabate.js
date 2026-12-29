@@ -25,7 +25,7 @@ export function escenas({ orientacion = "vertical" } = {}) {
     { id: "cuadro", estado: "", titulo: "Entero en el cuadro",
       texto: "De la cabeza a los pies durante toda la serie, solo vos y con buena luz." },
     { id: "grabar", estado: "festeja", titulo: "Grabá la serie",
-      texto: "Tocá Grabar serie y hacé entre 3 y 10 repeticiones. El video no sale del celular." },
+      texto: "Tocá Grabar serie y hacé entre 3 y 10 repeticiones. Te voy contando y avisando qué corregir. El video no sale del celular." },
   ];
 }
 

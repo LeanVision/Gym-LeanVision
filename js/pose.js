@@ -27,6 +27,9 @@ export const MODOS = {
 
 // Un detector por modo: el primero que se usa queda cargado.
 const detectores = {};
+// La última marca de tiempo que recibió cada detector: el análisis de un
+// video y la cámara en vivo comparten detector, y MediaPipe exige que crezcan.
+const marcas = {};
 
 async function crearDetector(modelo) {
   const { FilesetResolver, PoseLandmarker } = await import(`${CONFIG.mediapipe}/vision_bundle.mjs`);
@@ -37,10 +40,43 @@ async function crearDetector(modelo) {
     numPoses: 1,
   });
   try {
-    return await PoseLandmarker.createFromOptions(archivos, opciones("GPU"));
+    const detector = await PoseLandmarker.createFromOptions(archivos, opciones("GPU"));
+    detector.enGPU = true;
+    detector.crearEnCPU = () => PoseLandmarker.createFromOptions(archivos, opciones("CPU"));
+    return detector;
   } catch {
     // Celulares o navegadores sin WebGL: más lento, pero anda.
     return await PoseLandmarker.createFromOptions(archivos, opciones("CPU"));
+  }
+}
+
+// Algunos navegadores crean el detector con la placa de video pero fallan al
+// analizar (WebGL a medias). Si falla un cuadro, se pasa a la versión que usa
+// solo el procesador y se sigue con esa.
+async function pasarACPU(modo, error) {
+  const detector = detectores[modo];
+  if (!detector?.enGPU) throw error;
+  console.warn("Sin placa de video para el análisis, se usa el procesador", error);
+  detector.pasando ??= detector.crearEnCPU().then((enCPU) => {
+    try { detector.close(); } catch { /* ya estaba cerrado */ }
+    detectores[modo] = enCPU;
+    return enCPU;
+  });
+  return detector.pasando;
+}
+
+async function detectorListo(modo, video) {
+  const { modelo } = MODOS[modo] ?? MODOS.rapido;
+  detectores[modo] ??= await crearDetector(modelo);
+  const detector = detectores[modo];
+  if (!detector.enGPU || detector.probado) return detector;
+  try {
+    marcas[modo] = Math.max((marcas[modo] ?? 0) + 1, Math.round(performance.now()));
+    detector.detectForVideo(video, marcas[modo]);
+    detector.probado = true;
+    return detector;
+  } catch (error) {
+    return pasarACPU(modo, error);
   }
 }
 
@@ -137,6 +173,35 @@ function recorrerReproduciendo(video, resultado, desde, paso, analizarCuadro, al
 }
 
 /**
+ * Para la cámara en vivo (js/envivo.js): carga el detector rápido y devuelve
+ * una función que analiza el cuadro que se ve ahora en `video` (un <video>
+ * con la cámara) y devuelve {landmarks, mundo} (null si no ve a nadie).
+ */
+export async function detectorEnVivo(video, modo = "rapido") {
+  const { escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
+  let detector = await detectorListo(modo, video);
+  const escalar = (puntos) => (puntos && escalaVisibilidad !== 1
+    ? puntos.map((p) => ({ ...p, visibility: Math.min(1, (p.visibility ?? 1) * escalaVisibilidad) }))
+    : puntos);
+  const detectar = () => {
+    const ultimaMarca = marcas[modo] = Math.max((marcas[modo] ?? 0) + 1, Math.round(performance.now()));
+    let r;
+    try {
+      r = detector.detectForVideo(video, ultimaMarca);
+    } catch (error) {
+      // Mientras se arma la versión sin placa de video, estos cuadros quedan sin pose.
+      detectar.error = error.message;
+      pasarACPU(modo, error).then((d) => { detector = d; detectar.estado = "procesador"; },
+        (e) => { detectar.estado = `sin procesador: ${e.message}`; detectar.roto = e; });
+      return { landmarks: null, mundo: null };
+    }
+    return { landmarks: escalar(r.landmarks?.[0] ?? null), mundo: escalar(r.worldLandmarks?.[0] ?? null) };
+  };
+  detectar.estado = detector.enGPU ? "placa de video" : "procesador";
+  return detectar;
+}
+
+/**
  * Recorre el video cuadro a cuadro y devuelve [{t, landmarks, mundo}]
  * (landmarks = los 33 puntos normalizados, mundo = los mismos en 3D, en
  * metros; null si no se vio a nadie).
@@ -145,20 +210,26 @@ function recorrerReproduciendo(video, resultado, desde, paso, analizarCuadro, al
  * video y rechaza con un error de nombre "AbortError".
  */
 export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido", senal = null) {
-  const { modelo, cuadrosPorSegundo, escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
-  detectores[modo] ??= await crearDetector(modelo);
-  const detector = detectores[modo];
+  const { cuadrosPorSegundo, escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
   if (senal?.aborted) throw cancelado();
   await prepararVideo(video);
+  let detector = await detectorListo(modo, video);
   const duracion = video.duration;
   const paso = 1 / cuadrosPorSegundo;
   const resultado = [];
   // Cada análisis arranca con timestamps nuevos: MediaPipe exige que crezcan.
-  const base = performance.now();
-  let ultimaMarca = 0;
+  const base = Math.max(performance.now(), (marcas[modo] ?? 0) + 1);
+  let ultimaMarca = marcas[modo] ?? 0;
+  let cambio = null; // el paso a la versión sin placa de video, si hizo falta
   const analizarCuadro = (t) => {
-    ultimaMarca = Math.max(ultimaMarca + 1, Math.round(base + t * 1000));
-    const r = detector.detectForVideo(video, ultimaMarca);
+    ultimaMarca = marcas[modo] = Math.max(ultimaMarca + 1, Math.round(base + t * 1000));
+    let r;
+    try {
+      r = detector.detectForVideo(video, ultimaMarca);
+    } catch (error) {
+      cambio ??= pasarACPU(modo, error);
+      r = {};
+    }
     // landmarks: en la imagen (2D, lo que usa el análisis); mundo: los mismos
     // puntos en 3D, en metros (para la vista 3D).
     const escalar = (puntos) => (puntos && escalaVisibilidad !== 1
@@ -175,6 +246,12 @@ export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido",
       break;
     }
     analizarCuadro(t);
+    if (cambio) {
+      detector = await cambio;
+      cambio = null;
+      resultado.pop();
+      analizarCuadro(t); // el mismo cuadro, con el detector nuevo
+    }
     alAvanzar(Math.min(1, t / duracion));
   }
   alAvanzar(1);
