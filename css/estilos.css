@@ -341,7 +341,6 @@ body.con-grabate { overflow: hidden; }
 #grabate-dibujo .g-celu { fill: var(--tinta); stroke: var(--texto); stroke-width: 2; }
 :root[data-tema="oscuro"] #grabate-dibujo .g-celu { fill: #0B1117; }
 #grabate-dibujo .g-pantalla { fill: var(--claro); }
-#grabate-dibujo .g-camara { fill: var(--claro); }
 #grabate-dibujo .g-piso { stroke: var(--linea); stroke-width: 2.5; stroke-linecap: round; opacity: .4; }
 #grabate-dibujo .g-persona, #grabate-dibujo .g-persona-arriba { fill: none; stroke: var(--linea); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 #grabate-dibujo .g-persona circle { fill: var(--linea); stroke: none; }
@@ -351,6 +350,7 @@ body.con-grabate { overflow: hidden; }
 #grabate-dibujo .g-punta { stroke: var(--alerta); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 #grabate-dibujo .g-rotulo { fill: var(--linea); font: 700 13px Archivo, sans-serif; }
 #grabate-dibujo .g-medida { font-size: 16px; }
+#grabate-dibujo .g-chico { font-size: 11px; opacity: .6; text-transform: uppercase; letter-spacing: .04em; }
 #grabate-dibujo .g-cono { fill: var(--alerta); opacity: .22; }
 #grabate-dibujo .g-tilde circle { fill: var(--exito, #2E9E6B); }
 #grabate-dibujo .g-tilde path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
