@@ -15,9 +15,9 @@ export const COMPLEMENTO = ["movilidad", "yoga"];
 // Cuidados: qué ejercicios dejamos afuera de la semana (se pueden seguir
 // eligiendo a mano desde Explorar).
 export const CUIDADOS = [
-  { id: "rodilla", texto: "Rodilla", evita: ["estocadas"], aviso: "Por tu rodilla, dejamos afuera las estocadas." },
-  { id: "espalda", texto: "Espalda baja", evita: ["pesoMuerto"], aviso: "Por tu espalda, dejamos afuera el peso muerto." },
-  { id: "hombro", texto: "Hombro", evita: ["pressMilitar", "dominadas", "fondos"], aviso: "Por tu hombro, dejamos afuera el press militar, las dominadas y los fondos." },
+  { id: "rodilla", texto: "Rodilla", evita: ["estocadas", "bulgara"], aviso: "Por tu rodilla, dejamos afuera las estocadas y la sentadilla búlgara." },
+  { id: "espalda", texto: "Espalda baja", evita: ["pesoMuerto", "pesoMuertoRumano"], aviso: "Por tu espalda, dejamos afuera el peso muerto y el peso muerto rumano." },
+  { id: "hombro", texto: "Hombro", evita: ["pressMilitar", "dominadas", "fondos", "fondosBanco", "puenteYoga"], aviso: "Por tu hombro, dejamos afuera el press militar, las dominadas, los fondos y el puente de yoga." },
 ];
 
 // Equipo: sin nada marcado, solo ejercicios con el peso del cuerpo.
@@ -29,6 +29,7 @@ export const EQUIPO = [
 const PESAS = ["barra", "mancuernas"];
 const NECESITA = {
   pesoMuerto: PESAS, pressBanca: PESAS, pressMilitar: PESAS, remo: PESAS, curl: PESAS, hipThrust: PESAS,
+  pesoMuertoRumano: PESAS, sentadillaGoblet: ["mancuernas"],
   dominadas: ["dominadas"],
 };
 

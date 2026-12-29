@@ -12,6 +12,8 @@
 //   línea hombros-rodillas, sin pasarse, y que baje despacio.
 // - Marcha en el lugar: cada paso es una repetición; que la rodilla suba y
 //   el cuerpo quede derecho.
+// - Extensión de rodilla sentado y flexión de rodilla de pie (Otago): que
+//   la rodilla se estire o se doble del todo y que la pierna baje despacio.
 //
 // Los umbrales son un punto de partida para probar con videos reales y que
 // revise un kinesiólogo. Ver docs/criterios-y-fuentes.md.
@@ -415,5 +417,177 @@ export const marcha = {
       avisos.push(`Contamos ${repeticiones.length} pasos. La guía sugiere unos ${u.pasosSugeridos}, dos veces por día, y de a poco llegar a 30.`);
     }
     return resumir(repeticiones, avisos);
+  },
+};
+
+// Cuánto tarda en volver desde que deja el punto más alto (si se queda un
+// momento arriba, eso no cuenta como bajar despacio).
+function bajada(cuadros, rep, campo) {
+  let deja = rep.fondo;
+  for (let j = rep.fondo; j <= rep.fin; j++) {
+    if (cuadros[j].a?.[campo] != null && cuadros[j].a[campo] >= cuadros[rep.fondo].a[campo] - 5) deja = j;
+  }
+  return cuadros[rep.fin].t - cuadros[deja].t;
+}
+
+const minimo = (...v) => { const n = v.filter((x) => x != null); return n.length ? Math.min(...n) : null; };
+const maximo = (...v) => { const n = v.filter((x) => x != null); return n.length ? Math.max(...n) : null; };
+
+// ─── Extensión de rodilla sentado ────────────────────────────────────────
+// Del programa Otago (fuerza de la parte de adelante del muslo): sentado,
+// estirar una pierna todo lo que se pueda y bajarla despacio, 10 con cada
+// una. Se mide la rodilla que más se estira: la pierna que sube queda con el
+// tobillo más adelante, así que sirve con cualquiera de las dos.
+
+export const extensionRodilla = {
+  UMBRALES: {
+    // Repetición: la rodilla se estira al menos esto desde sentado (~90°).
+    inicioRep: 35,
+    duracionMinimaRep: 1, // s
+    rodillaArribaMaxima: 25, // ° de flexión arriba: más es no estirarla
+    bajadaMinima: 1.5, // s: la guía dice bajar en 4 o 5 segundos
+    troncoAtrasMaximo: 15, // ° hacia atrás: "no te tires hacia atrás"
+  },
+  PROBLEMAS: {
+    noEstira: {
+      titulo: "No estirás la pierna del todo",
+      partes: ["tibia"],
+      consejo: "Subí el pie hasta estirar la rodilla todo lo que puedas, sin dolor, y quedate un segundo arriba.",
+      peso: 25,
+    },
+    deGolpe: {
+      titulo: "Bajás la pierna de golpe",
+      partes: ["tibia"],
+      momento: "fin",
+      consejo: "Bajá el pie despacio, contando hasta 4: la bajada también fortalece.",
+      peso: 20,
+    },
+    atras: {
+      titulo: "Te tirás hacia atrás",
+      partes: ["tronco"],
+      consejo: "Quedate sentado derecho, con la espalda apoyada si querés, sin echarte hacia atrás para subir la pierna.",
+      peso: 15,
+    },
+  },
+  analizar(cuadros, u = extensionRodilla.UMBRALES) {
+    const conEstira = cuadros.map((c) => {
+      const r = c.a ? minimo(c.a.rodilla, c.a.rodillaDelantera) : null;
+      return r != null ? { ...c, a: { ...c.a, estira: 100 - r } } : { ...c, a: null };
+    });
+    const reps = separarRepeticiones(conEstira, "estira", u);
+    const puntaje = puntajeCon(extensionRodilla.PROBLEMAS);
+    const repeticiones = reps.map((rep, i) => {
+      const arriba = conEstira[rep.fondo].a;
+      const medidas = { rodilla: 100 - arriba.estira, bajada: bajada(conEstira, rep, "estira"), tronco: arriba.troncoHaciaPies };
+      const problemas = [];
+      if (medidas.rodilla > u.rodillaArribaMaxima) {
+        problemas.push({ tipo: "noEstira", detalle: `Arriba, la rodilla quedó doblada ${medidas.rodilla.toFixed(0)}°.` });
+      }
+      if (medidas.bajada < u.bajadaMinima) {
+        problemas.push({ tipo: "deGolpe", detalle: `Bajaste en ${medidas.bajada.toFixed(1).replace(".", ",")} s.` });
+      }
+      if (medidas.tronco != null && medidas.tronco < -u.troncoAtrasMaximo) {
+        problemas.push({ tipo: "atras", detalle: `El tronco se fue ${(-medidas.tronco).toFixed(0)}° hacia atrás.` });
+      }
+      return {
+        numero: i + 1,
+        tInicio: cuadros[rep.inicio].t,
+        tFondo: cuadros[rep.fondo].t,
+        tFin: cuadros[rep.fin].t,
+        problemas,
+        medidas,
+        puntaje: puntaje(problemas),
+      };
+    });
+    const avisos = [];
+    const rodillas = valores(conEstira, "estira");
+    if (rodillas.length && Math.min(...rodillas) > 50) {
+      avisos.push("No vimos las rodillas dobladas como al estar sentado: este ejercicio se hace sentado en una silla, con los pies en el piso.");
+    }
+    return resumir(repeticiones, avisos);
+  },
+};
+
+// ─── Flexión de rodilla de pie ───────────────────────────────────────────
+// También del programa Otago (fuerza de la parte de atrás del muslo): de pie,
+// agarrado de una silla, llevar el talón hacia la cola y bajarlo despacio.
+// La pierna que se dobla es la que más flexiona la rodilla; la otra queda
+// estirada.
+
+export const flexionRodilla = {
+  UMBRALES: {
+    inicioRep: 35,
+    duracionMinimaRep: 1, // s
+    rodillaMinima: 75, // ° de flexión arriba: menos es doblar poco
+    musloMaximo: 30, // ° del muslo hacia adelante: más es levantar la rodilla
+    bajadaMinima: 1.5, // s
+    troncoMaximo: 20, // °: pararse derecho, sin echarse sobre la silla
+  },
+  PROBLEMAS: {
+    poco: {
+      titulo: "Doblás poco la rodilla",
+      partes: ["tibia"],
+      consejo: "Llevá el talón hacia la cola, todo lo que puedas sin dolor.",
+      peso: 25,
+    },
+    musloAdelante: {
+      titulo: "La rodilla se va hacia adelante",
+      partes: ["muslo"],
+      consejo: "Dejá el muslo derecho, apuntando al piso, y que se mueva solo la parte de abajo de la pierna.",
+      peso: 20,
+    },
+    deGolpe: {
+      titulo: "Bajás el pie de golpe",
+      partes: ["tibia"],
+      momento: "fin",
+      consejo: "Bajá el pie despacio, contando hasta 4.",
+      peso: 15,
+    },
+    inclinado: {
+      titulo: "Te inclinás sobre la silla",
+      partes: ["tronco"],
+      consejo: "Parate derecho, con las manos apoyadas en el respaldo pero sin echarte encima.",
+      peso: 15,
+    },
+  },
+  analizar(cuadros, u = flexionRodilla.UMBRALES) {
+    const conDoblez = cuadros.map((c) => {
+      const r = c.a ? maximo(c.a.rodilla, c.a.rodillaDelantera, c.a.rodillaTrasera) : null;
+      return r != null ? { ...c, a: { ...c.a, doblez: r } } : { ...c, a: null };
+    });
+    const reps = separarRepeticiones(conDoblez, "doblez", u);
+    const puntaje = puntajeCon(flexionRodilla.PROBLEMAS);
+    const repeticiones = reps.map((rep, i) => {
+      const arriba = conDoblez[rep.fondo].a;
+      const medidas = {
+        rodilla: arriba.doblez,
+        muslo: maximo(arriba.elevacionIzq, arriba.elevacionDer),
+        bajada: bajada(conDoblez, rep, "doblez"),
+        tronco: arriba.tronco,
+      };
+      const problemas = [];
+      if (medidas.rodilla < u.rodillaMinima) {
+        problemas.push({ tipo: "poco", detalle: `La rodilla se dobló ${medidas.rodilla.toFixed(0)}°.` });
+      }
+      if (medidas.muslo != null && medidas.muslo > u.musloMaximo) {
+        problemas.push({ tipo: "musloAdelante", detalle: `El muslo se fue ${medidas.muslo.toFixed(0)}° hacia adelante.` });
+      }
+      if (medidas.bajada < u.bajadaMinima) {
+        problemas.push({ tipo: "deGolpe", detalle: `Bajaste en ${medidas.bajada.toFixed(1).replace(".", ",")} s.` });
+      }
+      if (Math.abs(medidas.tronco) > u.troncoMaximo) {
+        problemas.push({ tipo: "inclinado", detalle: `El cuerpo se inclinó ${Math.abs(medidas.tronco).toFixed(0)}°.` });
+      }
+      return {
+        numero: i + 1,
+        tInicio: cuadros[rep.inicio].t,
+        tFondo: cuadros[rep.fondo].t,
+        tFin: cuadros[rep.fin].t,
+        problemas,
+        medidas,
+        puntaje: puntaje(problemas),
+      };
+    });
+    return resumir(repeticiones, []);
   },
 };

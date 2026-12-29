@@ -98,3 +98,26 @@ export function analizarEstocadas(cuadros, u = UMBRALES) {
     ? Math.round(repeticiones.reduce((s, r) => s + r.puntaje, 0) / repeticiones.length) : null;
   return { repeticiones, principales, puntaje: total, avisos };
 }
+
+// Sentadilla búlgara: una estocada con el pie de atrás arriba de un banco.
+// Se cuenta y se revisa igual, con la rodilla de adelante; el pie de atrás
+// en el banco deja la tibia de adelante y el tronco un poco más inclinados.
+export const bulgara = {
+  UMBRALES: { ...UMBRALES, tibiaMaxima: 35, troncoMaximo: 30 },
+  PROBLEMAS: {
+    profundidad: {
+      ...PROBLEMAS.profundidad,
+      consejo: "Bajá la cadera recto hacia abajo hasta que el muslo de adelante quede más o menos paralelo al piso.",
+    },
+    rodillaAdelante: {
+      ...PROBLEMAS.rodillaAdelante,
+      titulo: "Pie de adelante muy cerca del banco",
+      consejo: "Alejá un poco el pie de adelante del banco: al bajar, el peso va en todo el pie de adelante, no en la punta.",
+    },
+    tronco: {
+      ...PROBLEMAS.tronco,
+      consejo: "Pecho arriba y abdomen firme, con el peso sobre la pierna de adelante. Un poco inclinado está bien; echarte encima carga la espalda baja.",
+    },
+  },
+  analizar: (cuadros) => analizarEstocadas(cuadros, bulgara.UMBRALES),
+};

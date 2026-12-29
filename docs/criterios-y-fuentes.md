@@ -70,6 +70,25 @@ videos reales. Yoga Journal no habla de la pierna de atrás estirada ni del
 tronco derecho en el guerrero I (dice que el pecho va un poco adelante de la
 pelvis), así que esos dos umbrales son amplios.
 
+## Ejercicios nuevos (1.32)
+
+| Ejercicio | Criterio | Fuente |
+|---|---|---|
+| Sentadilla goblet | La pesa pegada al pecho, el pecho arriba, bajar hasta que los muslos queden paralelos o un poco más y subir empujando con los talones | [NASM, sentadilla goblet](https://www.nasm.org/resource-center/exercise-library/goblet-squat) |
+| Peso muerto rumano | Rodillas apenas dobladas y quietas, bajar llevando la cadera atrás hasta sentir el estiramiento de la parte de atrás del muslo (más o menos media tibia), la barra pegada a las piernas; doblar mucho las rodillas lo convierte en una sentadilla | [NASM, peso muerto rumano](https://www.nasm.org/resource-center/exercise-library/romanian-deadlift-barbell) |
+| Sentadilla búlgara | El empeine de atrás en un banco, bajar hasta que el muslo de adelante quede más o menos paralelo, pecho arriba y el peso sobre la pierna de adelante | [NASM, sentadilla búlgara](https://www.nasm.org/resource-center/exercise-library/bulgarian-split-squat) |
+| Fondos en banco | Bajar hasta que los codos queden a unos 90°, sin inclinarse hacia adelante ni subir los hombros, sin trabar los codos arriba | [NASM, fondos en banco](https://www.nasm.org/resource-center/exercise-library/bench-dips) |
+| Estirar la rodilla sentado | Sentado con los pies en el piso, estirar la rodilla todo lo que se pueda, subir en 2 o 3 s y bajar en 4 o 5 s, 10 con cada pierna; no tirarse hacia atrás; tobillera con peso opcional | Programa Otago, guía para profesionales ([UNC, 2024](https://www.med.unc.edu/aging/cgwep/wp-content/uploads/sites/865/2024/04/Otago-Guide-for-PT_April-2024-update.pdf)) |
+| Doblar la rodilla de pie | De pie y derecho frente a una silla, agarrado, llevar el pie hacia la cola y bajarlo despacio | Misma guía Otago |
+| Postura del niño | Dedos gordos juntos, sentarse sobre los talones, el tronco entre los muslos y la frente abajo (o en una manta); de 30 segundos a unos minutos; una manta en el hueco de las rodillas si molestan | [Yoga Journal, postura del niño](https://www.yogajournal.com/poses/child-s-pose/) |
+| Puente | Pies al ancho de la cadera y los talones cerca de la cola, subir la cadera, la curva natural del cuello y sin girar la cabeza; evitarla con lesión de cuello o de hombro | [Yoga Journal, puente](https://www.yogajournal.com/poses/bridge-pose) |
+
+Como en el resto, los números son un punto de partida para calibrar con videos
+reales. Los 40° de rodilla del rumano, los 1,5 s de bajada de los ejercicios de
+Otago (la guía dice 4 o 5 s, así que el umbral es indulgente) y los ángulos de la
+postura del niño no salen de las fuentes. Por la advertencia de Yoga Journal, el
+puente queda afuera de la semana de quien marca que cuida el hombro.
+
 ## Perfil y semana sugerida (1.23)
 
 Las series, repeticiones y tiempos de la semana sugerida (`js/perfil.js`)

@@ -21,9 +21,12 @@ Desde la 1.23 el inicio es la pantalla para elegir la disciplina, y cada una
 abre la pantalla con sus ejercicios. Desde la 1.21 hay cuatro disciplinas, cada una con su color:
 **Gym** (con barra, mancuernas y máquinas), **Calistenia** (con el peso del
 cuerpo), **Movilidad** (fuerza y equilibrio en casa, pensado para personas
-mayores: **pararse de la silla**, **puntas de pie**, **puente de glúteos** y
-**marcha en el lugar**) y **Yoga** (posturas sostenidas: **postura de la
-silla**, **perro boca abajo**, **guerrero I** y **cobra**). Un
+mayores: **pararse de la silla**, **puntas de pie**, **puente de glúteos**,
+**marcha en el lugar**, **estirar la rodilla sentado** y **doblar la rodilla de pie**) y
+**Yoga** (posturas sostenidas: **postura de la silla**, **perro boca abajo**,
+**guerrero I**, **cobra**, **postura del niño** y **puente**). Desde la 1.32 Gym suma la
+**sentadilla goblet** y el **peso muerto rumano**, y Calistenia la **sentadilla búlgara** y
+los **fondos en banco**. Un
 ejercicio puede estar en más de una disciplina (la sentadilla y las estocadas
 están en Gym y en Calistenia).
 
@@ -64,6 +67,10 @@ están en Gym y en Calistenia).
   animado** de cinco partes: celular parado o acostado, firme a la altura de la cadera, de
   costado a 2 o 3 metros, entero en el cuadro y grabar la serie (con el muñequito haciendo el
   ejercicio adentro del celular). Desde ahí mismo se graba.
+- Desde la 1.32 hay **ocho ejercicios más**, dos por disciplina, cada uno con su tutorial,
+  su animación y su análisis: sentadilla goblet, peso muerto rumano, sentadilla búlgara,
+  fondos en banco, estirar la rodilla sentado, doblar la rodilla de pie, postura del niño y
+  puente. Los cuidados y el equipo también los tienen en cuenta.
   **Hoy** muestra tu personita, la racha y los ejercicios del día; **Semana** combina
   disciplinas (por ejemplo Gym + Movilidad) y deja afuera los ejercicios que cargan una zona
   que querés cuidar o que piden equipo que no tenés. El apodo, la personita, los cuidados y
@@ -185,6 +192,27 @@ repeticiones se separan con la flexión del codo.
 | Tronco muy inclinado | Tronco respecto de la vertical, abajo | más de 40° |
 
 No revisa si los codos se abren ni si los hombros suben hacia las orejas (se ve de frente).
+
+## Qué revisa en los ejercicios nuevos de Gym y Calistenia (1.32)
+
+La **sentadilla goblet** usa el mismo análisis que la sentadilla. La **búlgara** se cuenta
+y se revisa como una estocada (`js/estocadas.js`), con un poco más de margen para la tibia
+y el tronco porque el pie de atrás va arriba del banco. El **peso muerto rumano**
+(`js/peso-muerto-rumano.js`) separa las repeticiones con la flexión de cadera, y los
+**fondos en banco** (`js/fondos.js`) con la del codo.
+
+| Ejercicio | Error | Cómo se mide | Umbral |
+|---|---|---|---|
+| Búlgara | Rodilla de adelante muy adelante | Tibia de adelante respecto de la vertical | más de 35° |
+| | Torso inclinado | Tronco respecto de la vertical | más de 30° |
+| Peso muerto rumano | Rodillas muy dobladas | Flexión de rodilla, abajo | más de 40° |
+| | Bajás poco | Flexión de cadera, abajo | menos de 60° |
+| | La barra se aleja | Manos respecto de la mitad del pie (mediana) | más de 0,25 largos de tronco |
+| | Te tirás hacia atrás arriba | Tronco respecto de la vertical | más de 15° hacia atrás |
+| Fondos en banco | Poca profundidad | Flexión del codo, abajo | menos de 75° |
+| | Bajás de más | Hombro por debajo del codo | más de 0,2 largos de tronco |
+| | No estirás los brazos | Flexión del codo entre repeticiones | más de 30° |
+| | Te inclinás | Tronco respecto de la vertical | más de 25° |
 
 ## Qué revisa en el press de banca
 
@@ -441,6 +469,13 @@ prevención de caídas y la prueba de pararse de la silla en 30 segundos
 | | Bajás de golpe | Desde que deja el punto más alto hasta abajo | menos de 0,8 s |
 | Marcha en el lugar | Rodilla baja | Muslo respecto de la vertical (90° = horizontal) | menos de 45° |
 | | Cuerpo inclinado | Tronco respecto de la vertical | más de 15° |
+| Estirar la rodilla sentado | No la estirás | Flexión de la rodilla que más se estira, arriba | más de 25° |
+| | Bajás de golpe | Desde que deja el punto más alto hasta abajo | menos de 1,5 s |
+| | Te tirás hacia atrás | Tronco respecto de la vertical, hacia el lado contrario a los pies | más de 15° |
+| Doblar la rodilla de pie | Doblás poco | Flexión de la rodilla que más se dobla | menos de 75° |
+| | La rodilla se va adelante | Muslo respecto de la vertical | más de 30° |
+| | Bajás de golpe | Igual que arriba | menos de 1,5 s |
+| | Te inclinás | Tronco respecto de la vertical | más de 20° |
 
 La marcha cuenta cada paso de cada pierna por separado (una baja mientras la
 otra sube) y avisa si fueron menos de 20, lo que sugiere la guía.
@@ -475,6 +510,14 @@ sostener unas 5 respiraciones lentas.
 | Cobra | Brazos trabados | Flexión del codo | menos de 8° |
 | | Cadera despegada | Cadera por encima de la rodilla | más de 0,25 largos de tibia |
 | | Cuello hacia atrás | Cabeza respecto de la línea cadera-hombro | más de 30° hacia atrás |
+| Niño | La cola lejos de los talones | Flexión de rodilla | menos de 135° |
+| | El pecho no baja | Flexión de cadera | menos de 130° |
+| | Cabeza levantada | Cabeza respecto de la línea cadera-hombro | más de 20° por encima |
+| Puente | Cadera baja | Cadera respecto de la línea hombro-rodilla | más de 15° por debajo |
+| | Arqueás la espalda | Igual | más de 20° por encima |
+| | Pies lejos de la cola | Flexión de rodilla | menos de 60° |
+
+La postura del niño es de descanso: avisa si se sostuvo menos de 30 segundos.
 
 ## Estructura
 
@@ -549,6 +592,7 @@ o si falta un módulo en el import map.
 | 1.29 | Presentación de la app la primera vez, personita y cuidados antes de las preguntas, kine con bigote |
 | 1.30 | Recorrido con el kine dentro de la app hasta el primer ejercicio, en lugar de la guía |
 | 1.31 | Cómo grabarte en un videito animado desde un solo botón, en lugar de tres recuadros y una pestaña |
+| 1.32 | Ocho ejercicios nuevos, dos por disciplina: sentadilla goblet, peso muerto rumano, sentadilla búlgara, fondos en banco, estirar y doblar la rodilla, postura del niño y puente |
 
 ## Probarla en la computadora
 
