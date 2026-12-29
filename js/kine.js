@@ -26,7 +26,7 @@ export function dibujo({ estado = "", titulo = "El kine", habla = false, entra =
     .map(([x, y, c], i) => `<rect x="${x}" y="${y}" width="7" height="11" rx="1.5" fill="${CONFETI[c]}" style="--i: ${i}"/>`).join("")}</g>
   <g class="kine-todo">
     <path d="M26 220 C28 172 50 152 78 147 L122 147 C150 152 172 172 174 220 Z" fill="${AMBO}"/>
-    <rect x="88" y="116" width="24" height="36" rx="6" fill="${PIEL_SOMBRA}"/>
+    <rect x="89" y="118" width="22" height="34" rx="6" fill="${PIEL_SOMBRA}"/>
     <path d="M82 147 L100 172 L118 147 Z" fill="${PIEL_SOMBRA}"/>
     <path d="M80 146 L100 175 L120 146" fill="none" stroke="${CELESTE}" stroke-width="5" stroke-linejoin="round"/>
     <rect x="128" y="178" width="22" height="16" rx="3" fill="none" stroke="${CELESTE}" stroke-width="2.5"/>
@@ -39,7 +39,7 @@ export function dibujo({ estado = "", titulo = "El kine", habla = false, entra =
     <g class="kine-cabeza">
       <ellipse cx="63" cy="80" rx="8" ry="11" fill="${PIEL_SOMBRA}"/>
       <ellipse cx="137" cy="80" rx="8" ry="11" fill="${PIEL_SOMBRA}"/>
-      <ellipse cx="100" cy="72" rx="37" ry="45" fill="${PIEL}"/>
+      <ellipse cx="100" cy="74" rx="37" ry="47" fill="${PIEL}"/>
       <ellipse cx="86" cy="42" rx="13" ry="7" fill="#fff" opacity=".35"/>
       <g class="kine-boca-g">
         <path class="kine-boca" d="M86 101 Q100 116 114 101 Q100 105 86 101 Z" fill="#7A2E2E"/>

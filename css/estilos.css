@@ -759,8 +759,8 @@ body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="histor
 #perfil-seguir:disabled { opacity: .4; }
 
 .guia-kine { width: 180px; margin: 8px auto 4px; }
-#guia { text-align: center; }
-#guia .titulo-grande { margin-top: 8px; }
+#guia, #presentacion { text-align: center; }
+#guia .titulo-grande, #presentacion .titulo-grande { margin-top: 8px; }
 .guia-destacado { margin: 0 0 6px; font: 900 28px/1 "Archivo Black", Archivo, sans-serif; text-transform: uppercase; color: var(--ejercicio, var(--texto)); }
 .guia-texto { margin: 0 auto 18px; }
 .guia-puntos { display: flex; justify-content: center; gap: 8px; margin: 0 0 18px; }
