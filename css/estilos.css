@@ -839,6 +839,7 @@ body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="histor
 
 /* El kine en más pantallas. */
 .kine-consejo .kine-texto { display: block; }
+.kine-consejo-globo { color: var(--texto); }
 #perfil-kine .kine-consejo-dibujo { flex-basis: 64px; }
 #analizando-kine { margin-top: 18px; }
 #resultado-kine { margin: 16px 0 6px; }
