@@ -9,6 +9,10 @@
 //   tobillo, la pierna de atrás estirada y el tronco arriba.
 // - Cobra (Bhujangasana): el pecho arriba con la cadera apoyada, los codos
 //   apenas doblados y el cuello largo.
+// - Niño (Balasana): la cola hacia los talones, el pecho sobre los muslos y
+//   la frente abajo.
+// - Puente (Setu Bandha Sarvangasana): la cadera arriba, en la línea
+//   hombros-rodillas, y los pies cerca de la cola.
 //
 // Los umbrales son un punto de partida para probar con videos reales y que
 // revise un profesor de yoga. Ver docs/criterios-y-fuentes.md.
@@ -324,5 +328,119 @@ export const cobra = {
       problemas.push({ tipo: "cuello", detalle: `La cabeza se fue ${(-medidas.cabeza).toFixed(0)}° hacia atrás respecto de la espalda.` });
     }
     return resultado(cuadros, tramo, problemas, medidas, cobra.PROBLEMAS, avisoTiempo(medidas.segundos));
+  },
+};
+
+// ─── Postura del niño ────────────────────────────────────────────────────
+
+/** De rodillas, sentado sobre los talones y con el tronco doblado sobre los muslos. */
+const enNino = (a) => a.rodilla > 110 && a.cadera > 100;
+
+export const nino = {
+  UMBRALES: {
+    quieto: 12,        // ° de cadera
+    rodillaMinima: 135, // ° de flexión: menos es la cola lejos de los talones
+    caderaMinima: 130,  // ° de flexión: menos es el pecho lejos de los muslos
+    cabezaMaxima: 20,   // ° por encima de la línea de la espalda: la cabeza levantada
+    segundosSugeridos: 30,
+  },
+  PROBLEMAS: {
+    cola: {
+      titulo: "La cola lejos de los talones",
+      partes: ["muslo", "tibia"],
+      consejo: "Llevá la cola hacia los talones, sin forzar. Si te molestan las rodillas, poné una manta doblada en el hueco de las rodillas.",
+      peso: 25,
+    },
+    pecho: {
+      titulo: "El pecho no baja",
+      partes: ["tronco"],
+      consejo: "Al soltar el aire, dejá caer el pecho entre los muslos o sobre ellos. Si no llegás cómodo, apoyá el pecho en un almohadón.",
+      peso: 20,
+    },
+    cabeza: {
+      titulo: "Cabeza levantada",
+      partes: ["cuello"],
+      consejo: "Apoyá la frente en el piso, en un bloque o en una manta doblada, y dejá el cuello largo y suelto.",
+      peso: 15,
+    },
+  },
+  analizar(cuadros, u = nino.UMBRALES) {
+    const tramo = tramoSostenido(cuadros, enNino, { campo: "cadera", quieto: u.quieto });
+    if (!tramo) return sinPostura();
+    const enPostura = cuadros.slice(tramo.inicio, tramo.fin + 1).filter((c) => c.a && enNino(c.a));
+    const cabezas = valores(enPostura, "cabeza");
+    const medidas = {
+      segundos: cuadros[tramo.fin].t - cuadros[tramo.inicio].t,
+      rodilla: percentil(valores(enPostura, "rodilla"), 50),
+      cadera: percentil(valores(enPostura, "cadera"), 50),
+      cabeza: cabezas.length ? percentil(cabezas, 50) : null,
+    };
+    const problemas = [];
+    if (medidas.rodilla < u.rodillaMinima) {
+      problemas.push({ tipo: "cola", detalle: `Las rodillas quedaron dobladas ${medidas.rodilla.toFixed(0)}°: la cola no llegó a los talones.` });
+    }
+    if (medidas.cadera < u.caderaMinima) {
+      problemas.push({ tipo: "pecho", detalle: `La cadera quedó doblada ${medidas.cadera.toFixed(0)}°: el pecho quedó lejos de los muslos.` });
+    }
+    if (medidas.cabeza != null && medidas.cabeza < -u.cabezaMaxima) {
+      problemas.push({ tipo: "cabeza", detalle: `La cabeza quedó ${(-medidas.cabeza).toFixed(0)}° por encima de la línea de la espalda.` });
+    }
+    const avisos = medidas.segundos < u.segundosSugeridos
+      ? [`La sostuviste ${Math.round(medidas.segundos)} segundos. Es una postura de descanso: podés quedarte de 30 segundos a unos minutos.`] : [];
+    return resultado(cuadros, tramo, problemas, medidas, nino.PROBLEMAS, avisos);
+  },
+};
+
+// ─── Puente ──────────────────────────────────────────────────────────────
+
+/** Boca arriba, con los pies apoyados y la cadera despegada del piso. */
+const enPuente = (a) => a.caderaHombroRodilla != null && a.caderaHombroRodilla < 45 && a.elevacionTronco < 60 && a.rodilla > 40;
+
+export const puente = {
+  UMBRALES: {
+    quieto: 10,             // ° de la cadera respecto de la línea
+    caderaAbajoMaxima: 15,  // ° por debajo de la línea hombros-rodillas: no subió
+    caderaArribaMaxima: 20, // ° por encima: arquea la zona lumbar
+    rodillaMinima: 60,      // ° de flexión: menos es los pies muy lejos de la cola
+  },
+  PROBLEMAS: {
+    baja: {
+      titulo: "Cadera baja",
+      partes: ["tronco", "muslo"],
+      consejo: "Empujá con los pies y subí la cadera hasta que los hombros, la cadera y las rodillas queden en una línea.",
+      peso: 30,
+    },
+    arqueo: {
+      titulo: "Arqueás la espalda",
+      partes: ["tronco"],
+      consejo: "Subí desde el pubis, no desde el ombligo: alargá la cola hacia las rodillas sin hundir la zona lumbar.",
+      peso: 20,
+    },
+    piesLejos: {
+      titulo: "Pies lejos de la cola",
+      partes: ["tibia"],
+      consejo: "Acercá los talones a la cola, lo más que puedas cómodo, con los pies al ancho de la cadera.",
+      peso: 15,
+    },
+  },
+  analizar(cuadros, u = puente.UMBRALES) {
+    const tramo = tramoSostenido(cuadros, enPuente, { campo: "caderaHombroRodilla", quieto: u.quieto });
+    if (!tramo) return sinPostura();
+    const enPostura = cuadros.slice(tramo.inicio, tramo.fin + 1).filter((c) => c.a && enPuente(c.a));
+    const medidas = {
+      segundos: cuadros[tramo.fin].t - cuadros[tramo.inicio].t,
+      cadera: percentil(valores(enPostura, "caderaHombroRodilla"), 50),
+      rodilla: percentil(valores(enPostura, "rodilla"), 50),
+    };
+    const problemas = [];
+    if (medidas.cadera > u.caderaAbajoMaxima) {
+      problemas.push({ tipo: "baja", detalle: `La cadera quedó ${medidas.cadera.toFixed(0)}° por debajo de la línea hombros-rodillas.` });
+    } else if (medidas.cadera < -u.caderaArribaMaxima) {
+      problemas.push({ tipo: "arqueo", detalle: `La cadera subió ${(-medidas.cadera).toFixed(0)}° por encima de la línea hombros-rodillas.` });
+    }
+    if (medidas.rodilla < u.rodillaMinima) {
+      problemas.push({ tipo: "piesLejos", detalle: `Las rodillas quedaron dobladas ${medidas.rodilla.toFixed(0)}°: los pies quedaron lejos.` });
+    }
+    return resultado(cuadros, tramo, problemas, medidas, puente.PROBLEMAS, avisoTiempo(medidas.segundos));
   },
 };
