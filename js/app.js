@@ -521,6 +521,12 @@ function mostrarPerfil() {
     ? "Con estas respuestas te sugerimos por dónde empezar y armamos tu semana."
     : "";
   $("perfil-intro").hidden = pasoPerfil !== 0;
+  $("perfil-kine").hidden = pasoPerfil !== 0;
+  if (pasoPerfil === 0) {
+    $("perfil-kine").innerHTML = `
+      <div class="kine-consejo-dibujo">${kine.dibujo({ estado: "saluda" })}</div>
+      <p class="kine-consejo-globo"><strong>El kine</strong>¡Hola! Contame un poco de vos y te armo la semana.</p>`;
+  }
   $("perfil-opciones").innerHTML = q.opciones.map((o, i) => `
     <button class="opcion" role="radio" aria-checked="${borrador[q.id] === o.valor}" data-indice="${i}">${o.texto}</button>`).join("");
   $("perfil-omitir").textContent = perfil ? "Dejar como estaba" : "Ahora no";
