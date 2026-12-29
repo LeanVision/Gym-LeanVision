@@ -183,18 +183,22 @@ export async function detectorEnVivo(video, modo = "rapido") {
   const escalar = (puntos) => (puntos && escalaVisibilidad !== 1
     ? puntos.map((p) => ({ ...p, visibility: Math.min(1, (p.visibility ?? 1) * escalaVisibilidad) }))
     : puntos);
-  return () => {
+  const detectar = () => {
     const ultimaMarca = marcas[modo] = Math.max((marcas[modo] ?? 0) + 1, Math.round(performance.now()));
     let r;
     try {
       r = detector.detectForVideo(video, ultimaMarca);
     } catch (error) {
       // Mientras se arma la versión sin placa de video, estos cuadros quedan sin pose.
-      pasarACPU(modo, error).then((d) => { detector = d; }, () => {});
+      detectar.error = error.message;
+      pasarACPU(modo, error).then((d) => { detector = d; detectar.estado = "procesador"; },
+        (e) => { detectar.estado = `sin procesador: ${e.message}`; });
       return { landmarks: null, mundo: null };
     }
     return { landmarks: escalar(r.landmarks?.[0] ?? null), mundo: escalar(r.worldLandmarks?.[0] ?? null) };
   };
+  detectar.estado = detector.enGPU ? "placa de video" : "procesador";
+  return detectar;
 }
 
 /**

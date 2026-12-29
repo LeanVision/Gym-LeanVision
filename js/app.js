@@ -1502,7 +1502,7 @@ function seguirEnVivo(vivo, video, detectar) {
       dibujarPose($("envivo-esqueleto"), video.videoWidth, video.videoHeight, pose.landmarks, color);
       // Solo en la prueba sin cámara: cuántos cuadros vio, para revisar.
       if (pruebaEnVivo && !vivo.seguimiento.teVio && revisados % 10 === 0) {
-        $("envivo-aviso").textContent = `Prueba: ${vistos} de ${revisados} cuadros con pose${vivo.error ? ` · ${vivo.error}` : ""}`;
+        $("envivo-aviso").textContent = `Prueba: ${vistos} de ${revisados} cuadros con pose · ${detectar.estado ?? ""}${detectar.error ? ` · ${detectar.error}` : ""}${vivo.error ? ` · ${vivo.error}` : ""} · ${video.videoWidth}×${video.videoHeight}`;
       }
     }
   };
