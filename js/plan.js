@@ -6,7 +6,7 @@
 // Las series y repeticiones salen de las mismas recomendaciones del ACSM que
 // usa perfil.js (ver docs/criterios-y-fuentes.md, "Perfil y semana sugerida").
 
-import { DIAS_SEMANA, esMayor, completo, sugerirDisciplina } from "./perfil.js";
+import { DIAS_SEMANA, esMayor, completo, sugerirDisciplina, gustosDe } from "./perfil.js";
 import { DISCIPLINAS, EJERCICIOS, GRUPOS } from "./ejercicios.js";
 
 export const FUERZA = ["gym", "calistenia"];
@@ -34,10 +34,18 @@ const NECESITA = {
 
 const lista = (v, validos) => (Array.isArray(v) ? [...new Set(v.filter((x) => validos.includes(x)))] : null);
 
-// Lo que se combina si todavía no eligió nada: la disciplina sugerida y un complemento.
+// Lo que se combina si todavía no eligió nada: sus gustos (con la sugerida
+// primero), o la disciplina sugerida y un complemento.
 export function combinarPorDefecto(p) {
   const s = sugerirDisciplina(p)?.id;
   if (!s) return [];
+  const gustos = gustosDe(p);
+  if (gustos.length) {
+    const mezcla = [s, ...gustos.filter((g) => g !== s)];
+    // Desde los 60, la movilidad va siempre.
+    if (esMayor(p) && !mezcla.includes("movilidad")) mezcla.push("movilidad");
+    return mezcla;
+  }
   if (FUERZA.includes(s)) return [s, "movilidad"];
   return s === "movilidad" ? ["movilidad", "yoga"] : ["yoga", "movilidad"];
 }
@@ -48,6 +56,8 @@ export function preferencias(p, guardadas = {}) {
   const cuidados = lista(guardadas?.cuidados, CUIDADOS.map((c) => c.id));
   const equipo = lista(guardadas?.equipo, EQUIPO.map((e) => e.id));
   return {
+    variante: Number.isInteger(guardadas?.variante) && guardadas.variante > 0 ? guardadas.variante : 0,
+    desde: typeof guardadas?.desde === "string" ? guardadas.desde : null,
     combinar: combinar?.length ? combinar : combinarPorDefecto(p),
     cuidados: cuidados ?? [],
     equipo: equipo ?? (p?.lugar === "gimnasio" ? EQUIPO.map((e) => e.id) : p?.lugar === "consultorio" ? ["mancuernas"] : []),
@@ -82,7 +92,11 @@ export function armarSemanaMixta(p, prefs) {
   const cuantos = p.experiencia === "empiezo" || esMayor(p) ? 2 : 3;
   const ejercicios = {};
   for (const d of prefs.combinar) ejercicios[d] = DISCIPLINAS[d].ejercicios.filter((c) => permitido(c, prefs));
+  // La variante corre el punto de partida de cada lista: "cambiar la rutina"
+  // da otros ejercicios sin tocar lo que eligió.
   const cursor = {};
+  const variante = Number.isInteger(prefs.variante) ? prefs.variante : 0;
+  for (const d of prefs.combinar) cursor[d] = variante * cuantos;
   const tomar = (d, n) => {
     const todos = ejercicios[d];
     const elegidos = [];
@@ -211,4 +225,39 @@ export function recordatorio(semana, { hora = "19:00", url = "", hoy = new Date(
     "END:VCALENDAR",
     "",
   ].join("\r\n");
+}
+
+// ---------------------------------------------------------------------------
+// Rutina que cambia: más ejercicios cuando termina lo de hoy, y la propuesta
+// de cambiar los ejercicios después de unas semanas con la misma rutina.
+
+export const SEMANAS_PARA_CAMBIAR = 4;
+
+/** Cuántas semanas lleva con la misma rutina (desde la fecha guardada). */
+export function semanasConRutina(desde, hoy = new Date()) {
+  const d = desde ? new Date(desde) : null;
+  if (!d || Number.isNaN(d.getTime())) return 0;
+  return Math.max(0, Math.floor((hoy - d) / (7 * 24 * 3600 * 1000)));
+}
+
+/** Si conviene proponerle cambiar los ejercicios. */
+export function proponerCambio(prefs, hoy = new Date()) {
+  return semanasConRutina(prefs?.desde, hoy) >= SEMANAS_PARA_CAMBIAR;
+}
+
+/** Ejercicios de más para hoy: de las mismas disciplinas, los que no están en el día. */
+export function extras(p, prefs, dia, n = 2) {
+  if (!dia || !completo(p)) return [];
+  const ya = new Set(dia.ejercicios.map((x) => x.clave));
+  const salida = [];
+  for (const d of dia.disciplinas) {
+    for (const clave of DISCIPLINAS[d].ejercicios) {
+      if (salida.length >= n) break;
+      if (!ya.has(clave) && permitido(clave, prefs)) {
+        ya.add(clave);
+        salida.push({ clave, disciplina: d, cuanto: cuanto(p, d).texto, extra: true });
+      }
+    }
+  }
+  return salida;
 }

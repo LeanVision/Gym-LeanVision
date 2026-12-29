@@ -13,7 +13,8 @@ test("el perfil está completo solo con una respuesta válida por pregunta", () 
   assert.equal(completo({ ...base, dias: 9 }), false);
   assert.equal(completo({ objetivo: "fuerza" }), false);
   assert.equal(completo(null), false);
-  assert.equal(PREGUNTAS.length, 5);
+  assert.equal(PREGUNTAS.length, 6);
+  assert.equal(completo({ ...base, gustos: ["yoga"] }), true); // los gustos no son obligatorios
 });
 
 test("la disciplina sugerida sigue el objetivo, la edad y el lugar", () => {

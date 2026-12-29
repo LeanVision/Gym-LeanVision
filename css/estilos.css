@@ -747,3 +747,48 @@ body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="histor
 .kine-consejo-globo strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); margin-bottom: 2px; }
 .recordatorio .campo { flex-direction: row; margin-top: 10px; }
 .recordatorio .campo input { background: var(--superficie); color-scheme: light dark; }
+
+/* ---------------------------------------------------------------------------
+   1.27: preguntas con varias respuestas, la guía del kine, la rutina que
+   cambia, ejercicios de más y el progreso con logros. */
+.opcion.con-detalle { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.opcion-detalle { font-size: 13px; font-weight: 600; opacity: .7; }
+.opcion[role="checkbox"][aria-checked="true"]::after { content: "✓"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-weight: 900; }
+.opcion[role="checkbox"] { position: relative; }
+#perfil-seguir { margin-top: 14px; }
+#perfil-seguir:disabled { opacity: .4; }
+
+.guia-kine { width: 180px; margin: 8px auto 4px; }
+#guia { text-align: center; }
+#guia .titulo-grande { margin-top: 8px; }
+.guia-destacado { margin: 0 0 6px; font: 900 28px/1 "Archivo Black", Archivo, sans-serif; text-transform: uppercase; color: var(--ejercicio, var(--texto)); }
+.guia-texto { margin: 0 auto 18px; }
+.guia-puntos { display: flex; justify-content: center; gap: 8px; margin: 0 0 18px; }
+.guia-puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--borde); }
+.guia-puntos span.actual { width: 22px; border-radius: 99px; background: var(--texto); }
+
+.kine-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.kine-acciones .boton.chico { min-height: 42px; }
+.hoy-mas { display: block; margin: 12px auto 0; color: inherit; }
+.rutina-tarjeta { margin: 16px 0 4px; padding: 14px 16px; border-radius: 18px; background: var(--superficie); border: 1.5px solid var(--borde); }
+.rutina-tarjeta p { margin: 0; }
+.rutina-tarjeta .boton { margin-top: 10px; min-height: 44px; }
+
+.progreso-cabeza { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: var(--superficie); border: 1.5px solid var(--borde); }
+.progreso-cabeza .kine-consejo-dibujo { flex: 0 0 70px; }
+.progreso-cabeza p { margin: 0; font-size: 14px; line-height: 1.4; }
+.progreso-cabeza strong { display: block; font-size: 16px; }
+.logros { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.logros li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.35; opacity: .55; }
+.logros li.logrado { opacity: 1; }
+.logros strong { display: block; }
+.logro-marca { flex: 0 0 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--borde); }
+.logrado .logro-marca { border: 0; background: #2FC69A; box-shadow: inset 0 0 0 6px #2FC69A; position: relative; }
+.logrado .logro-marca::after { content: ""; position: absolute; left: 7px; top: 4px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.mejoras { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mejoras li { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--superficie); border-left: 6px solid var(--color); font-weight: 700; }
+.mejoras li > span:first-child { flex: 1; }
+.mejora-numeros { font-size: 14px; opacity: .8; }
+.mejora-cambio { min-width: 44px; text-align: right; font-weight: 900; }
+.mejora-cambio.sube { color: #1FA67E; }
+.mejora-cambio.baja { color: #D2553B; }

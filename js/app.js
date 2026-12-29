@@ -18,10 +18,11 @@ import * as datos from "./datos.js";
 import { PREGUNTAS, completo, sugerirDisciplina, NOMBRE_DIA, DIA_CORTO, migrar, esMenor } from "./perfil.js";
 import * as plan from "./plan.js";
 import * as kine from "./kine.js";
+import * as progreso from "./progreso.js";
 import * as personita from "./personita.js";
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ["perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
+const PANTALLAS = ["perfil", "permiso", "guia", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
 // Las pantallas de la barra de abajo (Hoy, Semana, Progreso y Perfil).
 const PESTANAS_APP = ["inicio", "plan", "historial", "tuperfil"];
 const COLOR_ESQUELETO = { fuera: "#C9CED6", bien: "#34C9A0", conErrores: "#FF9F1C" };
@@ -61,6 +62,7 @@ function mostrar(id) {
   if (id === "tuperfil") mostrarTuPerfil();
   if (id === "plan") mostrarPlan();
   if (id === "personita") mostrarPersonita();
+  if (id === "guia") mostrarGuia();
   ajustarTitulos();
   window.scrollTo(0, 0);
 }
@@ -82,6 +84,7 @@ addEventListener("popstate", (ev) => {
   if (destino === "analizando") destino = "tutorial";
   if (destino === "ejercicios" && DISCIPLINAS[estado.disciplina]) elegirDisciplina(estado.disciplina);
   if (destino === "perfil") empezarPerfil();
+  if (destino === "guia") pasoGuia = 0;
   if (destino === "tutorial" && EJERCICIOS[estado.ejercicio] && !["tutorial", "resultado", "analizando"].includes(pantalla)) {
     elegirEjercicio(estado.ejercicio);
   }
@@ -190,6 +193,24 @@ function mostrarHistorial() {
   $("mejores").innerHTML = Object.entries(mejores).map(([id, p]) => `
     <span class="mejor" style="--color: ${EJERCICIOS[id].color}"><span>${EJERCICIOS[id].nombre}</span><strong>${p}</strong></span>`).join("");
   $("mejores").hidden = !Object.keys(mejores).length;
+  // Lo que va logrando con las semanas y cómo mejora la técnica.
+  const l = progreso.logros(lista);
+  $("progreso-logros").innerHTML = `
+    <div class="progreso-cabeza">
+      <div class="kine-consejo-dibujo">${kine.dibujo({ estado: l.semanas ? "festeja" : "saluda", titulo: "El kine" })}</div>
+      <p><strong>${l.semanas ? `${DOS(l.semanas)} entrenando` : "Tu progreso empieza acá"}</strong>
+        ${l.proximo ? (l.faltan ? `Te ${l.faltan === 1 ? "falta 1 semana" : `faltan ${l.faltan} semanas`} para: ${l.proximo.texto.charAt(0).toLowerCase()}${l.proximo.texto.slice(1)}` : `Grabá tu primera serie: ${l.proximo.texto.toLowerCase()}`) : "Ya pasaste todos los hitos. ¡Seguí así!"}</p>
+    </div>
+    <ol class="logros">${l.lista.map((x) => `
+      <li class="${x.logrado ? "logrado" : ""}"><span class="logro-marca" aria-label="${x.logrado ? "Logrado" : "Todavía no"}"></span>
+        <span><strong>${x.titulo}</strong>${x.texto}</span></li>`).join("")}</ol>`;
+  const m = progreso.mejoras(lista).filter((x) => EJERCICIOS[x.ejercicio]).slice(0, 4);
+  $("progreso-mejoras").innerHTML = m.length ? `
+    <h2 class="subtitulo">Cómo mejora tu técnica</h2>
+    <ul class="mejoras">${m.map((x) => `
+      <li style="--color: ${EJERCICIOS[x.ejercicio].color}"><span>${EJERCICIOS[x.ejercicio].nombre}</span>
+        <span class="mejora-numeros">${x.primera} → <strong>${x.ultima}</strong></span>
+        <span class="mejora-cambio ${x.cambio > 0 ? "sube" : x.cambio < 0 ? "baja" : ""}">${x.cambio > 0 ? `+${x.cambio}` : x.cambio}</span></li>`).join("")}</ul>` : "";
   $("lista-sesiones").innerHTML = lista.length ? lista.map((s) => `
     <li><button class="sesion" data-ejercicio="${s.ejercicio}">
       <span class="sesion-color" style="background: ${EJERCICIOS[s.ejercicio].color}"></span>
@@ -321,6 +342,12 @@ function guardarPreferencias(cambio) {
   guardadas = { ...prefs(), ...cambio };
   try { localStorage.setItem("preferencias", JSON.stringify(guardadas)); } catch { /* sin almacenamiento */ }
 }
+// La variante y la fecha de la rutina se guardan sin fijar el resto de las
+// preferencias, así la mezcla sigue saliendo de los gustos.
+function guardarRutina(cambio) {
+  guardadas = { ...guardadas, ...cambio };
+  try { localStorage.setItem("preferencias", JSON.stringify(guardadas)); } catch { /* sin almacenamiento */ }
+}
 const semanaActual = () => (perfil ? plan.armarSemanaMixta(perfil, prefs()) : null);
 const fechasSesiones = () => sesionesConocidas().map((s) => s.fecha);
 const DOS = (n) => (n === 1 ? "1 semana" : `${n} semanas`);
@@ -370,7 +397,9 @@ function mostrarHoy(semana) {
   $("kine-consejo").hidden = !dia;
   if (!dia) return;
   const sesiones = sesionesConocidas();
-  const items = dia.ejercicios.map((x) => ({ ...x, hecho: dia.hoy && plan.hechoHoy(sesiones, x.clave) }));
+  // Si terminó y pidió más, se suman ejercicios de las mismas disciplinas.
+  const extra = dia.hoy && extrasHoy() ? plan.extras(perfil, prefs(), dia, extrasHoy()) : [];
+  const items = [...dia.ejercicios, ...extra].map((x) => ({ ...x, hecho: dia.hoy && plan.hechoHoy(sesiones, x.clave) }));
   const siguiente = items.find((x) => !x.hecho);
   const empezado = items.some((x) => x.hecho);
   const rotulo = dia.hoy
@@ -386,19 +415,58 @@ function mostrarHoy(semana) {
     <ol class="hoy-lista">${items.map((x) => `
       <li><button class="hoy-ejercicio${x.hecho ? " hecho" : ""}" ${datosEjercicio(x)}>
         <span class="hoy-icono" style="--color: ${DISCIPLINAS[x.disciplina].color}">${dibujoEjercicio(x.clave)}</span>
-        <span class="hoy-texto"><strong>${plan.nombreDe(x.clave)}</strong><span>${x.cuanto}</span></span>
+        <span class="hoy-texto"><strong>${plan.nombreDe(x.clave)}</strong><span>${x.cuanto}${x.extra ? " · de más" : ""}</span></span>
         <span class="hoy-check" aria-label="${x.hecho ? "Hecho hoy" : "Sin hacer"}"></span>
       </button></li>`).join("")}</ol>
     <button class="boton hoy-seguir" ${siguiente ? datosEjercicio(siguiente) : 'data-ir-plan="1"'}
       style="--color: ${DISCIPLINAS[(siguiente ?? items[0]).disciplina].color}">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>${boton}
-    </button>`;
+    </button>
+    ${dia.hoy && !siguiente && plan.extras(perfil, prefs(), dia, extrasHoy() + 2).length > extra.length
+      ? `<button class="boton-texto hoy-mas" data-mas="1">¿Te quedaste con ganas? Sumá 2 ejercicios más</button>` : ""}`;
+  const semanas = plan.semanasConRutina(prefs().desde);
+  if (plan.proponerCambio(prefs())) {
+    $("kine-consejo").innerHTML = `
+      <div class="kine-consejo-dibujo">${kine.dibujo({ estado: "saluda", titulo: "El kine" })}</div>
+      <div class="kine-consejo-globo"><strong>El kine te propone</strong>Hace ${DOS(semanas)} que hacés los mismos ejercicios. Si querés, te doy otros para seguir progresando.
+        <span class="kine-acciones">
+          <button class="boton principal chico" data-rutina="cambiar">Cambiar ejercicios</button>
+          <button class="boton-texto" data-rutina="seguir">Seguir así</button>
+        </span></div>`;
+    return;
+  }
   const c = kine.consejo({ perfil, prefs: prefs(), dia, hechos: items.filter((x) => x.hecho).length, total: dia.hoy ? items.length : 0 });
   $("kine-consejo").innerHTML = `
     <div class="kine-consejo-dibujo">${kine.dibujo({ estado: c.estado, titulo: "El kine" })}</div>
     <p class="kine-consejo-globo"><strong>Consejo del kine</strong>${c.texto}</p>`;
 }
+
+// Ejercicios de más pedidos hoy (se guardan con la fecha y vencen solos).
+const fechaHoy = () => new Date().toDateString();
+function extrasHoy() {
+  try {
+    const e = JSON.parse(localStorage.getItem("extraHoy") ?? "null");
+    return e?.fecha === fechaHoy() ? e.n : 0;
+  } catch { return 0; }
+}
+$("kine-consejo").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-rutina]");
+  if (!b) return;
+  cambiarRutina(b.dataset.rutina === "cambiar");
+});
+// Cambiar los ejercicios (otra variante) o seguir igual: en los dos casos la
+// propuesta vuelve dentro de unas semanas.
+function cambiarRutina(cambiar) {
+  const p = prefs();
+  guardarRutina({ desde: new Date().toISOString(), ...(cambiar ? { variante: p.variante + 1 } : {}) });
+  mostrar(pantalla);
+}
 $("hoy").addEventListener("click", (ev) => {
+  if (ev.target.closest("[data-mas]")) {
+    try { localStorage.setItem("extraHoy", JSON.stringify({ fecha: fechaHoy(), n: extrasHoy() + 2 })); } catch { /* sin almacenamiento */ }
+    mostrarInicio();
+    return;
+  }
   if (ev.target.closest("[data-ir-plan]")) irPestana("plan");
 });
 
@@ -483,7 +551,16 @@ function mostrarPlan() {
     <h2 class="subtitulo">Día por día</h2>
     <ol class="dias-plan">${[1, 2, 3, 4, 5, 6, 0].map(fila).join("")}</ol>
     ${semana.avisos.map((a) => `<p class="nota">${a}</p>`).join("")}
-    <p class="nota">Las series son un punto de partida: si una serie te queda fácil, sumá peso o repeticiones. Si sentís dolor, pará.</p>`;
+    <p class="nota">Las series son un punto de partida: si una serie te queda fácil, sumá peso o repeticiones. Si sentís dolor, pará.</p>
+    <div class="rutina-tarjeta">
+      <p><strong>Tu rutina</strong>${(() => {
+        const n = plan.semanasConRutina(prefs().desde);
+        return n ? ` · hace ${DOS(n)} con estos ejercicios` : " · empezó esta semana";
+      })()}</p>
+      <p class="nota">Cada unas ${plan.SEMANAS_PARA_CAMBIAR} semanas conviene cambiar los ejercicios para seguir progresando. Lo que elegiste combinar se mantiene.</p>
+      <button class="boton secundario chico" id="plan-otra-rutina">Cambiar ejercicios</button>
+    </div>`;
+  $("plan-otra-rutina").addEventListener("click", () => cambiarRutina(true));
   $("plan-cambiar").addEventListener("click", () => {
     irPestana("tuperfil");
     $("tuperfil-preferencias").scrollIntoView({ block: "start" });
@@ -505,8 +582,11 @@ try {
 } catch { /* sin almacenamiento */ }
 if (!completo(perfil)) perfil = null;
 datos.marcarMenor(esMenor(perfil));
+// Perfiles de antes de la 1.27: la rutina cuenta desde hoy.
+if (perfil && !guardadas.desde) guardarRutina({ desde: new Date().toISOString() });
 let pasoPerfil = 0;
 let borrador = {};
+let guiaPendiente = false;
 
 function empezarPerfil() {
   pasoPerfil = 0;
@@ -531,14 +611,34 @@ function mostrarPerfil() {
       <div class="kine-consejo-dibujo">${kine.dibujo({ estado: "saluda" })}</div>
       <p class="kine-consejo-globo"><strong>El kine</strong>¡Hola! Contame un poco de vos y te armo la semana.</p>`;
   }
+  if (q.ayuda) {
+    $("perfil-intro").textContent = q.ayuda;
+    $("perfil-intro").hidden = false;
+  }
+  const elegidas = q.varias ? (Array.isArray(borrador[q.id]) ? borrador[q.id] : []) : null;
+  $("perfil-opciones").setAttribute("role", q.varias ? "group" : "radiogroup");
   $("perfil-opciones").innerHTML = q.opciones.map((o, i) => `
-    <button class="opcion" role="radio" aria-checked="${borrador[q.id] === o.valor}" data-indice="${i}">${o.texto}</button>`).join("");
-  $("perfil-omitir").textContent = perfil ? "Dejar como estaba" : "Ahora no";
+    <button class="opcion${o.detalle ? " con-detalle" : ""}" role="${q.varias ? "checkbox" : "radio"}"
+      aria-checked="${q.varias ? elegidas.includes(o.valor) : borrador[q.id] === o.valor}" data-indice="${i}">
+      ${o.texto}${o.detalle ? `<span class="opcion-detalle">${o.detalle}</span>` : ""}</button>`).join("");
+  $("perfil-seguir").hidden = !q.varias;
+  $("perfil-seguir").disabled = q.varias && !elegidas.length;
+  // La primera vez las preguntas son obligatorias: sin perfil no hay semana.
+  $("perfil-omitir").hidden = !perfil;
+  $("perfil-omitir").textContent = "Dejar como estaba";
   ajustarTitulos();
 }
 function salirDelPerfil() {
   perfilVisto = true;
   try { localStorage.setItem("perfilVisto", "1"); } catch { /* sin almacenamiento */ }
+  // La primera vez, después de las preguntas, la guía corta con el kine.
+  if (guiaPendiente) {
+    guiaPendiente = false;
+    pasoGuia = 0;
+    history.replaceState({ pantalla: "guia", n: profundidad() }, "");
+    mostrar("guia");
+    return;
+  }
   if (profundidad() > 0) history.back();
   else {
     history.replaceState({ pantalla: "inicio", n: 0 }, "");
@@ -549,14 +649,38 @@ $("perfil-opciones").addEventListener("click", (ev) => {
   const b = ev.target.closest(".opcion");
   if (!b) return;
   const q = PREGUNTAS[pasoPerfil];
-  borrador[q.id] = q.opciones[Number(b.dataset.indice)].valor;
+  const o = q.opciones[Number(b.dataset.indice)];
+  if (q.varias) {
+    // Varias respuestas: se prenden y apagan; "no sé" va sola.
+    const antes = Array.isArray(borrador[q.id]) ? borrador[q.id] : [];
+    const sinSolas = antes.filter((v) => !q.opciones.find((x) => x.valor === v)?.solo);
+    borrador[q.id] = o.solo
+      ? (antes.includes(o.valor) ? [] : [o.valor])
+      : (sinSolas.includes(o.valor) ? sinSolas.filter((v) => v !== o.valor) : [...sinSolas, o.valor]);
+    mostrarPerfil();
+    return;
+  }
+  borrador[q.id] = o.valor;
+  avanzarPerfil();
+});
+$("perfil-seguir").addEventListener("click", avanzarPerfil);
+function avanzarPerfil() {
   if (pasoPerfil < PREGUNTAS.length - 1) {
     pasoPerfil += 1;
     mostrar("perfil");
     return;
   }
+  const primeraVez = !perfil;
+  const gustosAntes = JSON.stringify(perfil?.gustos ?? null);
   perfil = { ...borrador };
   try { localStorage.setItem("perfil", JSON.stringify(perfil)); } catch { /* sin almacenamiento */ }
+  // Con gustos nuevos, la mezcla vuelve a salir de ellos; la rutina arranca de nuevo.
+  if (primeraVez || JSON.stringify(perfil.gustos ?? null) !== gustosAntes) {
+    const { combinar, ...resto } = guardadas;
+    guardadas = { ...resto, desde: new Date().toISOString(), variante: 0 };
+    guardarRutina({});
+  }
+  guiaPendiente = primeraVez && !guiaVista();
   datos.marcarMenor(esMenor(perfil));
   // La semana arranca con la disciplina sugerida.
   elegirDisciplina(sugerirDisciplina(perfil).id);
@@ -573,8 +697,64 @@ $("perfil-opciones").addEventListener("click", (ev) => {
   }
   datos.registrar("perfil", datos.datosPerfil(perfil, disciplina));
   salirDelPerfil();
-});
+}
 $("perfil-omitir").addEventListener("click", salirDelPerfil);
+
+// ---------------------------------------------------------------------------
+// La guía: la primera vez, después de las preguntas, el kine recomienda por
+// dónde empezar y muestra en tres pasos cómo se usa la app.
+
+let pasoGuia = 0;
+const guiaVista = () => { try { return localStorage.getItem("guiaVista") === "1"; } catch { return false; } };
+function pasosGuia() {
+  const s = perfil ? sugerirDisciplina(perfil) : null;
+  const mezcla = prefs().combinar.map((d) => DISCIPLINAS[d].nombre);
+  return [
+    s && {
+      titulo: "Te recomiendo",
+      destacado: DISCIPLINAS[s.id].nombre,
+      texto: `${s.motivo} Tu semana combina ${mezcla.join(", ").replace(/, ([^,]*)$/, " y $1")}: lo podés cambiar cuando quieras en Perfil.`,
+      estado: "saluda",
+    },
+    { titulo: "Hoy", texto: "Cada día te muestro qué toca. Tocá un ejercicio para ver cómo se hace y, cuando lo hagas, queda marcado.", estado: "" },
+    { titulo: "Grabate", texto: "Apoyá el celular de costado, a 2 o 3 metros, y hacé la serie. Te digo qué corregir. El video no sale del celular.", estado: "" },
+    { titulo: "Tu progreso", texto: "En Progreso ves cómo mejora tu técnica y lo que vas logrando. Después de unas semanas te propongo cambiar los ejercicios.", estado: "festeja" },
+  ].filter(Boolean);
+}
+function mostrarGuia() {
+  const pasos = pasosGuia();
+  pasoGuia = Math.min(pasoGuia, pasos.length - 1);
+  const p = pasos[pasoGuia];
+  $("guia-kine").innerHTML = kine.dibujo({ estado: p.estado, titulo: "El kine" });
+  $("guia-paso").textContent = `${pasoGuia + 1} de ${pasos.length}`;
+  $("guia-titulo").textContent = p.titulo;
+  $("guia-destacado").textContent = p.destacado ?? "";
+  $("guia-destacado").hidden = !p.destacado;
+  $("guia-texto").textContent = p.texto;
+  $("guia-puntos").innerHTML = pasos.map((_, i) => `<span${i === pasoGuia ? ' class="actual"' : ""}></span>`).join("");
+  const ultimo = pasoGuia === pasos.length - 1;
+  $("guia-siguiente").textContent = ultimo ? "Empezar" : "Siguiente";
+  $("guia-saltar").hidden = ultimo;
+}
+function terminarGuia() {
+  try { localStorage.setItem("guiaVista", "1"); } catch { /* sin almacenamiento */ }
+  if (profundidad() > 0) history.back();
+  else {
+    history.replaceState({ pantalla: "inicio", n: 0 }, "");
+    mostrar("inicio");
+  }
+}
+$("guia-siguiente").addEventListener("click", () => {
+  if (pasoGuia < pasosGuia().length - 1) {
+    pasoGuia += 1;
+    mostrarGuia();
+  } else terminarGuia();
+});
+$("guia-saltar").addEventListener("click", terminarGuia);
+$("tuperfil-guia").addEventListener("click", () => {
+  pasoGuia = 0;
+  ir("guia");
+});
 
 // ---------------------------------------------------------------------------
 // Permiso para compartir datos sin el nombre (ver js/datos.js y privacidad.html).
@@ -602,7 +782,10 @@ $("permiso-email").addEventListener("input", () => { $("permiso-error").hidden =
 // ---------------------------------------------------------------------------
 // Tu perfil: las respuestas, el progreso y qué se comparte.
 
-const RESPUESTA = (q) => q.opciones.find((o) => o.valor === perfil?.[q.id])?.texto;
+const pregunta = (id) => PREGUNTAS.find((q) => q.id === id);
+const RESPUESTA = (q) => (q.varias
+  ? q.opciones.filter((o) => perfil?.[q.id]?.includes(o.valor)).map((o) => o.texto).join(", ") || null
+  : q.opciones.find((o) => o.valor === perfil?.[q.id])?.texto);
 function mostrarTuPerfil() {
   const lista = sesionesConocidas();
   const p = personita.leer();
@@ -610,7 +793,7 @@ function mostrarTuPerfil() {
   pintarAvatar($("tuperfil-avatar"), { racha });
   $("tuperfil-nombre").textContent = p.nombre || "Tu perfil";
   $("tuperfil-resumen").textContent = perfil
-    ? [OBJETIVO_CORTO[perfil.objetivo], RESPUESTA(PREGUNTAS[4]), RESPUESTA(PREGUNTAS[3])].map((t) => t.toLowerCase()).join(" · ").replace(/^./, (c) => c.toUpperCase())
+    ? [OBJETIVO_CORTO[perfil.objetivo], RESPUESTA(pregunta("dias")), RESPUESTA(pregunta("lugar"))].map((t) => t.toLowerCase()).join(" · ").replace(/^./, (c) => c.toUpperCase())
     : "Contanos sobre vos para armar tu semana.";
   $("editar-personita").textContent = p.nombre ? "Editar tu personita" : "Armá tu personita";
   const puntajes = lista.map((s) => s.puntaje).filter((x) => x != null);
@@ -1118,7 +1301,7 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
 datos.registrarApertura();
 
 // La primera vez, las preguntas antes del inicio.
-if (!perfil && !perfilVisto) {
+if (!perfil) {
   empezarPerfil();
   history.replaceState({ pantalla: "perfil", n: 0 }, "");
   mostrar("perfil");
