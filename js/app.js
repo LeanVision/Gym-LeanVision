@@ -1441,7 +1441,7 @@ async function empezarEnVivo({ archivo = null, reemplazar = false } = {}) {
       isometrico: ejercicio.isometrico,
     });
     $("envivo-terminar").disabled = false;
-    avisoEnVivo(kine.paraFilmar({ ejercicio: idEjercicio }) || "Ponete entero en el cuadro, de costado.", { hablar: false });
+    avisoEnVivo("Ponete entero en el cuadro, de costado. Te aviso cuando te vea.", { hablar: false });
     seguirEnVivo(vivo, video, detectar);
   } catch (error) {
     if (!vivo.activo) return;
@@ -1464,10 +1464,25 @@ function seguirEnVivo(vivo, video, detectar) {
     if (!vivo.activo) return;
     if (vivo.archivo && video.ended) return terminarEnVivo();
     const t = vivo.archivo ? video.currentTime : (performance.now() - vivo.inicio) / 1000;
+    try { cuadroEnVivo(t); } catch (e) {
+      // Un cuadro que falla no corta la serie.
+      console.error(e);
+      if (pruebaEnVivo) $("envivo-aviso").textContent = `Error: ${e.message}`;
+    }
+    pedir();
+  };
+  let vistos = 0, revisados = 0;
+  const cuadroEnVivo = (t) => {
     if (t - anterior >= 1 / CUADROS_EN_VIVO - 0.005) {
       anterior = t;
+      revisados++;
       let pose;
-      try { pose = detectar(); } catch (e) { console.error(e); pose = { landmarks: null, mundo: null }; }
+      try { pose = detectar(); } catch (e) {
+        console.error(e);
+        if (pruebaEnVivo) vivo.error = e.message;
+        pose = { landmarks: null, mundo: null };
+      }
+      if (pose.landmarks) vistos++;
       const eventos = vivo.seguimiento.agregar({ t, ...pose });
       let color = "#22d3ee";
       for (const e of eventos) {
@@ -1485,8 +1500,11 @@ function seguirEnVivo(vivo, video, detectar) {
       $("envivo-camara").classList.toggle("bien", vivo.ultimaBien === true);
       $("envivo-camara").classList.toggle("con-errores", vivo.ultimaBien === false);
       dibujarPose($("envivo-esqueleto"), video.videoWidth, video.videoHeight, pose.landmarks, color);
+      // Solo en la prueba sin cámara: cuántos cuadros vio, para revisar.
+      if (pruebaEnVivo && !vivo.seguimiento.teVio && revisados % 10 === 0) {
+        $("envivo-aviso").textContent = `Prueba: ${vistos} de ${revisados} cuadros con pose${vivo.error ? ` · ${vivo.error}` : ""}`;
+      }
     }
-    pedir();
   };
   pedir();
 }
