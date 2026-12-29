@@ -273,18 +273,130 @@ body[data-pantalla="tutorial"] .volver { background: var(--tinta); color: var(--
 
 /* Tutorial */
 .tutorial-resumen { margin: 0 0 14px; font-size: 15px; font-weight: 600; max-width: 340px; }
-/* Lo mínimo para filmar bien: tres datos, siempre a la vista. */
+/* Un solo botón que abre el videito de cómo grabarte (1.31). */
 .preparacion {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%;
-  padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit;
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px;
+  padding: 10px 16px 10px 10px; border: 0; border-radius: 22px; cursor: pointer;
+  background: var(--tinta); color: var(--claro); font: inherit; text-align: left;
 }
-.prep-item {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-height: 74px; padding: 10px 6px; border-radius: 20px;
-  background: var(--tinta); color: var(--claro);
-  font-size: 12px; font-weight: 700; text-align: center; line-height: 1.15;
+.prep-play {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 56px; height: 56px; border-radius: 16px; background: var(--ejercicio);
 }
-.prep-item svg { width: 26px; height: 26px; fill: none; stroke: var(--ejercicio); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.prep-play svg { width: 30px; height: 30px; fill: none; stroke: var(--tinta); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: prep-celu 3.2s ease-in-out infinite; }
+.prep-play .prep-triangulo {
+  position: absolute; right: -6px; bottom: -6px; width: 24px; height: 24px; padding: 3px; border-radius: 50%;
+  background: var(--claro); fill: var(--tinta); stroke: none; animation: none;
+}
+.prep-texto { display: grid; gap: 2px; }
+.prep-texto strong { font-size: 16px; }
+.prep-texto span { font-size: 13px; opacity: .8; }
+@keyframes prep-celu { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-12deg); } 80% { transform: rotate(8deg); } }
+
+/* El videito */
+.grabate {
+  position: fixed; inset: 0; z-index: 55; display: grid; align-items: end; justify-items: center;
+  background: rgba(10, 16, 22, .62); animation: festejo-fondo .2s ease;
+}
+.grabate[hidden] { display: none; }
+body.con-grabate { overflow: hidden; }
+.grabate-hoja {
+  width: min(100%, 520px); max-height: 100dvh; overflow-y: auto;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0; background: var(--fondo); color: var(--texto);
+  animation: festejo-tarjeta .3s ease;
+}
+.grabate-arriba { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.grabate-barras { flex: 1; display: flex; gap: 5px; }
+.grabate-barras button {
+  flex: 1; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center;
+}
+.grabate-barras span { display: block; height: 4px; border-radius: 4px; background: var(--superficie-2); overflow: hidden; position: relative; }
+.grabate-barras span::after { content: ""; position: absolute; inset: 0; background: var(--texto); transform: scaleX(0); transform-origin: left; }
+.grabate-barras .vista span::after { transform: none; }
+.grabate-barras .actual span::after { animation: grabate-barra var(--duracion) linear forwards; }
+.grabate-barras.quieto .actual span::after { animation: none; transform: none; }
+@keyframes grabate-barra { to { transform: none; } }
+.grabate-cerrar {
+  flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--superficie-2); color: var(--texto); display: grid; place-items: center;
+}
+.grabate-cerrar svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.grabate-escenario { position: relative; margin: 6px 0 10px; padding: 8px; border-radius: 24px; background: var(--superficie); }
+.grabate-escenario > svg { display: block; width: 100%; height: auto; max-height: 38vh; }
+.grabate-lado { position: absolute; top: 0; bottom: 0; width: 35%; border: 0; background: none; cursor: pointer; }
+.grabate-lado.anterior { left: 0; }
+.grabate-lado.siguiente { right: 0; }
+.grabate-dice { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: end; min-height: 96px; }
+.grabate-kine svg { width: 70px; height: auto; display: block; }
+.grabate-dice h2 { margin: 0 0 4px; font: 800 19px/1.1 "Archivo Black", Archivo, sans-serif; text-transform: uppercase; }
+.grabate-dice p { margin: 0; font-size: 15px; }
+.grabate-extra:empty { display: none; }
+.grabate-extra { margin: 12px 0 0; padding: 10px 12px 4px 30px; border-radius: 16px; background: var(--superficie); }
+.grabate-botones { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.grabate-botones .boton { flex: 1; }
+
+/* Dibujos de las escenas */
+#grabate-dibujo { --linea: var(--texto); }
+#grabate-dibujo .g-celu { fill: var(--tinta); stroke: var(--texto); stroke-width: 2; }
+:root[data-tema="oscuro"] #grabate-dibujo .g-celu { fill: #0B1117; }
+#grabate-dibujo .g-pantalla { fill: var(--claro); }
+#grabate-dibujo .g-camara { fill: var(--claro); }
+#grabate-dibujo .g-piso { stroke: var(--linea); stroke-width: 2.5; stroke-linecap: round; opacity: .4; }
+#grabate-dibujo .g-persona, #grabate-dibujo .g-persona-arriba { fill: none; stroke: var(--linea); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+#grabate-dibujo .g-persona circle { fill: var(--linea); stroke: none; }
+#grabate-dibujo .g-persona-arriba ellipse, #grabate-dibujo .g-persona-arriba circle { fill: var(--superficie); stroke-width: 4; }
+#grabate-dibujo .g-mueble { fill: none; stroke: var(--linea); stroke-width: 3; opacity: .5; }
+#grabate-dibujo .g-linea { stroke: var(--alerta); stroke-width: 3; fill: none; stroke-dasharray: 7 6; stroke-linecap: round; }
+#grabate-dibujo .g-punta { stroke: var(--alerta); stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#grabate-dibujo .g-rotulo { fill: var(--linea); font: 700 13px Archivo, sans-serif; }
+#grabate-dibujo .g-medida { font-size: 16px; }
+#grabate-dibujo .g-cono { fill: var(--alerta); opacity: .22; }
+#grabate-dibujo .g-tilde circle { fill: var(--exito, #2E9E6B); }
+#grabate-dibujo .g-tilde path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+#grabate-dibujo .g-esquinas { fill: none; stroke: var(--alerta); stroke-width: 4; stroke-linecap: round; }
+#grabate-dibujo .g-figura polyline { fill: none; stroke: var(--tinta); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+#grabate-dibujo .g-figura .cabeza { fill: var(--tinta); }
+#grabate-dibujo .g-figura .piso { stroke: var(--tinta); stroke-width: 2.5; opacity: .35; }
+#grabate-dibujo .g-figura polyline.mueble { stroke-width: 3.5; opacity: .45; }
+#grabate-dibujo .g-figura .disco { fill: none; stroke: var(--tinta); stroke-width: 3; }
+#grabate-dibujo .g-rec circle { fill: #E5383B; }
+#grabate-dibujo .g-rec text, #grabate-dibujo .g-contador text { fill: var(--tinta); font: 800 11px Archivo, sans-serif; }
+#grabate-dibujo .g-contador text { font-size: 18px; opacity: 0; }
+
+/* Movimiento de cada escena */
+.g-gira, .g-baja, .g-aleja, .g-tilde, .g-linea, .g-cono, .g-medida, .g-punta, .g-esquinas, .g-rec circle, .g-contador text { transform-box: fill-box; }
+.g-gira { transform-origin: center; }
+.g-gira.a-parado { animation: g-parar 1.4s .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+.g-gira.a-acostado { animation: g-acostar 1.4s .3s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes g-parar { from { transform: rotate(-90deg) scale(.85); } to { transform: none; } }
+@keyframes g-acostar { from { transform: none; } to { transform: rotate(90deg); } }
+.g-tilde { transform-origin: center; animation: g-aparece .4s 1.8s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes g-aparece { from { transform: scale(0); opacity: 0; } }
+.g-baja { animation: g-baja .9s .2s cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes g-baja { from { transform: translateY(-90px); opacity: 0; } }
+.g-linea { stroke-dashoffset: 0; animation: g-dibuja 1.2s 1.1s ease both; }
+@keyframes g-dibuja { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0); } }
+.g-aleja { animation: g-aleja 1.6s .3s ease-in-out both; }
+@keyframes g-aleja { from { transform: translateX(-80px); } }
+.g-cono { animation: g-titila 1.6s .3s ease both; }
+@keyframes g-titila { from { opacity: 0; } }
+.g-medida, .g-punta { animation: g-titila .5s 1.9s ease both; }
+.g-esquinas { animation: g-latido 1.2s ease-in-out infinite; transform-origin: center; }
+@keyframes g-latido { 50% { transform: scale(1.04); opacity: .55; } }
+.g-rec circle { animation: g-rec 1s steps(2, jump-none) infinite; }
+@keyframes g-rec { 50% { opacity: .15; } }
+.g-contador .n1 { animation: g-n1 7.2s infinite; }
+.g-contador .n2 { animation: g-n2 7.2s infinite; }
+.g-contador .n3 { animation: g-n3 7.2s infinite; }
+@keyframes g-n1 { 0%, 33% { opacity: 1; } 33.1%, 100% { opacity: 0; } }
+@keyframes g-n2 { 0%, 33% { opacity: 0; } 33.1%, 66% { opacity: 1; } 66.1%, 100% { opacity: 0; } }
+@keyframes g-n3 { 0%, 66% { opacity: 0; } 66.1%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .prep-play svg, .grabate-dibujo *, #grabate-dibujo * { animation: none !important; }
+  #grabate-dibujo .g-contador .n3 { opacity: 1; }
+  .g-gira.a-acostado { transform: rotate(90deg); }
+}
 .hoja {
   margin: 16px -18px 0; padding: 20px 18px 8px;
   background: var(--fondo); color: var(--texto);
