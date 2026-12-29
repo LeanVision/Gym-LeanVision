@@ -97,3 +97,26 @@ export function dibujar(canvas, video, poses, lado, colorDe = () => "#22d3ee", m
     y += h + 6;
   }
 }
+
+// En vivo (1.33): el esqueleto de los dos lados sobre la cámara, en un color.
+const LADOS = ["izq", "der"];
+export function dibujarPose(canvas, ancho, alto, landmarks, color = "#22d3ee") {
+  const ctx = canvas.getContext("2d");
+  if (canvas.width !== ancho) canvas.width = ancho;
+  if (canvas.height !== alto) canvas.height = alto;
+  ctx.clearRect(0, 0, ancho, alto);
+  if (!landmarks) return;
+  ctx.lineWidth = Math.max(4, ancho / 110);
+  ctx.lineCap = "round";
+  ctx.strokeStyle = color;
+  const huesos = [...LADOS.flatMap((l) => HUESOS.map(([a, b]) => [`${a}_${l}`, `${b}_${l}`])),
+    ["hombro_izq", "hombro_der"], ["cadera_izq", "cadera_der"]];
+  for (const [a, b] of huesos) {
+    const pa = landmarks[P[a]], pb = landmarks[P[b]];
+    if (!pa || !pb || (pa.visibility ?? 1) < 0.5 || (pb.visibility ?? 1) < 0.5) continue;
+    ctx.beginPath();
+    ctx.moveTo(pa.x * ancho, pa.y * alto);
+    ctx.lineTo(pb.x * ancho, pb.y * alto);
+    ctx.stroke();
+  }
+}

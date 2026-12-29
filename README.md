@@ -71,6 +71,8 @@ están en Gym y en Calistenia).
   su animación y su análisis: sentadilla goblet, peso muerto rumano, sentadilla búlgara,
   fondos en banco, estirar la rodilla sentado, doblar la rodilla de pie, postura del niño y
   puente. Los cuidados y el equipo también los tienen en cuenta.
+- Desde la 1.33, **Grabar serie** abre la cámara en la app y da **avisos en vivo**: cuenta
+  las repeticiones y dice qué corregir en pantalla y en voz alta mientras hacés la serie.
   **Hoy** muestra tu personita, la racha y los ejercicios del día; **Semana** combina
   disciplinas (por ejemplo Gym + Movilidad) y deja afuera los ejercicios que cargan una zona
   que querés cuidar o que piden equipo que no tenés. El apodo, la personita, los cuidados y
@@ -363,6 +365,28 @@ colgada, **acostado** (horizontal) si está acostada o sentada con las piernas
 estiradas (flexiones, press de banca, hip thrust, remo sentado, abdominales y
 plancha). Así la persona ocupa más imagen y el modelo ubica mejor los puntos.
 
+## Avisos en vivo (1.33)
+
+**Grabar serie** abre la cámara dentro de la app (`js/envivo.js`). Mientras
+hacés la serie, el esqueleto se dibuja encima, un contador grande muestra las
+repeticiones (o los segundos en las posturas) y abajo aparece qué corregir,
+que también se dice en voz alta ("2. Bajá más."). La voz se puede silenciar y
+la cámara se puede girar (por defecto la de adelante, para ver el contador).
+
+- Cada 0,4 s se vuelve a analizar la serie entera con el mismo análisis que el
+  video; una repetición se anuncia medio segundo después de terminarla, para
+  que el análisis ya la vea cerrada.
+- Avisa "Te veo" al encontrarte y "No te veo" si salís del cuadro 2 s.
+- En las posturas avisa al llegar, cada 10 segundos y cuando cambia lo que hay
+  que corregir.
+- Al terminar se graba la serie (MediaRecorder) y se muestra el resultado de
+  siempre, con el video para repasarlo.
+- Si el navegador no puede abrir la cámara en vivo, se usa la cámara del
+  celular como antes y el análisis sale al terminar.
+- Las imágenes se analizan en el celular y no salen de ahí.
+- Para probarlo sin cámara: con `?prueba-en-vivo` en la dirección, el video
+  que elegís con "Elegir video" hace de cámara.
+
 ## Cómo se recorre el video
 
 `js/pose.js` salta por el video a 15 cuadros por segundo (`currentTime` y el
@@ -534,6 +558,7 @@ La postura del niño es de descanso: avisa si se sostuvo menos de 30 segundos.
 - `js/ejercicios.js`: los ejercicios de la app (tutorial, errores y análisis de cada uno) y las disciplinas del inicio (`DISCIPLINAS`, con su color). Para agregar uno: su módulo de análisis, una entrada acá y sumarlo a una disciplina.
 - `js/repeticiones.js`: separa la serie en repeticiones (común a todos los ejercicios).
 - `js/pose.js`: MediaPipe Pose en el navegador; recorre el video cuadro a cuadro.
+- `js/envivo.js`: los avisos en vivo (cuenta repeticiones y dice qué corregir mientras grabás).
 - `js/geometria.js`: ángulos del cuerpo a partir de los puntos del esqueleto.
 - `js/sentadilla.js`, `js/peso-muerto.js`, `js/flexiones.js`, `js/estocadas.js`, `js/dominadas.js`, `js/press-banca.js`, `js/press-militar.js`, `js/curl.js`, `js/hip-thrust.js`, `js/fondos.js`, `js/remo.js`, `js/abdominales.js`, `js/movilidad.js`, `js/yoga.js`: revisan cada repetición de su ejercicio.
 - `js/suavizado.js`: rellena huecos y saca el temblor de los puntos antes de medir.
@@ -593,6 +618,7 @@ o si falta un módulo en el import map.
 | 1.30 | Recorrido con el kine dentro de la app hasta el primer ejercicio, en lugar de la guía |
 | 1.31 | Cómo grabarte en un videito animado desde un solo botón, en lugar de tres recuadros y una pestaña |
 | 1.32 | Ocho ejercicios nuevos, dos por disciplina: sentadilla goblet, peso muerto rumano, sentadilla búlgara, fondos en banco, estirar y doblar la rodilla, postura del niño y puente |
+| 1.33 | Avisos en vivo: Grabar serie abre la cámara en la app, cuenta las repeticiones y dice qué corregir en pantalla y en voz alta |
 
 ## Probarla en la computadora
 

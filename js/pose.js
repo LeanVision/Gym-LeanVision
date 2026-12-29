@@ -27,6 +27,9 @@ export const MODOS = {
 
 // Un detector por modo: el primero que se usa queda cargado.
 const detectores = {};
+// La última marca de tiempo que recibió cada detector: el análisis de un
+// video y la cámara en vivo comparten detector, y MediaPipe exige que crezcan.
+const marcas = {};
 
 async function crearDetector(modelo) {
   const { FilesetResolver, PoseLandmarker } = await import(`${CONFIG.mediapipe}/vision_bundle.mjs`);
@@ -137,6 +140,25 @@ function recorrerReproduciendo(video, resultado, desde, paso, analizarCuadro, al
 }
 
 /**
+ * Para la cámara en vivo (js/envivo.js): carga el detector rápido y devuelve
+ * una función que analiza el cuadro que se ve ahora en `video` (un <video>
+ * con la cámara) y devuelve {landmarks, mundo} (null si no ve a nadie).
+ */
+export async function detectorEnVivo(video, modo = "rapido") {
+  const { modelo, escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
+  detectores[modo] ??= await crearDetector(modelo);
+  const detector = detectores[modo];
+  const escalar = (puntos) => (puntos && escalaVisibilidad !== 1
+    ? puntos.map((p) => ({ ...p, visibility: Math.min(1, (p.visibility ?? 1) * escalaVisibilidad) }))
+    : puntos);
+  return () => {
+    const ultimaMarca = marcas[modo] = Math.max((marcas[modo] ?? 0) + 1, Math.round(performance.now()));
+    const r = detector.detectForVideo(video, ultimaMarca);
+    return { landmarks: escalar(r.landmarks?.[0] ?? null), mundo: escalar(r.worldLandmarks?.[0] ?? null) };
+  };
+}
+
+/**
  * Recorre el video cuadro a cuadro y devuelve [{t, landmarks, mundo}]
  * (landmarks = los 33 puntos normalizados, mundo = los mismos en 3D, en
  * metros; null si no se vio a nadie).
@@ -154,10 +176,10 @@ export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido",
   const paso = 1 / cuadrosPorSegundo;
   const resultado = [];
   // Cada análisis arranca con timestamps nuevos: MediaPipe exige que crezcan.
-  const base = performance.now();
-  let ultimaMarca = 0;
+  const base = Math.max(performance.now(), (marcas[modo] ?? 0) + 1);
+  let ultimaMarca = marcas[modo] ?? 0;
   const analizarCuadro = (t) => {
-    ultimaMarca = Math.max(ultimaMarca + 1, Math.round(base + t * 1000));
+    ultimaMarca = marcas[modo] = Math.max(ultimaMarca + 1, Math.round(base + t * 1000));
     const r = detector.detectForVideo(video, ultimaMarca);
     // landmarks: en la imagen (2D, lo que usa el análisis); mundo: los mismos
     // puntos en 3D, en metros (para la vista 3D).
