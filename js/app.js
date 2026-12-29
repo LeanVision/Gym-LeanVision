@@ -18,7 +18,7 @@ import * as datos from "./datos.js";
 import { PREGUNTAS, completo, sugerirDisciplina, NOMBRE_DIA, DIA_CORTO, migrar, esMenor } from "./perfil.js";
 import * as plan from "./plan.js";
 import * as kine from "./kine.js";
-import * as progreso from "./progreso.js";
+import * as logrosYMejoras from "./progreso.js";
 import * as personita from "./personita.js";
 
 const $ = (id) => document.getElementById(id);
@@ -194,7 +194,7 @@ function mostrarHistorial() {
     <span class="mejor" style="--color: ${EJERCICIOS[id].color}"><span>${EJERCICIOS[id].nombre}</span><strong>${p}</strong></span>`).join("");
   $("mejores").hidden = !Object.keys(mejores).length;
   // Lo que va logrando con las semanas y cómo mejora la técnica.
-  const l = progreso.logros(lista);
+  const l = logrosYMejoras.logros(lista);
   $("progreso-logros").innerHTML = `
     <div class="progreso-cabeza">
       <div class="kine-consejo-dibujo">${kine.dibujo({ estado: l.semanas ? "festeja" : "saluda", titulo: "El kine" })}</div>
@@ -204,7 +204,7 @@ function mostrarHistorial() {
     <ol class="logros">${l.lista.map((x) => `
       <li class="${x.logrado ? "logrado" : ""}"><span class="logro-marca" aria-label="${x.logrado ? "Logrado" : "Todavía no"}"></span>
         <span><strong>${x.titulo}</strong>${x.texto}</span></li>`).join("")}</ol>`;
-  const m = progreso.mejoras(lista).filter((x) => EJERCICIOS[x.ejercicio]).slice(0, 4);
+  const m = logrosYMejoras.mejoras(lista).filter((x) => EJERCICIOS[x.ejercicio]).slice(0, 4);
   $("progreso-mejoras").innerHTML = m.length ? `
     <h2 class="subtitulo">Cómo mejora tu técnica</h2>
     <ul class="mejoras">${m.map((x) => `
