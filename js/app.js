@@ -15,8 +15,9 @@ import { dibujar } from "./dibujo.js";
 import { animar } from "./animacion.js";
 import { VERSION } from "./version.js";
 import * as datos from "./datos.js";
-import { PREGUNTAS, completo, sugerirDisciplina, NOMBRE_DIA, DIA_CORTO } from "./perfil.js";
+import { PREGUNTAS, completo, sugerirDisciplina, NOMBRE_DIA, DIA_CORTO, migrar, esMenor } from "./perfil.js";
 import * as plan from "./plan.js";
+import * as kine from "./kine.js";
 import * as personita from "./personita.js";
 
 const $ = (id) => document.getElementById(id);
@@ -157,6 +158,7 @@ const sesionesConocidas = () => leerSesiones().filter((s) => EJERCICIOS[s.ejerci
 
 function mostrarInicio() {
   mostrarDisciplinas();
+  if (!perfil) $("kine-bienvenida").innerHTML = kine.dibujo({ estado: "saluda", titulo: "El kine, tu kinesiólogo en la app" });
   mostrarEncabezado();
   const semana = semanaActual();
   $("sin-perfil").hidden = !!perfil;
@@ -365,6 +367,7 @@ $("empezar-perfil").addEventListener("click", () => {
 function mostrarHoy(semana) {
   const dia = plan.diaDe(semana);
   $("hoy").hidden = !dia;
+  $("kine-consejo").hidden = !dia;
   if (!dia) return;
   const sesiones = sesionesConocidas();
   const items = dia.ejercicios.map((x) => ({ ...x, hecho: dia.hoy && plan.hechoHoy(sesiones, x.clave) }));
@@ -390,6 +393,10 @@ function mostrarHoy(semana) {
       style="--color: ${DISCIPLINAS[(siguiente ?? items[0]).disciplina].color}">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>${boton}
     </button>`;
+  const c = kine.consejo({ perfil, prefs: prefs(), dia, hechos: items.filter((x) => x.hecho).length, total: dia.hoy ? items.length : 0 });
+  $("kine-consejo").innerHTML = `
+    <div class="kine-consejo-dibujo">${kine.dibujo({ estado: c.estado, titulo: "El kine" })}</div>
+    <p class="kine-consejo-globo"><strong>Consejo del kine</strong>${c.texto}</p>`;
 }
 $("hoy").addEventListener("click", (ev) => {
   if (ev.target.closest("[data-ir-plan]")) irPestana("plan");
@@ -421,9 +428,28 @@ function mostrarTira(semana) {
 $("tira").addEventListener("click", () => irPestana("plan"));
 
 // Semana: la mezcla, cada día de lunes a domingo y los avisos de los cuidados.
+// El recordatorio va al calendario del celular como un archivo .ics.
+try { $("recordatorio-hora").value = localStorage.getItem("recordatorioHora") || "19:00"; } catch { /* sin almacenamiento */ }
+$("recordatorio-agregar").addEventListener("click", () => {
+  const hora = $("recordatorio-hora").value || "19:00";
+  const ics = plan.recordatorio(semanaActual(), { hora, url: location.origin + location.pathname });
+  if (!ics) return;
+  try { localStorage.setItem("recordatorioHora", hora); } catch { /* sin almacenamiento */ }
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  enlace.download = "movete-bien-recordatorio.ics";
+  document.body.append(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 5000);
+  $("recordatorio-aviso").textContent = "Abrí el archivo y aceptá agregarlo al calendario. Si cambiás tus días, agregalo de nuevo y borrá el anterior.";
+  $("recordatorio-aviso").hidden = false;
+});
+
 function mostrarPlan() {
   mostrarDisciplinas();
   const semana = semanaActual();
+  $("plan-recordatorio").hidden = !semana;
   if (!semana) {
     $("plan-resumen").textContent = "Contanos sobre vos y armamos tu semana combinando disciplinas.";
     $("plan-contenido").innerHTML = `<button class="boton principal ancho" id="plan-empezar">Contanos sobre vos</button>`;
@@ -472,9 +498,13 @@ let perfil = null;
 let perfilVisto = false;
 try {
   perfil = JSON.parse(localStorage.getItem("perfil") ?? "null");
+  const migrado = migrar(perfil);
+  if (migrado !== perfil) localStorage.setItem("perfil", JSON.stringify(migrado));
+  perfil = migrado;
   perfilVisto = localStorage.getItem("perfilVisto") === "1";
 } catch { /* sin almacenamiento */ }
 if (!completo(perfil)) perfil = null;
+datos.marcarMenor(esMenor(perfil));
 let pasoPerfil = 0;
 let borrador = {};
 
@@ -517,8 +547,14 @@ $("perfil-opciones").addEventListener("click", (ev) => {
   }
   perfil = { ...borrador };
   try { localStorage.setItem("perfil", JSON.stringify(perfil)); } catch { /* sin almacenamiento */ }
+  datos.marcarMenor(esMenor(perfil));
   // La semana arranca con la disciplina sugerida.
   elegirDisciplina(sugerirDisciplina(perfil).id);
+  // Con menos de 18 no se pide permiso para compartir: no se comparte nada.
+  if (esMenor(perfil)) {
+    salirDelPerfil();
+    return;
+  }
   // La primera vez, el permiso para compartir; después solo se manda (si hay permiso).
   if (datos.permiso() === null) {
     history.replaceState({ pantalla: "permiso", n: profundidad() }, "");
@@ -580,7 +616,12 @@ function mostrarTuPerfil() {
     ? PREGUNTAS.map((q) => `<div><dt>${q.corto ?? q.titulo}</dt><dd>${RESPUESTA(q) ?? "–"}</dd></div>`).join("")
     : `<div><dd>Todavía no respondiste las preguntas.</dd></div>`;
   $("tuperfil-editar-texto").textContent = perfil ? "Cambiar tus respuestas" : "Contanos sobre vos";
-  $("tuperfil-compartir").checked = datos.permiso() === "si";
+  const menor = esMenor(perfil);
+  $("tuperfil-compartir").checked = !menor && datos.permiso() === "si";
+  $("tuperfil-compartir").disabled = menor;
+  $("tuperfil-email").disabled = menor;
+  $("tuperfil-email-guardar").disabled = menor;
+  $("tuperfil-menor").hidden = !menor;
   $("tuperfil-email").value = datos.emailGuardado() ?? "";
   $("tuperfil-email-aviso").hidden = true;
   $("tuperfil-borrar-aviso").hidden = true;

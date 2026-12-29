@@ -83,12 +83,18 @@ México (https://www.unm.edu/~lkravitz/Article%20folder/ACSMGuidelinesUNM.pdf):
 - Quien ya entrena (Gym y Calistenia): 2 a 4 series de 8 a 12 repeticiones,
   con 2 o 3 minutos de descanso entre series.
 - Yoga: sostener cada postura entre 10 y 30 segundos, y entre 30 y 60 a partir
-  de los 65.
+  de los 60.
 
 La disciplina sugerida es una regla simple, sin fuente clínica: flexibilidad
-lleva a Yoga; 65 o más, a Movilidad; moverse mejor o mantenerse activo entre los
-50 y los 64, a Movilidad; fuerza o músculo, a Gym si entrena en un gimnasio y
+lleva a Yoga; 60 o más, a Movilidad; moverse mejor o mantenerse activo entre los
+45 y los 59, a Movilidad; fuerza o músculo, a Gym si entrena en un gimnasio y
 a Calistenia si no.
+
+Los rangos de edad (desde la 1.26) siguen la clasificación que se atribuye a
+la OMS, sin cruces: menos de 18, 18 a 44 (adulto joven), 45 a 59 (adulto
+medio), 60 a 74 (adulto mayor), 75 a 89 (anciano) y 90 o más (longevo). Desde
+los 60 se usan las pautas para personas mayores (OMS, 2020: equilibrio y
+fuerza tres días por semana o más). Con menos de 18 la app no comparte datos.
 
 ## Videos para calibrar
 

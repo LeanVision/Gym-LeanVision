@@ -30,6 +30,13 @@ están en Gym y en Calistenia).
 - Se abre desde el navegador del celular, sin instalar nada.
 - El video se analiza **en el celular** (MediaPipe Pose): no se sube a ningún servidor.
 - Desde la 1.25, la app tiene una **barra de abajo** (Hoy, Semana, Progreso y Perfil).
+- Desde la 1.26 aparece **el kine**, la mascota de Movete Bien: te recibe en la
+  bienvenida y en Hoy te deja un consejo del día (respira, parpadea, levanta el
+  pulgar y festeja cuando terminás). Las edades usan seis rangos sin cruces
+  (menos de 18, 18 a 44, 45 a 59, 60 a 74, 75 a 89 y 90 o más); con menos de
+  18 la app no comparte ningún dato. Se suma "en el consultorio, con mi kine"
+  como lugar, y en Semana un **recordatorio** que se agrega al calendario del
+  celular (archivo .ics, sin permisos ni notificaciones).
   **Hoy** muestra tu personita, la racha y los ejercicios del día; **Semana** combina
   disciplinas (por ejemplo Gym + Movilidad) y deja afuera los ejercicios que cargan una zona
   que querés cuidar o que piden equipo que no tenés. El apodo, la personita, los cuidados y
@@ -447,7 +454,8 @@ sostener unas 5 respiraciones lentas.
 - `index.html`, `css/estilos.css`: las pantallas (inicio, tutorial, análisis, resultado).
 - `js/app.js`: el recorrido entre pantallas y el resultado.
 - `js/perfil.js`: las preguntas sobre la persona, la disciplina sugerida y la semana de ejemplo.
-- `js/plan.js`: la semana combinada, los cuidados, el equipo, la racha y lo hecho hoy.
+- `js/plan.js`: la semana combinada, los cuidados, el equipo, la racha, lo hecho hoy y el recordatorio (.ics).
+- `js/kine.js`: el kine, la mascota en SVG, y el consejo del día.
 - `js/personita.js`: la personita (apodo, pose y color), guardada solo en el celular.
 - `js/datos.js`: el permiso y el envío de datos anónimos a Supabase (solo agregar filas, nunca leer).
 - `privacidad.html`: la política de privacidad.
@@ -507,6 +515,7 @@ o si falta un módulo en el import map.
 | 1.23 | Preguntas sobre la persona al abrir la app, pantalla para elegir la disciplina antes de los ejercicios y semana sugerida |
 | 1.24 | Tu perfil, permiso para compartir datos anónimos y email opcional, política de privacidad |
 | 1.25 | Barra de abajo, Hoy con la personita y la racha, semana combinando disciplinas, cuidados y equipo |
+| 1.26 | El kine como mascota animada, seis rangos de edad sin cruces, consultorio y recordatorio en el calendario |
 
 ## Probarla en la computadora
 

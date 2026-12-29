@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { PREGUNTAS, completo, sugerirDisciplina, armarSemana, hoyEnSemana } from "../js/perfil.js";
 import { DISCIPLINAS } from "../js/ejercicios.js";
 
-const base = { objetivo: "fuerza", edad: "30a49", experiencia: "aveces", lugar: "gimnasio", dias: 3 };
+const base = { objetivo: "fuerza", edad: "18a44", experiencia: "aveces", lugar: "gimnasio", dias: 3 };
 
 test("el perfil está completo solo con una respuesta válida por pregunta", () => {
   assert.equal(completo(base), true);
@@ -20,8 +20,8 @@ test("la disciplina sugerida sigue el objetivo, la edad y el lugar", () => {
   assert.equal(sugerirDisciplina(base).id, "gym");
   assert.equal(sugerirDisciplina({ ...base, lugar: "casa" }).id, "calistenia");
   assert.equal(sugerirDisciplina({ ...base, objetivo: "flexibilidad" }).id, "yoga");
-  assert.equal(sugerirDisciplina({ ...base, edad: "65mas" }).id, "movilidad");
-  assert.equal(sugerirDisciplina({ ...base, objetivo: "activo", edad: "50a64" }).id, "movilidad");
+  assert.equal(sugerirDisciplina({ ...base, edad: "60a74" }).id, "movilidad");
+  assert.equal(sugerirDisciplina({ ...base, objetivo: "activo", edad: "45a59" }).id, "movilidad");
   assert.equal(sugerirDisciplina({ ...base, objetivo: "moverme" }).id, "yoga");
   assert.equal(sugerirDisciplina({ ...base, objetivo: "activo" }).id, "calistenia");
   for (const q of PREGUNTAS[0].opciones) {
@@ -47,12 +47,12 @@ test("la semana tiene tantos días como los elegidos y rota los ejercicios", () 
 });
 
 test("quien empieza o tiene 65 o más hace menos ejercicios y más livianos", () => {
-  const mayor = armarSemana({ ...base, edad: "65mas" }, "movilidad", DISCIPLINAS.movilidad.ejercicios);
+  const mayor = armarSemana({ ...base, edad: "60a74" }, "movilidad", DISCIPLINAS.movilidad.ejercicios);
   assert.equal(mayor.dias[0].ejercicios.length, 2);
   assert.match(mayor.dosis, /10 a 15/);
   const nuevo = armarSemana({ ...base, experiencia: "empiezo", dias: 5 }, "calistenia", DISCIPLINAS.calistenia.ejercicios);
   assert.match(nuevo.consejo, /2 o 3 días/);
-  const yoga = armarSemana({ ...base, edad: "65mas" }, "yoga", DISCIPLINAS.yoga.ejercicios);
+  const yoga = armarSemana({ ...base, edad: "60a74" }, "yoga", DISCIPLINAS.yoga.ejercicios);
   assert.match(yoga.dosis, /30 y 60 segundos/);
   assert.equal(yoga.consejo, "");
 });

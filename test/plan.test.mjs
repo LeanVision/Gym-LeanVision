@@ -5,12 +5,12 @@ import assert from "node:assert/strict";
 
 import * as plan from "../js/plan.js";
 
-const perfil = { objetivo: "fuerza", edad: "30a49", experiencia: "aveces", lugar: "gimnasio", dias: 4 };
+const perfil = { objetivo: "fuerza", edad: "18a44", experiencia: "aveces", lugar: "gimnasio", dias: 4 };
 
 test("por defecto combina la disciplina sugerida con movilidad", () => {
   assert.deepEqual(plan.combinarPorDefecto(perfil), ["gym", "movilidad"]);
   assert.deepEqual(plan.combinarPorDefecto({ ...perfil, objetivo: "flexibilidad" }), ["yoga", "movilidad"]);
-  assert.deepEqual(plan.combinarPorDefecto({ ...perfil, edad: "65mas", objetivo: "activo" }), ["movilidad", "yoga"]);
+  assert.deepEqual(plan.combinarPorDefecto({ ...perfil, edad: "60a74", objetivo: "activo" }), ["movilidad", "yoga"]);
 });
 
 test("en el gimnasio se supone todo el equipo; en casa, solo el cuerpo", () => {
@@ -46,7 +46,7 @@ test("Gym y Calistenia juntos se turnan los días", () => {
 });
 
 test("solo movilidad y yoga: cada día una de base y la otra para terminar", () => {
-  const p = { ...perfil, edad: "65mas", objetivo: "activo", dias: 2 };
+  const p = { ...perfil, edad: "60a74", objetivo: "activo", dias: 2 };
   const semana = plan.armarSemanaMixta(p, plan.preferencias(p));
   assert.deepEqual(semana.dias.map((d) => d.disciplinas), [["movilidad", "yoga"], ["yoga", "movilidad"]]);
   assert.equal(semana.dias[0].ejercicios.length, 3); // 2 de base (65 o más) y 1 para terminar

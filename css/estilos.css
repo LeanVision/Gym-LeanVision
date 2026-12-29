@@ -707,3 +707,41 @@ body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="histor
 }
 .color[aria-checked="true"] { box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px var(--texto); }
 #personita-listo { margin-top: 22px; }
+
+/* ---------------------------------------------------------------------------
+   1.26: el kine, la mascota. Respira, parpadea, levanta el pulgar y festeja. */
+.kine { display: block; width: 100%; height: auto; overflow: visible; }
+.kine .kine-todo, .kine .kine-ojos, .kine .kine-pulgar, .kine .kine-silbato, .kine .kine-cabeza { transform-box: view-box; }
+.kine .kine-todo { transform-origin: 100px 220px; animation: kine-respira 3.2s ease-in-out infinite; }
+.kine .kine-cabeza { transform-origin: 100px 120px; animation: kine-cabeza 6s ease-in-out infinite; }
+.kine .kine-ojos { transform-origin: 100px 70px; animation: kine-parpadeo 4.6s infinite; }
+.kine .kine-silbato { transform-origin: 100px 150px; animation: kine-silbato 3.2s ease-in-out infinite; }
+.kine .kine-pulgar { transform-origin: 42px 196px; }
+.kine-saluda .kine-pulgar { animation: kine-pulgar 2.6s ease-in-out infinite; }
+.kine-festeja .kine-todo { animation: kine-salto .9s ease-in-out infinite; }
+.kine-festeja .kine-pulgar { animation: kine-pulgar 1.2s ease-in-out infinite; }
+@keyframes kine-respira { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-2px) scaleY(1.01); } }
+@keyframes kine-cabeza { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-4deg); } 88% { transform: rotate(3deg); } }
+@keyframes kine-parpadeo { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes kine-silbato { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes kine-pulgar { 0%, 55%, 100% { transform: rotate(0); } 65% { transform: rotate(-10deg); } 75% { transform: rotate(7deg); } 85% { transform: rotate(-3deg); } }
+@keyframes kine-salto { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } 60% { transform: translateY(-10px) rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .kine * { animation: none !important; } }
+
+.bienvenida { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.bienvenida-kine { flex: 0 0 132px; border-radius: 50% 50% 28px 28px; background: var(--superficie-2); padding: 10px 6px 0; overflow: hidden; }
+.bienvenida .titulo-grande { margin: 0; }
+.lema { margin: 6px 0 0; font-weight: 700; font-size: 15px; color: var(--texto-suave); }
+.lugares { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; padding: 0; }
+.lugares li {
+  padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
+  background: var(--superficie); border: 1.5px solid var(--borde);
+}
+
+.kine-consejo { display: flex; align-items: flex-end; gap: 10px; margin: 14px 0 4px; }
+.kine-consejo-dibujo { flex: 0 0 78px; }
+.kine-consejo-globo {
+  position: relative; flex: 1; margin: 0 0 14px; padding: 12px 14px; border-radius: 18px 18px 18px 4px;
+  background: var(--superficie); border: 1.5px solid var(--borde); font-size: 14px; line-height: 1.4;
+}
+.kine-consejo-globo strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); margin-bottom: 2px; }

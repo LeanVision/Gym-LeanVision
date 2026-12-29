@@ -23,10 +23,12 @@ export const PREGUNTAS = [
     titulo: "¿Cuántos años tenés?",
     corto: "Edad",
     opciones: [
-      { valor: "menos30", texto: "Menos de 30" },
-      { valor: "30a49", texto: "Entre 30 y 49" },
-      { valor: "50a64", texto: "Entre 50 y 64" },
-      { valor: "65mas", texto: "65 o más" },
+      { valor: "menos18", texto: "Menos de 18" },
+      { valor: "18a44", texto: "Entre 18 y 44" },
+      { valor: "45a59", texto: "Entre 45 y 59" },
+      { valor: "60a74", texto: "Entre 60 y 74" },
+      { valor: "75a89", texto: "Entre 75 y 89" },
+      { valor: "90mas", texto: "90 o más" },
     ],
   },
   {
@@ -45,6 +47,7 @@ export const PREGUNTAS = [
     corto: "Dónde",
     opciones: [
       { valor: "gimnasio", texto: "En un gimnasio" },
+      { valor: "consultorio", texto: "En el consultorio, con mi kine" },
       { valor: "casa", texto: "En casa" },
       { valor: "afuera", texto: "Al aire libre" },
     ],
@@ -57,6 +60,20 @@ export const PREGUNTAS = [
   },
 ];
 
+// Rangos de edad según la clasificación que usa la OMS, sin cruces: menor,
+// adulto joven, adulto medio, adulto mayor, anciano y anciano longevo.
+export const MAYORES = ["60a74", "75a89", "90mas"];
+export const esMayor = (p) => MAYORES.includes(p?.edad);
+export const esMenor = (p) => p?.edad === "menos18";
+
+// Perfiles guardados con los rangos de antes de la 1.26: se pasan al rango
+// nuevo que más se parece.
+const EDAD_VIEJA = { menos30: "18a44", "30a49": "18a44", "50a64": "45a59", "65mas": "60a74" };
+export function migrar(p) {
+  if (p && EDAD_VIEJA[p.edad]) return { ...p, edad: EDAD_VIEJA[p.edad] };
+  return p;
+}
+
 // Respuestas completas: una por pregunta y con un valor que existe.
 export function completo(p) {
   return !!p && PREGUNTAS.every((q) => q.opciones.some((o) => o.valor === p[q.id]));
@@ -65,10 +82,10 @@ export function completo(p) {
 // La disciplina que mejor le va, con el motivo en una frase.
 export function sugerirDisciplina(p) {
   if (!completo(p)) return null;
-  const mayor = p.edad === "65mas";
-  const madura = p.edad === "50a64";
+  const mayor = esMayor(p);
+  const madura = p.edad === "45a59";
   if (p.objetivo === "flexibilidad") return { id: "yoga", motivo: "Buscás flexibilidad y calma." };
-  if (mayor) return { id: "movilidad", motivo: "Trabaja fuerza y equilibrio, pensado para después de los 65." };
+  if (mayor) return { id: "movilidad", motivo: "Trabaja fuerza y equilibrio, pensado para después de los 60." };
   if (p.objetivo === "moverme" || p.objetivo === "activo") {
     if (madura) return { id: "movilidad", motivo: "Trabaja fuerza y equilibrio, sin peso extra." };
     return p.objetivo === "moverme"
@@ -86,7 +103,7 @@ export const NOMBRE_DIA = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves",
 export const DIA_CORTO = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 
 function dosis(p, disciplina) {
-  const mayor = p.edad === "65mas";
+  const mayor = esMayor(p);
   if (disciplina === "yoga") {
     return mayor ? "Sostené cada postura entre 30 y 60 segundos." : "Sostené cada postura entre 10 y 30 segundos.";
   }
@@ -107,7 +124,7 @@ function consejo(p, disciplina) {
 // lista de la disciplina) y cuánto hacer de cada uno.
 export function armarSemana(p, disciplina, ejercicios) {
   if (!completo(p) || !ejercicios?.length) return null;
-  const cuantos = Math.min(ejercicios.length, p.experiencia === "empiezo" || p.edad === "65mas" ? 2 : 3);
+  const cuantos = Math.min(ejercicios.length, p.experiencia === "empiezo" || esMayor(p) ? 2 : 3);
   let i = 0;
   const dias = DIAS_SEMANA[p.dias].map((dia) => {
     const lista = [];
