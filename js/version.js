@@ -22,4 +22,5 @@
 // 1.28 el kine más animado (habla, piensa, guiña, festeja) y en más pantallas, festejo del día ·
 // 1.29 presentación de la app, personita y cuidados antes de las preguntas, kine con bigote
 // 1.30 recorrido con el kine dentro de la app, en lugar de la guía después de las preguntas
-export const VERSION = "1.30.0";
+// 1.31 cómo grabarte en un videito animado, abierto desde un solo botón
+export const VERSION = "1.31.0";

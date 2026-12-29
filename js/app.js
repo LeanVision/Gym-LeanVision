@@ -6,7 +6,7 @@
 
 import { prepararCuadros } from "./geometria.js";
 import { revisarToma } from "./calidad.js";
-import { EJERCICIOS, GRUPOS, ORIENTACION, DISCIPLINAS } from "./ejercicios.js";
+import { EJERCICIOS, GRUPOS, DISCIPLINAS } from "./ejercicios.js";
 import { estimarPoses } from "./pose.js";
 import { suavizarPoses } from "./suavizado.js";
 import { resumirSerie, ritmo } from "./serie.js";
@@ -20,6 +20,7 @@ import * as plan from "./plan.js";
 import * as kine from "./kine.js";
 import * as logrosYMejoras from "./progreso.js";
 import * as personita from "./personita.js";
+import * as grabate from "./grabate.js";
 
 const $ = (id) => document.getElementById(id);
 const PANTALLAS = ["presentacion", "perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
@@ -1133,10 +1134,10 @@ document.addEventListener("click", (ev) => {
 });
 
 // ---------------------------------------------------------------------------
-// Tutorial: lo mínimo para filmar bien arriba, la técnica en pestañas y los
-// botones de grabar abajo, siempre a la vista.
+// Tutorial: arriba un solo botón con el videito de cómo grabarte, la técnica
+// en pestañas y los botones de grabar abajo, siempre a la vista.
 
-const PESTANAS = ["pasos", "errores", "filmar"];
+const PESTANAS = ["pasos", "errores"];
 function elegirPestana(nombre) {
   for (const p of PESTANAS) {
     $(`tab-${p}`).setAttribute("aria-selected", String(p === nombre));
@@ -1144,10 +1145,73 @@ function elegirPestana(nombre) {
   }
 }
 PESTANAS.forEach((p) => $(`tab-${p}`).addEventListener("click", () => elegirPestana(p)));
-$("preparacion").addEventListener("click", () => {
-  elegirPestana("filmar");
-  $("tab-filmar").scrollIntoView({ behavior: "smooth", block: "start" });
+$("preparacion").addEventListener("click", () => abrirGrabate());
+
+// ---------------------------------------------------------------------------
+// Cómo grabarte: el videito en escenas. Pasa solo de una a otra (salvo con
+// "reducir movimiento"); tocando a los costados se va para atrás o adelante.
+
+const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const grab = { escenas: [], i: 0, reloj: 0, pararMuneco: () => {} };
+
+function pintarEscena() {
+  const e = grab.escenas[grab.i];
+  const svg = $("grabate-dibujo");
+  grab.pararMuneco();
+  svg.innerHTML = grabate.dibujo(e.id, ejercicio.orientacion);
+  svg.dataset.escena = e.id;
+  void svg.getBoundingClientRect(); // para que las animaciones arranquen de nuevo
+  const figura = svg.querySelector(".g-figura");
+  grab.pararMuneco = figura ? animar(figura, idEjercicio) : () => {};
+  $("grabate-kine").innerHTML = kine.dibujo({ estado: e.estado, habla: true });
+  $("grabate-titulo").textContent = e.titulo;
+  $("grabate-texto").textContent = e.texto;
+  $("grabate-barras").querySelectorAll("button").forEach((b, n) => {
+    b.className = n < grab.i ? "vista" : n === grab.i ? "actual" : "";
+    b.setAttribute("aria-selected", String(n === grab.i));
+  });
+  $("grabate-barras").style.setProperty("--duracion", `${grabate.DURACION}ms`);
+  $("grabate-barras").classList.toggle("quieto", quieto());
+  clearTimeout(grab.reloj);
+  if (!quieto() && grab.i < grab.escenas.length - 1) grab.reloj = setTimeout(() => irEscena(grab.i + 1), grabate.DURACION);
+}
+function irEscena(n) {
+  grab.i = Math.max(0, Math.min(grab.escenas.length - 1, n));
+  pintarEscena();
+}
+function abrirGrabate() {
+  grab.escenas = grabate.escenas({ orientacion: ejercicio.orientacion });
+  $("grabate-ejercicio").textContent = `Cómo grabarte · ${ejercicio.nombre}`;
+  $("grabate-barras").innerHTML = grab.escenas
+    .map((e, n) => `<button role="tab" aria-label="${n + 1}: ${e.titulo}"><span></span></button>`).join("");
+  $("grabate-barras").querySelectorAll("button").forEach((b, n) => b.addEventListener("click", () => irEscena(n)));
+  $("grabate").hidden = false;
+  document.body.classList.add("con-grabate");
+  irEscena(0);
+  $("grabate-cerrar").focus({ preventScroll: true });
+}
+function cerrarGrabate() {
+  if ($("grabate").hidden) return;
+  clearTimeout(grab.reloj);
+  grab.pararMuneco();
+  grab.pararMuneco = () => {};
+  $("grabate").hidden = true;
+  document.body.classList.remove("con-grabate");
+}
+$("grabate-cerrar").addEventListener("click", cerrarGrabate);
+$("grabate-anterior").addEventListener("click", () => irEscena(grab.i - 1));
+$("grabate-siguiente").addEventListener("click", () => irEscena(grab.i + 1));
+$("grabate-repetir").addEventListener("click", () => irEscena(0));
+// Grabar desde el videito abre la cámara (es un label del mismo input) y lo cierra.
+$("grabate-grabar").addEventListener("click", () => setTimeout(cerrarGrabate, 0));
+$("grabate").addEventListener("click", (ev) => { if (ev.target === $("grabate")) cerrarGrabate(); });
+document.addEventListener("keydown", (ev) => {
+  if ($("grabate").hidden) return;
+  if (ev.key === "Escape") cerrarGrabate();
+  else if (ev.key === "ArrowRight") irEscena(grab.i + 1);
+  else if (ev.key === "ArrowLeft") irEscena(grab.i - 1);
 });
+window.addEventListener("popstate", cerrarGrabate);
 
 const CELULAR = {
   vertical: { texto: "Celular parado", dibujo: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>' },
@@ -1162,15 +1226,15 @@ function elegirEjercicio(id) {
   $("tutorial-resumen").textContent = ejercicio.resumen;
   const celular = CELULAR[ejercicio.orientacion] ?? CELULAR.vertical;
   $("prep-celular").innerHTML = celular.dibujo;
-  $("prep-orientacion").textContent = celular.texto;
+  $("prep-resumen").textContent = `${celular.texto} · de costado · a 2 o 3 m`;
   $("pasos").innerHTML = ejercicio.pasos.map((p, i) => `
     <li class="${i === ejercicio.pasoClave ? "clave" : ""}"><span class="paso-numero">${i + 1}</span><span>${p}</span></li>`).join("");
   // Los errores que revisamos salen de la misma lista que usa el análisis.
   $("lista-errores").innerHTML = Object.values(ejercicio.problemas)
     .map((p) => `<li><strong>${p.titulo}</strong>${p.consejo}</li>`).join("");
   $("no-revisamos").innerHTML = `<strong>No revisamos:</strong> ${ejercicio.noRevisamos}`;
-  $("consejos-filmacion").innerHTML = [ORIENTACION[ejercicio.orientacion], ...ejercicio.consejosFilmacion]
-    .filter(Boolean).map((c) => `<li>${c}</li>`).join("");
+  // En el videito, debajo: lo propio de este ejercicio (si tiene algo).
+  $("consejos-filmacion").innerHTML = ejercicio.consejosFilmacion.map((c) => `<li>${c}</li>`).join("");
   decirKine("tutorial-kine", { estado: "saluda", titulo: "Para grabarte", texto: kine.paraFilmar({ ejercicio: id }) });
   elegirPestana("pasos");
 }
@@ -1333,8 +1397,8 @@ async function analizar(archivo) {
 }
 
 $("ver-como-filmar").addEventListener("click", () => {
-  elegirPestana("filmar");
-  history.back(); // al tutorial
+  window.addEventListener("popstate", () => setTimeout(abrirGrabate, 0), { once: true });
+  history.back(); // al tutorial, y ahí el videito
 });
 
 // ---------------------------------------------------------------------------
