@@ -793,3 +793,4 @@ body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="histor
 .mejora-cambio.sube { color: #1FA67E; }
 .mejora-cambio.baja { color: #D2553B; }
 .rutina-lista { color: #1FA67E; font-weight: 700; }
+.logros-bloque { margin: 4px 0 18px; }
