@@ -982,3 +982,68 @@ body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="histor
 .recorrido-botones { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
 .recorrido-botones .boton { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .recorrido-hueco, .recorrido-globo { transition: none; animation: none !important; } }
+
+/* En vivo (1.33): la cámara a pantalla completa, el contador grande y el
+   aviso abajo, para leerlos a 2 o 3 metros. */
+#envivo:not([hidden]) {
+  position: fixed; inset: 0; z-index: 40;
+  display: flex; flex-direction: column;
+  margin: 0; padding: 0; max-width: none;
+  background: #0B1117; color: #fff;
+}
+body[data-pantalla="envivo"] { background: #0B1117; }
+body[data-pantalla="envivo"] .barra { display: none; }
+.envivo-camara { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.envivo-camara[hidden] { display: none; }
+#envivo-video, #envivo-esqueleto {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+}
+.envivo-camara.espejo #envivo-video, .envivo-camara.espejo #envivo-esqueleto { transform: scaleX(-1); }
+.envivo-arriba {
+  position: absolute; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) 14px 12px;
+  background: linear-gradient(rgba(11, 17, 23, .75), rgba(11, 17, 23, 0));
+}
+.envivo-ejercicio {
+  flex: 1; min-width: 0; margin: 0;
+  font: 900 18px/1.1 Archivo, sans-serif; font-stretch: 125%; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.envivo-redondo {
+  width: 46px; height: 46px; flex-shrink: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer;
+}
+.envivo-redondo svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.envivo-redondo[hidden] { display: none; }
+#envivo-voz .tachado { display: none; }
+#envivo-voz[aria-pressed="false"] .tachado { display: inline; }
+#envivo-voz[aria-pressed="false"] .onda { display: none; }
+.envivo-cuenta {
+  position: absolute; left: 16px; bottom: 96px;
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 8px 18px 10px; border-radius: 24px;
+  background: rgba(11, 17, 23, .72);
+  border: 3px solid transparent; transition: border-color .2s;
+}
+.envivo-camara.bien .envivo-cuenta { border-color: #34C9A0; }
+.envivo-camara.con-errores .envivo-cuenta { border-color: #FF9F1C; }
+.envivo-cuenta strong { font: 900 84px/1 Archivo, sans-serif; font-stretch: 125%; }
+.envivo-cuenta span { font-size: 15px; font-weight: 700; opacity: .85; }
+.envivo-aviso {
+  position: absolute; left: 14px; right: 14px; bottom: 14px; margin: 0;
+  padding: 14px 16px; border-radius: 18px;
+  background: rgba(11, 17, 23, .82);
+  font-size: 19px; font-weight: 700; line-height: 1.3;
+}
+.envivo-error {
+  flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  padding: 24px 20px max(24px, env(safe-area-inset-bottom));
+  background: var(--fondo); color: var(--texto);
+}
+.envivo-error[hidden] { display: none; }
+.envivo-error p { margin: 0; font-size: 18px; font-weight: 700; }
+.envivo-barra { margin: 0; background: #0B1117; box-shadow: none; }
+.envivo-barra[hidden] { display: none; }
+.envivo-barra .boton.principal:disabled { opacity: .45; }

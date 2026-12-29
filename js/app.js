@@ -7,11 +7,12 @@
 import { prepararCuadros } from "./geometria.js";
 import { revisarToma } from "./calidad.js";
 import { EJERCICIOS, GRUPOS, DISCIPLINAS } from "./ejercicios.js";
-import { estimarPoses } from "./pose.js";
+import { estimarPoses, detectorEnVivo } from "./pose.js";
 import { suavizarPoses } from "./suavizado.js";
 import { resumirSerie, ritmo } from "./serie.js";
 import { guardar as guardarSesion, sesiones as leerSesiones, comparar as compararSesion, borrar as borrarHistorial } from "./historial.js";
-import { dibujar } from "./dibujo.js";
+import { dibujar, dibujarPose } from "./dibujo.js";
+import { crearSeguimiento, frase, elegirVoz } from "./envivo.js";
 import { animar } from "./animacion.js";
 import { VERSION } from "./version.js";
 import * as datos from "./datos.js";
@@ -23,7 +24,7 @@ import * as personita from "./personita.js";
 import * as grabate from "./grabate.js";
 
 const $ = (id) => document.getElementById(id);
-const PANTALLAS = ["presentacion", "perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "analizando", "resultado"];
+const PANTALLAS = ["presentacion", "perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "envivo", "analizando", "resultado"];
 // Las pantallas de la barra de abajo (Hoy, Semana, Progreso y Perfil).
 const PESTANAS_APP = ["inicio", "plan", "historial", "tuperfil"];
 const COLOR_ESQUELETO = { fuera: "#C9CED6", bien: "#34C9A0", conErrores: "#FF9F1C" };
@@ -82,12 +83,13 @@ history.replaceState({ pantalla: "inicio", n: 0 }, "");
 addEventListener("popstate", (ev) => {
   const estado = ev.state ?? { pantalla: "inicio", n: 0 };
   if (pantalla === "analizando") cancelarAnalisis();
+  if (pantalla === "envivo") cancelarEnVivo();
   let destino = estado.pantalla;
-  // Hacia adelante no se vuelve a "analizando": se muestra el tutorial.
-  if (destino === "analizando") destino = "tutorial";
+  // Hacia adelante no se vuelve a "analizando" ni a la cámara: se muestra el tutorial.
+  if (destino === "analizando" || destino === "envivo") destino = "tutorial";
   if (destino === "ejercicios" && DISCIPLINAS[estado.disciplina]) elegirDisciplina(estado.disciplina);
   if (destino === "perfil") empezarPerfil();
-  if (destino === "tutorial" && EJERCICIOS[estado.ejercicio] && !["tutorial", "resultado", "analizando"].includes(pantalla)) {
+  if (destino === "tutorial" && EJERCICIOS[estado.ejercicio] && !["tutorial", "resultado", "analizando", "envivo"].includes(pantalla)) {
     elegirEjercicio(estado.ejercicio);
   }
   mostrar(destino);
@@ -1202,8 +1204,8 @@ $("grabate-cerrar").addEventListener("click", cerrarGrabate);
 $("grabate-anterior").addEventListener("click", () => irEscena(grab.i - 1));
 $("grabate-siguiente").addEventListener("click", () => irEscena(grab.i + 1));
 $("grabate-repetir").addEventListener("click", () => irEscena(0));
-// Grabar desde el videito abre la cámara (es un label del mismo input) y lo cierra.
-$("grabate-grabar").addEventListener("click", () => setTimeout(cerrarGrabate, 0));
+// Grabar desde el videito lo cierra y abre la cámara en vivo.
+$("grabate-grabar").addEventListener("click", () => { cerrarGrabate(); grabarSerie(); });
 $("grabate").addEventListener("click", (ev) => { if (ev.target === $("grabate")) cerrarGrabate(); });
 document.addEventListener("keydown", (ev) => {
   if ($("grabate").hidden) return;
@@ -1256,12 +1258,275 @@ function elegirModo(m) {
 document.querySelectorAll("[data-modo]").forEach((b) => b.addEventListener("click", () => elegirModo(b.dataset.modo)));
 elegirModo(modo);
 
+// Solo para probar la pantalla en vivo sin cámara: con ?prueba-en-vivo en la
+// dirección, el video elegido hace de cámara (se ve y se analiza en vivo).
+const pruebaEnVivo = new URLSearchParams(location.search).has("prueba-en-vivo");
 for (const id of ["grabar", "elegir", "elegir-otro"]) {
   $(id).addEventListener("change", (e) => {
     const archivo = e.target.files?.[0];
     e.target.value = ""; // permite elegir el mismo archivo otra vez
-    if (archivo) analizar(archivo);
+    if (!archivo) return;
+    if (pruebaEnVivo && id === "elegir") empezarEnVivo({ archivo });
+    else analizar(archivo);
   });
+}
+
+// ---------------------------------------------------------------------------
+// En vivo (1.33): Grabar serie abre la cámara dentro de la app. Mientras hacés
+// la serie cuenta las repeticiones y dice qué corregir (en pantalla y en voz
+// alta); al terminar, muestra el mismo análisis que con un video. Las
+// imágenes se analizan en el celular y no salen de ahí.
+
+const hayCamaraEnVivo = () => !!navigator.mediaDevices?.getUserMedia && window.isSecureContext;
+let enVivo = null; // la serie en vivo que está corriendo
+let voz = null;
+let vozActiva = true;
+let camaraDeAtras = false; // por defecto la de adelante: así ves el contador
+try {
+  vozActiva = localStorage.getItem("vozEnVivo") !== "0";
+  camaraDeAtras = localStorage.getItem("camaraEnVivo") === "atras";
+} catch { /* sin almacenamiento */ }
+
+if (window.speechSynthesis) {
+  const cargarVoz = () => { voz = elegirVoz(speechSynthesis.getVoices()); };
+  cargarVoz();
+  speechSynthesis.addEventListener?.("voiceschanged", cargarVoz);
+}
+function decir(texto) {
+  if (!vozActiva || !texto || !window.speechSynthesis) return;
+  const d = new SpeechSynthesisUtterance(texto);
+  d.lang = voz?.lang ?? "es-AR";
+  if (voz) d.voice = voz;
+  d.rate = 1.05;
+  speechSynthesis.cancel(); // lo nuevo primero: no se acumulan avisos viejos
+  speechSynthesis.speak(d);
+}
+// En iPhone la voz solo arranca si el primer aviso sale de un toque.
+function despertarVoz() {
+  if (!window.speechSynthesis) return;
+  const d = new SpeechSynthesisUtterance(" ");
+  d.volume = 0;
+  speechSynthesis.speak(d);
+}
+function pintarVoz() {
+  $("envivo-voz").setAttribute("aria-pressed", String(vozActiva));
+  $("envivo-voz").setAttribute("aria-label", vozActiva ? "Voz activada. Tocá para silenciar" : "Voz silenciada. Tocá para activar");
+}
+$("envivo-voz").addEventListener("click", () => {
+  vozActiva = !vozActiva;
+  try { localStorage.setItem("vozEnVivo", vozActiva ? "1" : "0"); } catch { /* sin almacenamiento */ }
+  if (!vozActiva) window.speechSynthesis?.cancel();
+  else despertarVoz();
+  pintarVoz();
+});
+
+function grabarSerie() {
+  // Sin cámara en vivo (navegador viejo o sin https): la cámara del celular.
+  if (!hayCamaraEnVivo()) return $("grabar").click();
+  despertarVoz();
+  empezarEnVivo();
+}
+$("boton-grabar").addEventListener("click", grabarSerie);
+
+function avisoEnVivo(texto, { hablar = true } = {}) {
+  $("envivo-aviso").textContent = texto;
+  if (hablar) decir(texto);
+}
+function contarEnVivo(numero) {
+  $("envivo-numero").textContent = numero;
+  $("envivo-unidad").textContent = ejercicio.isometrico ? (numero === 1 ? "segundo" : "segundos")
+    : numero === 1 ? "repetición" : "repeticiones";
+}
+function errorEnVivo(texto) {
+  $("envivo-camara").hidden = true;
+  $("envivo-barra").hidden = true;
+  $("envivo-error").hidden = false;
+  $("envivo-error-texto").textContent = texto;
+  decirKine("envivo-error-kine", { estado: "piensa", texto: "Igual te lo analizo: grabá con la cámara del celular y al terminar te digo qué corregir." });
+}
+$("envivo-error-volver").addEventListener("click", () => history.back());
+
+// Corta la cámara, el grabador y la voz. Devuelve la serie que corría.
+function pararEnVivo() {
+  const vivo = enVivo;
+  if (!vivo) return null;
+  enVivo = null;
+  vivo.activo = false;
+  vivo.stream?.getTracks().forEach((t) => t.stop());
+  const video = $("envivo-video");
+  video.pause();
+  video.srcObject = null;
+  window.speechSynthesis?.cancel();
+  soltarPantalla();
+  return vivo;
+}
+function cancelarEnVivo() {
+  const vivo = pararEnVivo();
+  if (vivo?.grabador && vivo.grabador.state !== "inactive") vivo.grabador.stop();
+}
+$("envivo-cerrar").addEventListener("click", () => history.back());
+
+$("envivo-girar").addEventListener("click", () => {
+  if (enVivo?.archivo) return;
+  camaraDeAtras = !camaraDeAtras;
+  try { localStorage.setItem("camaraEnVivo", camaraDeAtras ? "atras" : "adelante"); } catch { /* sin almacenamiento */ }
+  // Se arranca de nuevo con la otra cámara (la serie empieza de cero).
+  cancelarEnVivo();
+  empezarEnVivo({ reemplazar: true });
+});
+
+// El formato que el celular sabe grabar (iPhone: mp4; Android: webm).
+function formatoGrabacion() {
+  if (!window.MediaRecorder) return null;
+  return ["video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
+    .find((f) => MediaRecorder.isTypeSupported?.(f)) ?? "";
+}
+
+async function empezarEnVivo({ archivo = null, reemplazar = false } = {}) {
+  cancelarAnalisis();
+  cancelarEnVivo();
+  const vivo = { activo: true, archivo, stream: null, grabador: null, partes: [], formato: null };
+  enVivo = vivo;
+  ir("envivo", { reemplazar: reemplazar || pantalla === "envivo" });
+  $("envivo-camara").hidden = false;
+  $("envivo-barra").hidden = false;
+  $("envivo-error").hidden = true;
+  $("envivo-terminar").disabled = true;
+  $("envivo-ejercicio").textContent = ejercicio.nombre;
+  $("envivo-girar").hidden = !!archivo;
+  $("envivo-camara").classList.toggle("espejo", !archivo && !camaraDeAtras);
+  $("envivo-camara").classList.remove("con-errores", "bien");
+  pintarVoz();
+  contarEnVivo(0);
+  avisoEnVivo(archivo ? "Preparando el video…" : "Abriendo la cámara…", { hablar: false });
+  dibujarPose($("envivo-esqueleto"), 1, 1, null);
+  mantenerPantalla();
+
+  const video = $("envivo-video");
+  try {
+    if (archivo) {
+      video.srcObject = null;
+      video.src = URL.createObjectURL(archivo);
+    } else {
+      vivo.stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: camaraDeAtras ? "environment" : "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+      });
+      if (!vivo.activo) return vivo.stream.getTracks().forEach((t) => t.stop());
+      video.removeAttribute("src");
+      video.srcObject = vivo.stream;
+    }
+    video.muted = true;
+    video.playsInline = true;
+    await video.play();
+    if (!vivo.activo) return;
+    avisoEnVivo("Preparando el análisis… La primera vez tarda un poco más.", { hablar: false });
+    const detectar = await detectorEnVivo(video);
+    if (!vivo.activo) return;
+
+    // Se graba la serie para poder verla después con el análisis encima.
+    vivo.formato = vivo.stream ? formatoGrabacion() : null;
+    if (vivo.formato != null) {
+      try {
+        vivo.grabador = new MediaRecorder(vivo.stream, vivo.formato ? { mimeType: vivo.formato } : undefined);
+        vivo.grabador.ondataavailable = (e) => { if (e.data?.size) vivo.partes.push(e.data); };
+        vivo.grabador.start(1000);
+      } catch { vivo.grabador = null; /* sin grabación: el análisis sale igual */ }
+    }
+    if (archivo) { video.currentTime = 0; await video.play(); }
+    vivo.inicio = performance.now();
+    vivo.seguimiento = crearSeguimiento({
+      analizar: (poses) => ejercicio.analizar(prepararCuadros(suavizarPoses(poses), video.videoWidth, video.videoHeight, { forzar: window.forzarVista }).cuadros),
+      problemas: ejercicio.problemas,
+      isometrico: ejercicio.isometrico,
+    });
+    $("envivo-terminar").disabled = false;
+    avisoEnVivo(kine.paraFilmar({ ejercicio: idEjercicio }) || "Ponete entero en el cuadro, de costado.", { hablar: false });
+    seguirEnVivo(vivo, video, detectar);
+  } catch (error) {
+    if (!vivo.activo) return;
+    console.error(error);
+    pararEnVivo();
+    errorEnVivo(error.name === "NotAllowedError" || error.name === "SecurityError"
+      ? "No tenemos permiso para usar la cámara. Podés darlo en la configuración del navegador."
+      : /fetch|network/i.test(error.message)
+        ? "No pudimos descargar el análisis. Revisá la conexión a internet."
+        : "No pudimos abrir la cámara en vivo en este celular.");
+  }
+}
+
+// Cuadro a cuadro: busca la pose, dibuja el esqueleto y pasa los avisos.
+const CUADROS_EN_VIVO = 20; // por segundo, como mucho
+function seguirEnVivo(vivo, video, detectar) {
+  let anterior = -Infinity;
+  const pedir = () => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(cuadro) : requestAnimationFrame(cuadro));
+  const cuadro = () => {
+    if (!vivo.activo) return;
+    if (vivo.archivo && video.ended) return terminarEnVivo();
+    const t = vivo.archivo ? video.currentTime : (performance.now() - vivo.inicio) / 1000;
+    if (t - anterior >= 1 / CUADROS_EN_VIVO - 0.005) {
+      anterior = t;
+      let pose;
+      try { pose = detectar(); } catch (e) { console.error(e); pose = { landmarks: null, mundo: null }; }
+      const eventos = vivo.seguimiento.agregar({ t, ...pose });
+      let color = "#22d3ee";
+      for (const e of eventos) {
+        if (e.tipo === "rep") {
+          contarEnVivo(e.numero);
+          vivo.ultimaBien = !e.problema;
+        }
+        if (e.tipo === "postura") vivo.ultimaBien = !e.problema;
+        avisoEnVivo(frase(e));
+      }
+      if (ejercicio.isometrico && vivo.seguimiento.analisis?.repeticiones?.length) {
+        contarEnVivo(Math.floor(vivo.seguimiento.analisis.segundos ?? 0));
+      }
+      if (vivo.ultimaBien != null) color = vivo.ultimaBien ? COLOR_ESQUELETO.bien : COLOR_ESQUELETO.conErrores;
+      $("envivo-camara").classList.toggle("bien", vivo.ultimaBien === true);
+      $("envivo-camara").classList.toggle("con-errores", vivo.ultimaBien === false);
+      dibujarPose($("envivo-esqueleto"), video.videoWidth, video.videoHeight, pose.landmarks, color);
+    }
+    pedir();
+  };
+  pedir();
+}
+
+// Una grabación de MediaRecorder (webm) a veces no trae la duración: se la
+// busca saltando al final, así se puede mover por el video del resultado.
+function arreglarDuracion(video) {
+  video.addEventListener("loadedmetadata", () => {
+    if (video.duration !== Infinity) return;
+    video.addEventListener("timeupdate", () => { video.currentTime = 0; }, { once: true });
+    video.currentTime = 1e101;
+  }, { once: true });
+}
+
+$("envivo-terminar").addEventListener("click", () => terminarEnVivo());
+async function terminarEnVivo() {
+  const vivo = enVivo;
+  if (!vivo?.seguimiento) return;
+  const ancho = $("envivo-video").videoWidth, alto = $("envivo-video").videoHeight;
+  // Que termine de entregar lo grabado antes de cortar.
+  const grabado = vivo.grabador && vivo.grabador.state !== "inactive"
+    ? new Promise((r) => { vivo.grabador.onstop = r; vivo.grabador.stop(); })
+    : Promise.resolve();
+  pararEnVivo();
+  await grabado;
+  const poses = vivo.seguimiento.poses;
+  if (!poses.some((p) => p.landmarks)) {
+    return errorEnVivo("No te vimos en la cámara. Probá alejarte un poco para entrar entero, de costado.");
+  }
+  const video = $("video");
+  if (video.src) URL.revokeObjectURL(video.src);
+  if (vivo.archivo) video.src = URL.createObjectURL(vivo.archivo);
+  else if (vivo.partes.length) {
+    video.src = URL.createObjectURL(new Blob(vivo.partes, { type: vivo.grabador?.mimeType || vivo.formato || "video/webm" }));
+    arreglarDuracion(video);
+  } else video.removeAttribute("src");
+  const suaves = suavizarPoses(poses);
+  const { cuadros, lado, vista } = prepararCuadros(suaves, ancho, alto, { forzar: window.forzarVista });
+  ultimo = { poses: suaves, lado, cuadros, vista, toma: revisarToma(cuadros, vista), idSesion: null, enVivo: true };
+  analizarUltimo();
 }
 
 // ---------------------------------------------------------------------------
@@ -1551,7 +1816,7 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
   video.onplay = bucle;
   video.onseeked = redibujar;
   video.onloadeddata = redibujar;
-  ir("resultado", { reemplazar: pantalla === "analizando" || pantalla === "resultado" });
+  ir("resultado", { reemplazar: ["analizando", "resultado", "envivo"].includes(pantalla) });
   redibujar();
 }
 
