@@ -18,5 +18,6 @@
 // 1.24 Tu perfil y datos anónimos para entender el uso (con permiso) ·
 // 1.25 barra de abajo, Hoy con la personita, semana combinando disciplinas, cuidados y equipo ·
 // 1.26 el kine como mascota, rangos de edad de la OMS, consultorio y recordatorio en el calendario ·
-// 1.27 preguntas obligatorias la primera vez, gustos antes del lugar, guía del kine, rutina que cambia y logros
-export const VERSION = "1.27.0";
+// 1.27 preguntas obligatorias la primera vez, gustos antes del lugar, guía del kine, rutina que cambia y logros ·
+// 1.28 el kine más animado (habla, piensa, guiña, festeja) y en más pantallas, festejo del día
+export const VERSION = "1.28.0";
