@@ -794,3 +794,65 @@ body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="histor
 .mejora-cambio.baja { color: #D2553B; }
 .rutina-lista { color: #1FA67E; font-weight: 700; }
 .logros-bloque { margin: 4px 0 18px; }
+
+/* ---------------------------------------------------------------------------
+   1.28: el kine más animado (habla, piensa, guiña, festeja con papelitos,
+   entra con un saltito y reacciona al tocarlo) y el festejo del día. */
+.kine { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kine .kine-boca-g, .kine .kine-cejas, .kine .kine-mirada, .kine .kine-ojo-der, .kine .kine-puntos circle, .kine .kine-confeti rect { transform-box: view-box; }
+.kine .kine-boca-g { transform-origin: 100px 102px; }
+.kine .kine-cejas { transform-origin: 100px 58px; }
+.kine .kine-ojo-der { transform-origin: 114px 70px; }
+.kine .kine-puntos, .kine .kine-confeti { display: none; }
+
+/* Entra con un saltito y, si lo tocás, rebota. */
+.kine.kine-entra { animation: kine-entra .55s cubic-bezier(.3, 1.6, .6, 1) both; transform-origin: 50% 100%; }
+.kine.kine-toca { animation: kine-boing .5s cubic-bezier(.3, 1.6, .6, 1); transform-origin: 50% 100%; }
+@keyframes kine-entra { from { transform: translateY(14px) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes kine-boing { 0% { transform: scale(1); } 30% { transform: scale(1.08, .92); } 60% { transform: translateY(-8px) scale(.96, 1.05); } 100% { transform: none; } }
+
+/* Habla: abre y cierra la boca y levanta las cejas unos segundos. */
+.kine-habla .kine-boca-g { animation: kine-boca .22s ease-in-out 12 alternate; }
+.kine-habla .kine-cejas { animation: kine-cejas .9s ease-in-out 3; }
+@keyframes kine-boca { from { transform: scaleY(1); } to { transform: scaleY(.45); } }
+@keyframes kine-cejas { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } }
+
+/* Piensa: mira para arriba, inclina la cabeza y aparecen puntitos. */
+.kine-piensa .kine-mirada { transform: translate(4px, -4px); }
+.kine-piensa .kine-cabeza { animation: kine-duda 3s ease-in-out infinite; }
+.kine-piensa .kine-puntos { display: inline; }
+.kine-piensa .kine-puntos circle { transform-origin: center; opacity: .2; animation: kine-punto 1.5s ease-in-out infinite; }
+.kine-piensa .kine-puntos circle:nth-child(2) { animation-delay: .25s; }
+.kine-piensa .kine-puntos circle:nth-child(3) { animation-delay: .5s; }
+@keyframes kine-duda { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(-2deg); } }
+@keyframes kine-punto { 0%, 100% { opacity: .2; } 40% { opacity: 1; } }
+
+/* Guiña el ojo derecho y levanta el pulgar. */
+.kine-guina .kine-ojo-der { animation: kine-guino 2.4s ease-in-out infinite; }
+.kine-guina .kine-pulgar { animation: kine-pulgar 2.4s ease-in-out infinite; }
+@keyframes kine-guino { 0%, 45%, 70%, 100% { transform: scaleY(1); } 52%, 64% { transform: scaleY(.1); } }
+
+/* Festeja: además del salto, caen papelitos de colores. */
+.kine-festeja .kine-confeti { display: inline; }
+.kine-festeja .kine-confeti rect { transform-origin: center; animation: kine-papelito 2.2s linear infinite; animation-delay: calc(var(--i) * -.23s); }
+@keyframes kine-papelito { 0% { transform: translateY(-16px) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(120px) rotate(320deg); opacity: 0; } }
+
+/* El kine en más pantallas. */
+.kine-consejo .kine-texto { display: block; }
+.kine-consejo-globo { color: var(--texto); }
+#perfil-kine .kine-consejo-dibujo { flex-basis: 64px; }
+#analizando-kine { margin-top: 18px; }
+#resultado-kine { margin: 16px 0 6px; }
+#plan-kine { margin: 0 0 14px; }
+#tutorial-kine { margin: 14px 0 4px; }
+
+/* Festejo cuando termina el día. */
+.festejo { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: rgba(10, 16, 22, .55); animation: festejo-fondo .25s ease both; }
+.festejo[hidden] { display: none; }
+.festejo-tarjeta { width: min(100%, 360px); padding: 22px 22px 20px; border-radius: 28px; background: var(--superficie); color: var(--texto); text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, .3); animation: festejo-tarjeta .45s cubic-bezier(.3, 1.5, .6, 1) both; }
+.festejo-kine { width: 170px; margin: -4px auto 4px; }
+.festejo-tarjeta h2 { margin: 4px 0 6px; font-family: Archivo, sans-serif; font-weight: 900; font-stretch: 125%; font-size: 30px; text-transform: uppercase; line-height: 1; }
+.festejo-tarjeta p { margin: 0 0 18px; line-height: 1.45; }
+@keyframes festejo-fondo { from { opacity: 0; } }
+@keyframes festejo-tarjeta { from { transform: translateY(30px) scale(.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kine, .festejo, .festejo-tarjeta { animation: none !important; } }
