@@ -965,7 +965,7 @@ function mostrarPersonita() {
   $("personita-paso").hidden = !primerRecorrido;
   $("personita-titulo").textContent = primerRecorrido ? "Armá tu personita" : "Tu personita";
   decirKine("personita-kine", primerRecorrido
-    ? { estado: "saluda", texto: "Antes de las preguntas, armá tu personita y contame si tenés que cuidar algo." } : null);
+    ? { estado: "saluda", texto: "Elegí cómo te vas a ver y contame si tenés que cuidar algo. Después te hago unas preguntas." } : null);
   $("personita-cuidados-bloque").hidden = !primerRecorrido;
   $("personita-racha").hidden = primerRecorrido;
   $("personita-listo").textContent = primerRecorrido ? "Seguir" : "Listo";
