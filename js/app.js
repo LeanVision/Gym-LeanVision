@@ -45,7 +45,7 @@ function mostrar(id) {
   pantalla = id;
   for (const p of PANTALLAS) $(p).hidden = p !== id;
   document.body.dataset.pantalla = id;
-  $("volver").hidden = PESTANAS_APP.includes(id) || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0);
+  $("volver").hidden = PESTANAS_APP.includes(id) || id === "guia" || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0);
   $("cambiar-tema").hidden = ![...PESTANAS_APP, "ejercicios"].includes(id);
   $("pestanas-app").hidden = !PESTANAS_APP.includes(id);
   document.querySelectorAll("#pestanas-app [data-ir]").forEach((b) => {
@@ -456,8 +456,10 @@ $("kine-consejo").addEventListener("click", (ev) => {
 });
 // Cambiar los ejercicios (otra variante) o seguir igual: en los dos casos la
 // propuesta vuelve dentro de unas semanas.
+let rutinaCambiada = false;
 function cambiarRutina(cambiar) {
   const p = prefs();
+  rutinaCambiada = cambiar;
   guardarRutina({ desde: new Date().toISOString(), ...(cambiar ? { variante: p.variante + 1 } : {}) });
   mostrar(pantalla);
 }
@@ -557,10 +559,12 @@ function mostrarPlan() {
         const n = plan.semanasConRutina(prefs().desde);
         return n ? ` · hace ${DOS(n)} con estos ejercicios` : " · empezó esta semana";
       })()}</p>
-      <p class="nota">Cada unas ${plan.SEMANAS_PARA_CAMBIAR} semanas conviene cambiar los ejercicios para seguir progresando. Lo que elegiste combinar se mantiene.</p>
+      ${rutinaCambiada ? `<p class="nota rutina-lista" role="status">Listo: los ejercicios de cada día son otros. Lo que elegiste combinar se mantiene.</p>`
+        : `<p class="nota">Cada unas ${plan.SEMANAS_PARA_CAMBIAR} semanas conviene cambiar los ejercicios para seguir progresando. Lo que elegiste combinar se mantiene.</p>`}
       <button class="boton secundario chico" id="plan-otra-rutina">Cambiar ejercicios</button>
     </div>`;
   $("plan-otra-rutina").addEventListener("click", () => cambiarRutina(true));
+  rutinaCambiada = false;
   $("plan-cambiar").addEventListener("click", () => {
     irPestana("tuperfil");
     $("tuperfil-preferencias").scrollIntoView({ block: "start" });

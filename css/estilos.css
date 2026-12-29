@@ -751,7 +751,7 @@ body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="histor
 /* ---------------------------------------------------------------------------
    1.27: preguntas con varias respuestas, la guía del kine, la rutina que
    cambia, ejercicios de más y el progreso con logros. */
-.opcion.con-detalle { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.opcion.con-detalle { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding-top: 10px; padding-bottom: 10px; padding-right: 48px; }
 .opcion-detalle { font-size: 13px; font-weight: 600; opacity: .7; }
 .opcion[role="checkbox"][aria-checked="true"]::after { content: "✓"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-weight: 900; }
 .opcion[role="checkbox"] { position: relative; }
@@ -792,3 +792,4 @@ body:is([data-pantalla="inicio"], [data-pantalla="plan"], [data-pantalla="histor
 .mejora-cambio { min-width: 44px; text-align: right; font-weight: 900; }
 .mejora-cambio.sube { color: #1FA67E; }
 .mejora-cambio.baja { color: #D2553B; }
+.rutina-lista { color: #1FA67E; font-weight: 700; }
