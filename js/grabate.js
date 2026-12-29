@@ -61,7 +61,6 @@ export function dibujo(id, orientacion = "vertical") {
         <g class="g-gira ${acostado ? "a-acostado" : "a-parado"}">
           <rect class="g-celu" x="125" y="40" width="70" height="124" rx="14"/>
           <rect class="g-pantalla" x="132" y="48" width="56" height="108" rx="8"/>
-          <circle class="g-camara" cx="160" cy="56" r="2.5"/>
         </g>
         <g class="g-tilde"><circle cx="232" cy="52" r="18"/><path d="M223 52l6 6 12-13"/></g>`;
     case "altura":
@@ -77,19 +76,20 @@ export function dibujo(id, orientacion = "vertical") {
         <text class="g-rotulo" x="164" y="110" text-anchor="middle">cadera</text>`;
     case "costado":
       return `
+        <text class="g-rotulo g-chico" x="16" y="22">Visto desde arriba</text>
         <g class="g-persona-arriba">
-          <ellipse cx="90" cy="104" rx="30" ry="12"/>
-          <circle cx="90" cy="104" r="12"/>
-          <path d="M90 86v-14M84 78l6-8 6 8"/>
+          <ellipse cx="74" cy="100" rx="30" ry="12"/>
+          <circle cx="74" cy="100" r="12"/>
+          <path d="M74 82v-16M68 72l6-8 6 8"/>
         </g>
-        <text class="g-rotulo" x="90" y="148" text-anchor="middle">vos, mirando para acá ↑</text>
+        <text class="g-rotulo" x="74" y="138" text-anchor="middle">vos</text>
         <g class="g-aleja">
-          <path class="g-cono" d="M246 104L118 74v60z"/>
-          <rect class="g-celu" x="244" y="88" width="10" height="32" rx="3"/>
+          <path class="g-cono" d="M246 100L104 70v60z"/>
+          <rect class="g-celu" x="244" y="84" width="10" height="32" rx="3"/>
         </g>
-        <path class="g-linea" d="M126 172H248"/>
-        <path class="g-punta" d="M240 166l8 6-8 6M134 166l-8 6 8 6"/>
-        <text class="g-rotulo g-medida" x="187" y="164" text-anchor="middle">2 a 3 m</text>`;
+        <path class="g-linea" d="M80 172H244"/>
+        <path class="g-punta" d="M238 166l8 6-8 6M86 166l-8 6 8 6"/>
+        <text class="g-rotulo g-medida" x="162" y="162" text-anchor="middle">2 a 3 m</text>`;
     case "cuadro":
       return celularGrande(orientacion, esquinas(orientacion));
     case "grabar": {
