@@ -1464,7 +1464,7 @@ function seguirEnVivo(vivo, video, detectar) {
     if (!vivo.activo) return;
     if (vivo.archivo && video.ended) return terminarEnVivo();
     // Ni con la placa de video ni con el procesador: este celular no puede en vivo.
-    if (detectar.roto && !pruebaEnVivo) {
+    if (detectar.roto) {
       cancelarEnVivo();
       return errorEnVivo("Este celular no puede analizar mientras grabás.");
     }
