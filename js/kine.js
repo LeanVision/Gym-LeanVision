@@ -1,11 +1,12 @@
 // El kine: la mascota de Movete Bien. Un kinesiólogo deportivo dibujado en SVG
-// (cabeza pelada, barba, ambo azul, silbato y planilla) que se mueve con CSS:
+// (cabeza pelada, bigote, ambo azul, silbato y planilla) que se mueve con CSS:
 // respira, parpadea, levanta el pulgar y festeja. Da un consejo por día según
 // lo que toca hoy y lo que la persona marcó en su perfil.
 // 1.28: además habla (mueve la boca y las cejas), piensa (mira para arriba con
 // puntitos), guiña un ojo, festeja con papelitos, entra con un saltito y
 // reacciona cuando lo tocás. Acompaña en más pantallas: las preguntas, la
 // semana, cómo filmar, mientras analiza y el resultado.
+// 1.29: bigote en lugar de barba, y presenta la app la primera vez.
 
 const PIEL = "#EBAE82";
 const PIEL_SOMBRA = "#D38E62";
@@ -40,11 +41,11 @@ export function dibujo({ estado = "", titulo = "El kine", habla = false, entra =
       <ellipse cx="137" cy="80" rx="8" ry="11" fill="${PIEL_SOMBRA}"/>
       <ellipse cx="100" cy="72" rx="37" ry="45" fill="${PIEL}"/>
       <ellipse cx="86" cy="42" rx="13" ry="7" fill="#fff" opacity=".35"/>
-      <path d="M64 82 C64 110 80 126 100 126 C120 126 136 110 136 82 C131 96 125 100 118 97 C112 94 107 92 100 92 C93 92 88 94 82 97 C75 100 69 96 64 82 Z" fill="${PELO}"/>
       <g class="kine-boca-g">
         <path class="kine-boca" d="M86 101 Q100 116 114 101 Q100 105 86 101 Z" fill="#7A2E2E"/>
         <path d="M89 102 Q100 106 111 102 L110 105 Q100 109 90 105 Z" fill="#fff"/>
       </g>
+      <path class="kine-bigote" d="M100 94 C95 88 85 88 79 95 C77 98 78 101 81 100 C87 96 94 96 100 99 C106 96 113 96 119 100 C122 101 123 98 121 95 C115 88 105 88 100 94 Z" fill="${PELO}"/>
       <ellipse cx="76" cy="84" rx="7" ry="4" fill="#E0735A" opacity=".25"/>
       <ellipse cx="124" cy="84" rx="7" ry="4" fill="#E0735A" opacity=".25"/>
       <g class="kine-cejas">
@@ -83,6 +84,14 @@ export function dibujo({ estado = "", titulo = "El kine", habla = false, entra =
   </g>
 </svg>`;
 }
+
+// La primera vez, antes de todo: qué es la app, en cuatro pasos.
+export const PRESENTACION = [
+  { titulo: "Movete bien", texto: "Soy el kine, tu kinesiólogo deportivo en el celular. Te ayudo a entrenar bien y a cuidar tu cuerpo.", estado: "saluda" },
+  { titulo: "Tu semana", texto: "Con lo que me contás te armo una semana de ejercicios: gym, calistenia, movilidad o yoga, o una mezcla.", estado: "guina" },
+  { titulo: "Grabate", texto: "Apoyá el celular de costado, hacé la serie y te digo qué corregir. Tu video no sale del celular.", estado: "piensa" },
+  { titulo: "Mirá cómo mejorás", texto: "Vas a ver tu técnica, tus logros y lo que ganás entrenando. Empecemos por conocerte.", estado: "festeja" },
+];
 
 const GENERALES = [
   "Antes de cargar peso, hacé cinco minutos de entrada en calor.",
@@ -128,7 +137,7 @@ export function otroConsejo({ perfil, prefs, n = 1, hoy = new Date() } = {}) {
 
 // Lo que dice en cada pregunta del perfil.
 export const EN_PREGUNTA = {
-  objetivo: "¡Hola! Contame un poco de vos y te armo la semana.",
+  objetivo: "Ahora contame un poco de vos y te armo la semana.",
   edad: "Con la edad cuido cuánto exigirte y qué ejercicios proponerte.",
   experiencia: "Así arrancamos con la carga justa, ni de más ni de menos.",
   gustos: "Lo que te gusta es lo que vas a sostener en el tiempo.",
