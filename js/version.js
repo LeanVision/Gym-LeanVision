@@ -19,5 +19,6 @@
 // 1.25 barra de abajo, Hoy con la personita, semana combinando disciplinas, cuidados y equipo ·
 // 1.26 el kine como mascota, rangos de edad de la OMS, consultorio y recordatorio en el calendario ·
 // 1.27 preguntas obligatorias la primera vez, gustos antes del lugar, guía del kine, rutina que cambia y logros ·
-// 1.28 el kine más animado (habla, piensa, guiña, festeja) y en más pantallas, festejo del día
-export const VERSION = "1.28.0";
+// 1.28 el kine más animado (habla, piensa, guiña, festeja) y en más pantallas, festejo del día ·
+// 1.29 presentación de la app, personita y cuidados antes de las preguntas, kine con bigote
+export const VERSION = "1.29.0";

@@ -97,3 +97,14 @@ test("consejos para filmar, mientras analiza y el festejo del día", () => {
   assert.match(kine.festejoDelDia({ ejercicios: 1 }), /el ejercicio de hoy/);
   assert.match(kine.festejoDelDia({ ejercicios: 4, semanaCompleta: true }), /los 4 ejercicios de hoy y completaste la semana/);
 });
+
+test("1.29: el kine tiene bigote y presenta la app", () => {
+  const svg = kine.dibujo();
+  assert.match(svg, /class="kine-bigote"/);
+  assert.equal(kine.PRESENTACION.length, 4);
+  for (const p of kine.PRESENTACION) {
+    assert.ok(p.titulo && p.texto);
+    assert.ok(kine.ESTADOS.includes(p.estado), p.estado);
+  }
+  assert.match(kine.PRESENTACION.at(-1).texto, /conocerte/);
+});
