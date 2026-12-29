@@ -520,7 +520,11 @@ function mostrarPerfil() {
   $("perfil-intro").textContent = pasoPerfil === 0
     ? "Con estas respuestas te sugerimos por dónde empezar y armamos tu semana."
     : "";
-  $("perfil-intro").hidden = pasoPerfil !== 0;
+  // En la primera pregunta lo dice el kine.
+  $("perfil-intro").hidden = true;
+  $("perfil-nota").textContent = borrador.edad === "menos18"
+    ? "Tus respuestas se guardan en este celular. Con menos de 18, la app no comparte nada."
+    : "Tus respuestas se guardan en este celular. Al final te preguntamos si querés compartirlas, sin tu nombre.";
   $("perfil-kine").hidden = pasoPerfil !== 0;
   if (pasoPerfil === 0) {
     $("perfil-kine").innerHTML = `
