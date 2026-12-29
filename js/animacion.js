@@ -513,8 +513,9 @@ const FIGURAS = {
     figura: (p) => {
       const cadera = [p.cx, p.cy];
       const t = torso(cadera, 90 - p.tronco, 90 - p.tronco * 0.4);
-      const codo = polar(t.hombro, L.brazo, -70 - p.tronco);
-      const mano = polar(codo, 11, 80 - p.tronco);
+      // Codos abajo y adelante del pecho, la pesa debajo del mentón.
+      const codo = polar(t.hombro, 13, -55 - p.tronco);
+      const mano = polar(codo, 10, 95 - p.tronco);
       return {
         lineas: [piernaDePie(cadera, [60, PISO - 3]), t.hueso, [t.hombro, codo, mano]],
         cabeza: t.cabeza,
@@ -610,7 +611,7 @@ const FIGURAS = {
     arriba: { g: 270 },
     abajo: { g: 168 },
     figura: (p) => {
-      const cadera = [58, 53];
+      const cadera = [58, 50];
       const t = torso(cadera, 90, 90);
       const mano = [74, PISO - 50];
       const codo = articulacion(t.hombro, mano, L.brazo, L.antebrazo, [0, 1]);
