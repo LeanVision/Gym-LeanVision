@@ -199,7 +199,8 @@ function mostrarHistorial() {
     <div class="progreso-cabeza">
       <div class="kine-consejo-dibujo">${kine.dibujo({ estado: l.semanas ? "festeja" : "saluda", titulo: "El kine" })}</div>
       <p><strong>${l.semanas ? `${DOS(l.semanas)} entrenando` : "Tu progreso empieza acá"}</strong>
-        ${l.proximo ? (l.faltan ? `Te ${l.faltan === 1 ? "falta 1 semana" : `faltan ${l.faltan} semanas`} para: ${l.proximo.texto.charAt(0).toLowerCase()}${l.proximo.texto.slice(1)}` : `Grabá tu primera serie: ${l.proximo.texto.toLowerCase()}`) : "Ya pasaste todos los hitos. ¡Seguí así!"}</p>
+        ${!lista.length ? "Grabá tu primera serie y la próxima vez te muestro cuánto mejoraste."
+          : l.proximo ? `Próximo hito: ${l.proximo.titulo}${l.faltan ? `, en ${DOS(l.faltan)}` : ""}.` : "Ya pasaste todos los hitos. ¡Seguí así!"}</p>
     </div>
     <ol class="logros">${l.lista.map((x) => `
       <li class="${x.logrado ? "logrado" : ""}"><span class="logro-marca" aria-label="${x.logrado ? "Logrado" : "Todavía no"}"></span>
