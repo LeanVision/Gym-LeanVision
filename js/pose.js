@@ -40,10 +40,35 @@ async function crearDetector(modelo) {
     numPoses: 1,
   });
   try {
-    return await PoseLandmarker.createFromOptions(archivos, opciones("GPU"));
+    const detector = await PoseLandmarker.createFromOptions(archivos, opciones("GPU"));
+    detector.enGPU = true;
+    detector.crearEnCPU = () => PoseLandmarker.createFromOptions(archivos, opciones("CPU"));
+    return detector;
   } catch {
     // Celulares o navegadores sin WebGL: más lento, pero anda.
     return await PoseLandmarker.createFromOptions(archivos, opciones("CPU"));
+  }
+}
+
+// Algunos navegadores crean el detector con la placa de video pero fallan al
+// analizar el primer cuadro (WebGL a medias). Se prueba con un cuadro del
+// video y, si falla, se pasa a la versión que usa solo el procesador.
+async function detectorListo(modo, video) {
+  const { modelo } = MODOS[modo] ?? MODOS.rapido;
+  detectores[modo] ??= await crearDetector(modelo);
+  const detector = detectores[modo];
+  if (!detector.enGPU || detector.probado) return detector;
+  try {
+    marcas[modo] = Math.max((marcas[modo] ?? 0) + 1, Math.round(performance.now()));
+    detector.detectForVideo(video, marcas[modo]);
+    detector.probado = true;
+    return detector;
+  } catch (error) {
+    console.warn("Sin placa de video para el análisis, se usa el procesador", error);
+    const enCPU = await detector.crearEnCPU();
+    try { detector.close(); } catch { /* ya estaba cerrado */ }
+    detectores[modo] = enCPU;
+    return enCPU;
   }
 }
 
@@ -145,9 +170,8 @@ function recorrerReproduciendo(video, resultado, desde, paso, analizarCuadro, al
  * con la cámara) y devuelve {landmarks, mundo} (null si no ve a nadie).
  */
 export async function detectorEnVivo(video, modo = "rapido") {
-  const { modelo, escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
-  detectores[modo] ??= await crearDetector(modelo);
-  const detector = detectores[modo];
+  const { escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
+  const detector = await detectorListo(modo, video);
   const escalar = (puntos) => (puntos && escalaVisibilidad !== 1
     ? puntos.map((p) => ({ ...p, visibility: Math.min(1, (p.visibility ?? 1) * escalaVisibilidad) }))
     : puntos);
@@ -167,11 +191,10 @@ export async function detectorEnVivo(video, modo = "rapido") {
  * video y rechaza con un error de nombre "AbortError".
  */
 export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido", senal = null) {
-  const { modelo, cuadrosPorSegundo, escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
-  detectores[modo] ??= await crearDetector(modelo);
-  const detector = detectores[modo];
+  const { cuadrosPorSegundo, escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
   if (senal?.aborted) throw cancelado();
   await prepararVideo(video);
+  const detector = await detectorListo(modo, video);
   const duracion = video.duration;
   const paso = 1 / cuadrosPorSegundo;
   const resultado = [];
