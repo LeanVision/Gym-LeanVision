@@ -11,7 +11,7 @@ const perfil = { objetivo: "fuerza", edad: "18a44", experiencia: "aveces", lugar
 
 test("el kine se dibuja con sus partes animadas", () => {
   const svg = kine.dibujo({ estado: "festeja" });
-  assert.match(svg, /^<svg class="kine kine-festeja"/);
+  assert.match(svg, /^<svg class="kine kine-festeja[ "]/);
   for (const parte of ["kine-todo", "kine-ojos", "kine-pulgar", "kine-silbato"]) assert.ok(svg.includes(parte), parte);
 });
 
@@ -54,4 +54,46 @@ test("el recordatorio se repite los días que entrena, desde el próximo", () =>
   assert.match(ics, /TRIGGER:-PT10M/);
   assert.ok(ics.endsWith("END:VCALENDAR\r\n"));
   assert.equal(plan.recordatorio(null), null);
+});
+
+// 1.28: el kine más animado y en más pantallas.
+test("el kine tiene boca, cejas, guiño, puntitos y papelitos para animar", () => {
+  const svg = kine.dibujo({ estado: "piensa", habla: true });
+  assert.match(svg, /^<svg class="kine kine-piensa kine-habla kine-entra"/);
+  for (const parte of ["kine-boca-g", "kine-cejas", "kine-mirada", "kine-ojo-der", "kine-puntos", "kine-confeti"]) assert.ok(svg.includes(parte), parte);
+  assert.match(kine.dibujo({ entra: false }), /^<svg class="kine"/);
+});
+
+test("el kine dice algo en cada pregunta del perfil", async () => {
+  const { PREGUNTAS } = await import("../js/perfil.js");
+  for (const q of PREGUNTAS) assert.ok(kine.EN_PREGUNTA[q.id], q.id);
+});
+
+test("al tocarlo, el kine da otro consejo distinto del del día", () => {
+  const hoy = new Date(2026, 11, 29, 9);
+  const delDia = kine.consejo({ perfil, dia: { hoy: true }, hoy }).texto;
+  assert.notEqual(kine.otroConsejo({ perfil, n: 1, hoy }), delDia);
+  assert.notEqual(kine.otroConsejo({ perfil, n: 1, hoy }), kine.otroConsejo({ perfil, n: 2, hoy }));
+});
+
+test("el kine comenta la semana", () => {
+  assert.equal(kine.sobreLaSemana({ dias: 0, hechos: 0 }), null);
+  assert.match(kine.sobreLaSemana({ dias: 3, hechos: 0 }).texto, /3 días/);
+  assert.match(kine.sobreLaSemana({ dias: 3, hechos: 1 }).texto, /Vas 1 de 3/);
+  assert.equal(kine.sobreLaSemana({ dias: 3, hechos: 3 }).estado, "festeja");
+});
+
+test("el kine reacciona al resultado", () => {
+  assert.equal(kine.sobreElResultado({ repeticiones: 0 }).estado, "piensa");
+  assert.equal(kine.sobreElResultado({ puntaje: 70, repeticiones: 5, conErrores: 2, record: true }).estado, "festeja");
+  assert.equal(kine.sobreElResultado({ puntaje: 95, repeticiones: 5, conErrores: 0 }).estado, "festeja");
+  assert.match(kine.sobreElResultado({ puntaje: 85, repeticiones: 5, conErrores: 1, problema: "Rodillas hacia adentro" }).texto, /«Rodillas hacia adentro»/);
+  assert.equal(kine.sobreElResultado({ puntaje: 60, repeticiones: 5, conErrores: 3 }).estado, "saluda");
+});
+
+test("consejos para filmar, mientras analiza y el festejo del día", () => {
+  assert.ok(kine.paraFilmar({ ejercicio: "sentadilla" }).length > 10);
+  assert.ok(kine.MIENTRAS_ANALIZA.length >= 3);
+  assert.match(kine.festejoDelDia({ ejercicios: 1 }), /el ejercicio de hoy/);
+  assert.match(kine.festejoDelDia({ ejercicios: 4, semanaCompleta: true }), /los 4 ejercicios de hoy y completaste la semana/);
 });

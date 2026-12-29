@@ -2,6 +2,10 @@
 // (cabeza pelada, barba, ambo azul, silbato y planilla) que se mueve con CSS:
 // respira, parpadea, levanta el pulgar y festeja. Da un consejo por día según
 // lo que toca hoy y lo que la persona marcó en su perfil.
+// 1.28: además habla (mueve la boca y las cejas), piensa (mira para arriba con
+// puntitos), guiña un ojo, festeja con papelitos, entra con un saltito y
+// reacciona cuando lo tocás. Acompaña en más pantallas: las preguntas, la
+// semana, cómo filmar, mientras analiza y el resultado.
 
 const PIEL = "#EBAE82";
 const PIEL_SOMBRA = "#D38E62";
@@ -9,9 +13,16 @@ const PELO = "#3A2A22";
 const AMBO = "#1F3A5F";
 const CELESTE = "#5BC8F5";
 
-// estado: "" (quieto, solo respira y parpadea), "saluda" o "festeja".
-export function dibujo({ estado = "", titulo = "El kine" } = {}) {
-  return `<svg class="kine${estado ? ` kine-${estado}` : ""}" viewBox="0 0 200 220" role="img" aria-label="${titulo}">
+const CONFETI = ["#FF7A59", "#2FC79A", "#FFC542", "#5BC8F5", "#B58CFF"];
+
+// estado: "" (quieto, solo respira y parpadea), "saluda", "festeja", "piensa"
+// o "guina". habla: mueve la boca unos segundos. entra: aparece con un saltito.
+export const ESTADOS = ["", "saluda", "festeja", "piensa", "guina"];
+export function dibujo({ estado = "", titulo = "El kine", habla = false, entra = true } = {}) {
+  const clases = ["kine", estado && `kine-${estado}`, habla && "kine-habla", entra && "kine-entra"].filter(Boolean).join(" ");
+  return `<svg class="${clases}" viewBox="0 0 200 220" role="img" aria-label="${titulo}">
+  <g class="kine-confeti" aria-hidden="true">${[[14, 8, 0], [44, 0, 1], [80, 14, 2], [122, 4, 3], [158, 12, 4], [188, 2, 0], [30, 30, 2], [172, 34, 1], [100, -6, 4], [64, 36, 3]]
+    .map(([x, y, c], i) => `<rect x="${x}" y="${y}" width="7" height="11" rx="1.5" fill="${CONFETI[c]}" style="--i: ${i}"/>`).join("")}</g>
   <g class="kine-todo">
     <path d="M26 220 C28 172 50 152 78 147 L122 147 C150 152 172 172 174 220 Z" fill="${AMBO}"/>
     <rect x="88" y="116" width="24" height="36" rx="6" fill="${PIEL_SOMBRA}"/>
@@ -30,17 +41,23 @@ export function dibujo({ estado = "", titulo = "El kine" } = {}) {
       <ellipse cx="100" cy="72" rx="37" ry="45" fill="${PIEL}"/>
       <ellipse cx="86" cy="42" rx="13" ry="7" fill="#fff" opacity=".35"/>
       <path d="M64 82 C64 110 80 126 100 126 C120 126 136 110 136 82 C131 96 125 100 118 97 C112 94 107 92 100 92 C93 92 88 94 82 97 C75 100 69 96 64 82 Z" fill="${PELO}"/>
-      <path class="kine-boca" d="M86 101 Q100 116 114 101 Q100 105 86 101 Z" fill="#7A2E2E"/>
-      <path d="M89 102 Q100 106 111 102 L110 105 Q100 109 90 105 Z" fill="#fff"/>
+      <g class="kine-boca-g">
+        <path class="kine-boca" d="M86 101 Q100 116 114 101 Q100 105 86 101 Z" fill="#7A2E2E"/>
+        <path d="M89 102 Q100 106 111 102 L110 105 Q100 109 90 105 Z" fill="#fff"/>
+      </g>
       <ellipse cx="76" cy="84" rx="7" ry="4" fill="#E0735A" opacity=".25"/>
       <ellipse cx="124" cy="84" rx="7" ry="4" fill="#E0735A" opacity=".25"/>
-      <path d="M77 59 Q86 52 95 58 M105 58 Q114 52 123 59" fill="none" stroke="${PELO}" stroke-width="5" stroke-linecap="round"/>
-      <g class="kine-ojos">
-        <ellipse cx="86" cy="70" rx="5" ry="6" fill="#22180F"/>
-        <ellipse cx="114" cy="70" rx="5" ry="6" fill="#22180F"/>
-        <circle cx="87.6" cy="68" r="1.6" fill="#fff"/>
-        <circle cx="115.6" cy="68" r="1.6" fill="#fff"/>
+      <g class="kine-cejas">
+        <path d="M77 59 Q86 52 95 58 M105 58 Q114 52 123 59" fill="none" stroke="${PELO}" stroke-width="5" stroke-linecap="round"/>
       </g>
+      <g class="kine-mirada"><g class="kine-ojos">
+        <ellipse cx="86" cy="70" rx="5" ry="6" fill="#22180F"/>
+        <circle cx="87.6" cy="68" r="1.6" fill="#fff"/>
+        <g class="kine-ojo-der">
+          <ellipse cx="114" cy="70" rx="5" ry="6" fill="#22180F"/>
+          <circle cx="115.6" cy="68" r="1.6" fill="#fff"/>
+        </g>
+      </g></g>
       <path d="M100 72 Q95 85 101 88" fill="none" stroke="${PIEL_SOMBRA}" stroke-width="3" stroke-linecap="round"/>
     </g>
     <path d="M28 206 C22 190 28 172 46 160 L62 178 C52 186 48 196 46 208 Z" fill="${AMBO}"/>
@@ -60,6 +77,9 @@ export function dibujo({ estado = "", titulo = "El kine" } = {}) {
       ${[166, 180, 194].map((y) => `<path d="M137 ${y} l3 3 l5 -6" fill="none" stroke="#2FA866" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M149 ${y} h17" stroke="#C5CCD3" stroke-width="2.5" stroke-linecap="round"/>`).join("")}
     </g>
     <ellipse cx="134" cy="200" rx="10" ry="8.5" fill="${PIEL}"/>
+  </g>
+  <g class="kine-puntos" aria-hidden="true">
+    <circle cx="150" cy="38" r="5" fill="${CELESTE}"/><circle cx="166" cy="24" r="6.5" fill="${CELESTE}"/><circle cx="185" cy="8" r="8" fill="${CELESTE}"/>
   </g>
 </svg>`;
 }
@@ -83,13 +103,80 @@ const POR_CUIDADO = {
 
 // Un consejo para hoy. Cambia una vez por día y depende de lo que toca y de
 // los cuidados marcados. Devuelve { texto, estado } para el dibujo.
+function opciones(perfil, prefs) {
+  const lista = [...GENERALES];
+  for (const c of prefs?.cuidados ?? []) if (POR_CUIDADO[c]) lista.push(POR_CUIDADO[c], POR_CUIDADO[c]);
+  if (["60a74", "75a89", "90mas"].includes(perfil?.edad)) lista.push("Tené una silla o una pared cerca para el equilibrio.", "Tené una silla o una pared cerca para el equilibrio.");
+  if (perfil?.experiencia === "empiezo") lista.push("Empezá con poco peso: primero la técnica, después la carga.");
+  return lista;
+}
+const diaDelAno = (hoy) => Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
+
 export function consejo({ perfil, prefs, dia, hechos = 0, total = 0, hoy = new Date() } = {}) {
   if (total > 0 && hechos >= total) return { texto: "¡Hoy ya está! Estirá cinco minutos y a descansar.", estado: "festeja" };
   if (dia && !dia.hoy) return { texto: "Hoy descansás. Una caminata de 20 minutos ayuda a recuperar.", estado: "" };
-  const opciones = [...GENERALES];
-  for (const c of prefs?.cuidados ?? []) if (POR_CUIDADO[c]) opciones.push(POR_CUIDADO[c], POR_CUIDADO[c]);
-  if (["60a74", "75a89", "90mas"].includes(perfil?.edad)) opciones.push("Tené una silla o una pared cerca para el equilibrio.", "Tené una silla o una pared cerca para el equilibrio.");
-  if (perfil?.experiencia === "empiezo") opciones.push("Empezá con poco peso: primero la técnica, después la carga.");
-  const n = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 864e5);
-  return { texto: opciones[n % opciones.length], estado: hechos > 0 ? "saluda" : "" };
+  const lista = opciones(perfil, prefs);
+  return { texto: lista[diaDelAno(hoy) % lista.length], estado: hechos > 0 ? "saluda" : "" };
+}
+
+// Cuando lo tocás, otro consejo (el n-ésimo después del del día, sin repetir el
+// que ya estaba a la vista mientras haya otros).
+export function otroConsejo({ perfil, prefs, n = 1, hoy = new Date() } = {}) {
+  const lista = [...new Set(opciones(perfil, prefs))];
+  return lista[(diaDelAno(hoy) + n) % lista.length];
+}
+
+// Lo que dice en cada pregunta del perfil.
+export const EN_PREGUNTA = {
+  objetivo: "¡Hola! Contame un poco de vos y te armo la semana.",
+  edad: "Con la edad cuido cuánto exigirte y qué ejercicios proponerte.",
+  experiencia: "Así arrancamos con la carga justa, ni de más ni de menos.",
+  gustos: "Lo que te gusta es lo que vas a sostener en el tiempo.",
+  lugar: "Así sé con qué contás para entrenar.",
+  dias: "Mejor pocos días seguros que muchos a medias.",
+};
+
+// Sobre la semana: cuántos días van y cuántos faltan.
+export function sobreLaSemana({ dias, hechos }) {
+  if (!dias) return null;
+  if (hechos >= dias) return { texto: "¡Semana completa! Descansá bien y el lunes arrancamos de nuevo.", estado: "festeja" };
+  if (hechos > 0) return { texto: `Vas ${hechos} de ${dias} días esta semana. ¡Seguí así!`, estado: "saluda" };
+  return { texto: `Esta semana son ${dias} días. Arrancá por el primero y vamos de a poco.`, estado: "" };
+}
+
+// Antes de grabar: un consejo para filmar (cambia según el día y el ejercicio).
+const PARA_FILMAR = [
+  "Apoyá el celular en algo firme, más o menos a la altura de tu cadera.",
+  "Con 3 a 5 repeticiones me alcanza para corregirte.",
+  "Si la ropa contrasta con la pared, te veo mejor.",
+  "Mirá el paso marcado: es el que más importa en este ejercicio.",
+  "Que entres entero en el cuadro, de la cabeza a los pies.",
+];
+export function paraFilmar({ ejercicio = "", hoy = new Date() } = {}) {
+  return PARA_FILMAR[(diaDelAno(hoy) + ejercicio.length) % PARA_FILMAR.length];
+}
+
+// Mientras analiza el video: va diciendo qué mira.
+export const MIENTRAS_ANALIZA = [
+  "Miro tu video cuadro por cuadro…",
+  "Busco el punto más bajo de cada repetición…",
+  "Reviso rodillas, cadera, espalda y hombros…",
+  "Cuento las repeticiones…",
+  "Ya casi: preparo los consejos…",
+];
+
+// Después del análisis: cómo le fue, en una frase, y con qué cara.
+export function sobreElResultado({ puntaje = null, repeticiones = 0, conErrores = 0, record = false, problema = "" } = {}) {
+  if (!repeticiones) return { texto: "No llegué a ver repeticiones. Probá de costado y con todo el cuerpo en cuadro.", estado: "piensa" };
+  if (record) return { texto: "¡Récord! Es tu mejor puntaje en este ejercicio.", estado: "festeja" };
+  if (!conErrores) return { texto: "¡Impecable! No hay nada para corregir en esta serie.", estado: "festeja" };
+  const foco = problema ? `«${problema}»` : "lo que te marco abajo";
+  if (puntaje != null && puntaje >= 80) return { texto: `Muy bien. Ajustá ${foco} y la próxima sale todavía mejor.`, estado: "guina" };
+  return { texto: `Vamos bien. Concentrate en ${foco}: abajo te explico cómo.`, estado: "saluda" };
+}
+
+// Cuando termina todos los ejercicios del día.
+export function festejoDelDia({ ejercicios = 0, semanaCompleta = false } = {}) {
+  const hechos = ejercicios === 1 ? "el ejercicio de hoy" : `los ${ejercicios} ejercicios de hoy`;
+  return `Hiciste ${hechos}${semanaCompleta ? " y completaste la semana" : ""}. Estirá cinco minutos y a descansar.`;
 }

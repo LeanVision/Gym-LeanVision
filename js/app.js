@@ -352,6 +352,15 @@ function guardarRutina(cambio) {
 const semanaActual = () => (perfil ? plan.armarSemanaMixta(perfil, prefs()) : null);
 const fechasSesiones = () => sesionesConocidas().map((s) => s.fecha);
 const DOS = (n) => (n === 1 ? "1 semana" : `${n} semanas`);
+
+// El kine con su globo. charla: si lo tocás, te da otro consejo.
+const globoKine = ({ estado = "", titulo = "El kine", texto, acciones = "", charla = false, habla = true }) => `
+  <div class="kine-consejo-dibujo"${charla ? ' data-charla="1"' : ""}>${kine.dibujo({ estado, habla })}</div>
+  <div class="kine-consejo-globo"><strong>${titulo}</strong><span class="kine-texto">${texto}</span>${acciones}</div>`;
+function decirKine(id, globo) {
+  $(id).hidden = !globo;
+  if (globo) $(id).innerHTML = globoKine(globo);
+}
 const OBJETIVO_CORTO = { fuerza: "más fuerza", musculo: "ganar músculo", moverme: "moverte mejor", activo: "mantenerte activo", flexibilidad: "flexibilidad y calma" };
 const iconoDe = (clave) => (GRUPOS[clave] ?? EJERCICIOS[clave]).icono;
 const dibujoEjercicio = (clave) => {
@@ -428,20 +437,52 @@ function mostrarHoy(semana) {
       ? `<button class="boton-texto hoy-mas" data-mas="1">¿Te quedaste con ganas? Sumá 2 ejercicios más</button>` : ""}`;
   const semanas = plan.semanasConRutina(prefs().desde);
   if (plan.proponerCambio(prefs())) {
-    $("kine-consejo").innerHTML = `
-      <div class="kine-consejo-dibujo">${kine.dibujo({ estado: "saluda", titulo: "El kine" })}</div>
-      <div class="kine-consejo-globo"><strong>El kine te propone</strong>Hace ${DOS(semanas)} que hacés los mismos ejercicios. Si querés, te doy otros para seguir progresando.
-        <span class="kine-acciones">
+    decirKine("kine-consejo", {
+      estado: "piensa", titulo: "El kine te propone",
+      texto: `Hace ${DOS(semanas)} que hacés los mismos ejercicios. Si querés, te doy otros para seguir progresando.`,
+      acciones: `<span class="kine-acciones">
           <button class="boton principal chico" data-rutina="cambiar">Cambiar ejercicios</button>
           <button class="boton-texto" data-rutina="seguir">Seguir así</button>
-        </span></div>`;
-    return;
+        </span>`,
+    });
+  } else {
+    const c = kine.consejo({ perfil, prefs: prefs(), dia, hechos: items.filter((x) => x.hecho).length, total: dia.hoy ? items.length : 0 });
+    decirKine("kine-consejo", { ...c, titulo: "Consejo del kine · tocalo para otro", charla: true });
   }
-  const c = kine.consejo({ perfil, prefs: prefs(), dia, hechos: items.filter((x) => x.hecho).length, total: dia.hoy ? items.length : 0 });
-  $("kine-consejo").innerHTML = `
-    <div class="kine-consejo-dibujo">${kine.dibujo({ estado: c.estado, titulo: "El kine" })}</div>
-    <p class="kine-consejo-globo"><strong>Consejo del kine</strong>${c.texto}</p>`;
+  // Terminó todo lo de hoy: el kine festeja (una vez por día).
+  if (dia.hoy && !siguiente) festejar(items.length);
 }
+
+// El festejo del día: una tarjeta con el kine saltando y papelitos.
+function festejar(ejercicios) {
+  try {
+    if (localStorage.getItem("festejoHoy") === fechaHoy()) return;
+    localStorage.setItem("festejoHoy", fechaHoy());
+  } catch { return; }
+  const semana = semanaActual();
+  const hechos = plan.diasEntrenados(fechasSesiones());
+  const semanaCompleta = !!semana && semana.dias.every((d) => hechos.has(d.dia));
+  $("festejo-kine").innerHTML = kine.dibujo({ estado: "festeja", habla: true });
+  $("festejo-texto").textContent = kine.festejoDelDia({ ejercicios, semanaCompleta });
+  $("festejo").hidden = false;
+  $("festejo-cerrar").focus();
+}
+$("festejo-cerrar").addEventListener("click", () => { $("festejo").hidden = true; });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("festejo").hidden) $("festejo").hidden = true; });
+$("festejo").addEventListener("click", (ev) => { if (ev.target === $("festejo")) $("festejo").hidden = true; });
+
+// Tocar al kine: rebota, habla y, en el consejo del día, cuenta otro.
+let toquesKine = 0;
+document.addEventListener("click", (ev) => {
+  const svg = ev.target.closest?.("svg.kine");
+  if (!svg) return;
+  svg.classList.remove("kine-entra", "kine-toca", "kine-habla");
+  void svg.getBoundingClientRect(); // para que las animaciones arranquen de nuevo
+  svg.classList.add("kine-toca", "kine-habla");
+  const caja = svg.closest(".kine-consejo-dibujo");
+  const texto = caja?.dataset.charla && caja.parentElement.querySelector(".kine-texto");
+  if (texto) texto.textContent = kine.otroConsejo({ perfil, prefs: prefs(), n: ++toquesKine });
+});
 
 // Ejercicios de más pedidos hoy (se guardan con la fecha y vencen solos).
 const fechaHoy = () => new Date().toDateString();
@@ -528,6 +569,7 @@ function mostrarPlan() {
   const semana = semanaActual();
   $("plan-recordatorio").hidden = !semana;
   if (!semana) {
+    decirKine("plan-kine", null);
     $("plan-resumen").textContent = "Contanos sobre vos y armamos tu semana combinando disciplinas.";
     $("plan-contenido").innerHTML = `<button class="boton principal ancho" id="plan-empezar">Contanos sobre vos</button>`;
     $("plan-empezar").addEventListener("click", () => { empezarPerfil(); ir("perfil"); });
@@ -538,6 +580,7 @@ function mostrarPlan() {
   const cuenta = plan.mezcla(semana);
   const hoy = new Date().getDay();
   const hechos = plan.diasEntrenados(fechasSesiones());
+  decirKine("plan-kine", kine.sobreLaSemana({ dias: semana.dias.length, hechos: semana.dias.filter((d) => hechos.has(d.dia)).length }));
   const fila = (n) => {
     const dia = semana.dias.find((d) => d.dia === n);
     if (!dia) {
@@ -611,17 +654,13 @@ function mostrarPerfil() {
   $("perfil-intro").textContent = pasoPerfil === 0
     ? "Con estas respuestas te sugerimos por dónde empezar y armamos tu semana."
     : "";
-  // En la primera pregunta lo dice el kine.
+  // El kine acompaña cada pregunta (en la primera, el saludo).
   $("perfil-intro").hidden = true;
   $("perfil-nota").textContent = borrador.edad === "menos18"
     ? "Tus respuestas se guardan en este celular. Con menos de 18, la app no comparte nada."
     : "Tus respuestas se guardan en este celular. Al final te preguntamos si querés compartirlas, sin tu nombre.";
-  $("perfil-kine").hidden = pasoPerfil !== 0;
-  if (pasoPerfil === 0) {
-    $("perfil-kine").innerHTML = `
-      <div class="kine-consejo-dibujo">${kine.dibujo({ estado: "saluda" })}</div>
-      <p class="kine-consejo-globo"><strong>El kine</strong>¡Hola! Contame un poco de vos y te armo la semana.</p>`;
-  }
+  decirKine("perfil-kine", kine.EN_PREGUNTA[q.id]
+    ? { estado: pasoPerfil === 0 ? "saluda" : q.id === "gustos" ? "guina" : "", texto: kine.EN_PREGUNTA[q.id] } : null);
   if (q.ayuda) {
     $("perfil-intro").textContent = q.ayuda;
     $("perfil-intro").hidden = false;
@@ -727,7 +766,7 @@ function pasosGuia() {
       texto: `${s.motivo} Tu semana combina ${mezcla.join(", ").replace(/, ([^,]*)$/, " y $1")}: lo podés cambiar cuando quieras en Perfil.`,
       estado: "saluda",
     },
-    { titulo: "Hoy", texto: "Cada día te muestro qué toca. Tocá un ejercicio para ver cómo se hace y, cuando lo hagas, queda marcado.", estado: "" },
+    { titulo: "Hoy", texto: "Cada día te muestro qué toca. Tocá un ejercicio para ver cómo se hace y, cuando lo hagas, queda marcado. Y si me tocás a mí, te doy otro consejo.", estado: "guina" },
     { titulo: "Grabate", texto: "Apoyá el celular de costado, a 2 o 3 metros, y hacé la serie. Te digo qué corregir. El video no sale del celular.", estado: "" },
     { titulo: "Tu progreso", texto: "En Progreso ves cómo mejora tu técnica y lo que vas logrando. Después de unas semanas te propongo cambiar los ejercicios.", estado: "festeja" },
   ].filter(Boolean);
@@ -736,7 +775,7 @@ function mostrarGuia() {
   const pasos = pasosGuia();
   pasoGuia = Math.min(pasoGuia, pasos.length - 1);
   const p = pasos[pasoGuia];
-  $("guia-kine").innerHTML = kine.dibujo({ estado: p.estado, titulo: "El kine" });
+  $("guia-kine").innerHTML = kine.dibujo({ estado: p.estado, titulo: "El kine", habla: true });
   $("guia-paso").textContent = `${pasoGuia + 1} de ${pasos.length}`;
   $("guia-titulo").textContent = p.titulo;
   $("guia-destacado").textContent = p.destacado ?? "";
@@ -1011,6 +1050,7 @@ function elegirEjercicio(id) {
   $("no-revisamos").innerHTML = `<strong>No revisamos:</strong> ${ejercicio.noRevisamos}`;
   $("consejos-filmacion").innerHTML = [ORIENTACION[ejercicio.orientacion], ...ejercicio.consejosFilmacion]
     .filter(Boolean).map((c) => `<li>${c}</li>`).join("");
+  decirKine("tutorial-kine", { estado: "saluda", titulo: "Para grabarte", texto: kine.paraFilmar({ ejercicio: id }) });
   elegirPestana("pasos");
 }
 elegirEjercicio("sentadilla");
@@ -1059,6 +1099,18 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && enCurso) mantenerPantalla();
 });
 
+// Mientras analiza, el kine piensa y va diciendo qué mira.
+function kineAnalizando() {
+  let i = 0;
+  decirKine("analizando-kine", { estado: "piensa", texto: kine.MIENTRAS_ANALIZA[0] });
+  const reloj = setInterval(() => {
+    i = Math.min(i + 1, kine.MIENTRAS_ANALIZA.length - 1);
+    const t = $("analizando-kine").querySelector(".kine-texto");
+    if (t) t.textContent = kine.MIENTRAS_ANALIZA[i];
+  }, 3500);
+  return () => clearInterval(reloj);
+}
+
 function etapa(nombre) {
   const orden = ["modelo", "cuadros", "reps"];
   const actual = orden.indexOf(nombre);
@@ -1105,7 +1157,9 @@ async function analizar(archivo) {
   $("analizando-error").hidden = true;
   $("analizando-ejercicio").textContent = ejercicio.nombre;
   pararAnimacion();
-  pararAnimacion = animar($("animacion"), idEjercicio);
+  const pararMuneco = animar($("animacion"), idEjercicio);
+  const pararKine = kineAnalizando();
+  pararAnimacion = () => { pararMuneco(); pararKine(); };
   progreso(0);
   etapa("modelo");
   $("estado").textContent = modo === "preciso" ? "La primera vez se descarga el modelo preciso (unos 30 MB)." : "";
@@ -1236,6 +1290,13 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
     $("analizar-como").textContent = `Analizar como ${EJERCICIOS[otraVariante].nombre.toLowerCase()}`;
     $("analizar-como").dataset.ejercicio = otraVariante;
   }
+
+  // El kine reacciona al resultado.
+  decirKine("resultado-kine", kine.sobreElResultado({
+    puntaje, repeticiones: repeticiones.length, conErrores,
+    record: !!anterior && puntaje != null && puntaje > anterior.mejor,
+    problema: principales[0] ? PROBLEMAS[principales[0].tipo].titulo : "",
+  }));
 
   const consejos = principales.slice(0, 2);
   $("titulo-consejos").hidden = !consejos.length;
