@@ -17,5 +17,6 @@
 // 1.23 preguntas sobre vos, pantalla de disciplinas y semana sugerida ·
 // 1.24 Tu perfil y datos anónimos para entender el uso (con permiso) ·
 // 1.25 barra de abajo, Hoy con la personita, semana combinando disciplinas, cuidados y equipo ·
-// 1.26 el kine como mascota, rangos de edad de la OMS, consultorio y recordatorio en el calendario
-export const VERSION = "1.26.0";
+// 1.26 el kine como mascota, rangos de edad de la OMS, consultorio y recordatorio en el calendario ·
+// 1.27 preguntas obligatorias la primera vez, gustos antes del lugar, guía del kine, rutina que cambia y logros
+export const VERSION = "1.27.0";

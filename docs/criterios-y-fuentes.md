@@ -96,6 +96,18 @@ medio), 60 a 74 (adulto mayor), 75 a 89 (anciano) y 90 o más (longevo). Desde
 los 60 se usan las pautas para personas mayores (OMS, 2020: equilibrio y
 fuerza tres días por semana o más). Con menos de 18 la app no comparte datos.
 
+## Progreso
+
+Los logros de la pantalla Progreso (desde la 1.27) son orientativos y se
+cuentan por semanas distintas con al menos una sesión grabada. Siguen la
+postura del ACSM sobre progresión en el entrenamiento de fuerza (ACSM, 2009,
+*Progression Models in Resistance Training for Healthy Adults*): en las
+primeras semanas la mejora es sobre todo de coordinación y técnica
+(adaptación nerviosa), la fuerza se nota con unas 6 a 8 semanas de 2 o 3
+días por semana y el aumento de músculo llega después. También recomienda
+variar los ejercicios cada tanto para seguir progresando, por eso la app
+propone cambiarlos cada 4 semanas (la mezcla de disciplinas no cambia).
+
 ## Videos para calibrar
 
 El material que mejor sirve es el **Multi-View Raw Video Dataset of Seven

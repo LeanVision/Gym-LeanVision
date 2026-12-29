@@ -11,11 +11,11 @@ barra, en polea y en máquina) y **abdominales** (encogimiento, abdominal
 completo, elevación de piernas, crunch inverso y plancha). Más cuatro de
 movilidad y cuatro posturas de yoga: veintiséis análisis contando las variantes.
 
-La primera vez que se abre, la app hace cinco preguntas cortas (qué querés
-lograr, tu edad, cuánto entrenás, dónde y cuántos días por semana). Con eso
-sugiere una disciplina y arma una semana de ejemplo: qué días, qué ejercicios
-toca hoy y cuántas series o segundos hacer. Las respuestas quedan solo en el
-celular, se pueden saltear y se cambian desde el inicio.
+La primera vez que se abre, la app hace seis preguntas cortas (qué querés
+lograr, tu edad, cuánto entrenás, qué te gusta, dónde y cuántos días por
+semana). Con eso el kine recomienda una disciplina y arma una semana: qué días,
+qué ejercicios toca hoy y cuántas series o segundos hacer. Las respuestas quedan
+solo en el celular y se cambian desde Perfil.
 
 Desde la 1.23 el inicio es la pantalla para elegir la disciplina, y cada una
 abre la pantalla con sus ejercicios. Desde la 1.21 hay cuatro disciplinas, cada una con su color:
@@ -37,6 +37,15 @@ están en Gym y en Calistenia).
   18 la app no comparte ningún dato. Se suma "en el consultorio, con mi kine"
   como lugar, y en Semana un **recordatorio** que se agrega al calendario del
   celular (archivo .ics, sin permisos ni notificaciones).
+- Desde la 1.27, la primera vez las preguntas son obligatorias (el email sigue
+  siendo opcional) y antes de "dónde entrenás" se pregunta **qué te gusta o te
+  interesa** (varias respuestas, o "no sé"). Con eso el kine **recomienda** por
+  dónde empezar y la semana combina esos gustos. Después viene una **guía corta**
+  de cuatro pasos con el kine (se puede volver a ver desde Perfil). Cuando
+  terminás lo de hoy podés **sumar 2 ejercicios más**, y cada 4 semanas el kine
+  propone **cambiar los ejercicios** (también desde Semana). En Progreso se ven
+  los **logros** por semanas de constancia y **cómo mejora la técnica** en cada
+  ejercicio (primer puntaje contra el último).
   **Hoy** muestra tu personita, la racha y los ejercicios del día; **Semana** combina
   disciplinas (por ejemplo Gym + Movilidad) y deja afuera los ejercicios que cargan una zona
   que querés cuidar o que piden equipo que no tenés. El apodo, la personita, los cuidados y
@@ -456,6 +465,7 @@ sostener unas 5 respiraciones lentas.
 - `js/perfil.js`: las preguntas sobre la persona, la disciplina sugerida y la semana de ejemplo.
 - `js/plan.js`: la semana combinada, los cuidados, el equipo, la racha, lo hecho hoy y el recordatorio (.ics).
 - `js/kine.js`: el kine, la mascota en SVG, y el consejo del día.
+- `js/progreso.js`: los logros por semanas y cómo mejora cada ejercicio.
 - `js/personita.js`: la personita (apodo, pose y color), guardada solo en el celular.
 - `js/datos.js`: el permiso y el envío de datos anónimos a Supabase (solo agregar filas, nunca leer).
 - `privacidad.html`: la política de privacidad.
@@ -516,6 +526,7 @@ o si falta un módulo en el import map.
 | 1.24 | Tu perfil, permiso para compartir datos anónimos y email opcional, política de privacidad |
 | 1.25 | Barra de abajo, Hoy con la personita y la racha, semana combinando disciplinas, cuidados y equipo |
 | 1.26 | El kine como mascota animada, seis rangos de edad sin cruces, consultorio y recordatorio en el calendario |
+| 1.27 | Preguntas obligatorias la primera vez, gustos antes del lugar y recomendación, guía del kine, ejercicios de más, cambio de rutina cada 4 semanas y logros en Progreso |
 
 ## Probarla en la computadora
 

@@ -42,6 +42,22 @@ export const PREGUNTAS = [
     ],
   },
   {
+    // Varias respuestas: lo que le gusta o le interesa probar. Con esto se
+    // recomienda la disciplina y se arma la mezcla de la semana.
+    id: "gustos",
+    titulo: "¿Qué te gusta o te interesa?",
+    corto: "Te interesa",
+    varias: true,
+    ayuda: "Elegí todo lo que quieras. Después te recomiendo por dónde empezar.",
+    opciones: [
+      { valor: "gym", texto: "Gym", detalle: "Barra, mancuernas y máquinas" },
+      { valor: "calistenia", texto: "Calistenia", detalle: "Con el peso de tu cuerpo" },
+      { valor: "movilidad", texto: "Movilidad", detalle: "Fuerza y equilibrio, sin impacto" },
+      { valor: "yoga", texto: "Yoga", detalle: "Posturas, flexibilidad y calma" },
+      { valor: "nose", texto: "No sé, recomendame", solo: true },
+    ],
+  },
+  {
     id: "lugar",
     titulo: "¿Dónde vas a entrenar?",
     corto: "Dónde",
@@ -75,13 +91,41 @@ export function migrar(p) {
 }
 
 // Respuestas completas: una por pregunta y con un valor que existe.
+// Las de varias respuestas no son obligatorias: los perfiles de antes de la
+// 1.27 no las tienen y siguen andando.
 export function completo(p) {
-  return !!p && PREGUNTAS.every((q) => q.opciones.some((o) => o.valor === p[q.id]));
+  return !!p && PREGUNTAS.filter((q) => !q.varias).every((q) => q.opciones.some((o) => o.valor === p[q.id]));
 }
 
-// La disciplina que mejor le va, con el motivo en una frase.
+const DISCIPLINAS_GUSTOS = ["gym", "calistenia", "movilidad", "yoga"];
+/** Las disciplinas que eligió como gustos (sin "no sé"). */
+export const gustosDe = (p) => (Array.isArray(p?.gustos) ? p.gustos.filter((g) => DISCIPLINAS_GUSTOS.includes(g)) : []);
+
+const NOMBRES = { gym: "Gym", calistenia: "Calistenia", movilidad: "Movilidad", yoga: "Yoga" };
+// Para cada objetivo, qué disciplinas le sirven más, en orden.
+const ORDEN = {
+  fuerza: ["gym", "calistenia", "movilidad", "yoga"],
+  musculo: ["gym", "calistenia", "movilidad", "yoga"],
+  moverme: ["movilidad", "yoga", "calistenia", "gym"],
+  activo: ["calistenia", "movilidad", "gym", "yoga"],
+  flexibilidad: ["yoga", "movilidad", "calistenia", "gym"],
+};
+
+// La disciplina que mejor le va, con el motivo en una frase. Si eligió qué le
+// gusta, la recomendación sale de entre sus gustos.
 export function sugerirDisciplina(p) {
   if (!completo(p)) return null;
+  const regla = sugerirPorRespuestas(p);
+  const gustos = gustosDe(p);
+  if (!gustos.length || gustos.includes(regla.id)) return regla;
+  let orden = ORDEN[p.objetivo] ?? ORDEN.activo;
+  if (esMayor(p)) orden = ["movilidad", ...orden.filter((d) => d !== "movilidad")];
+  if (p.lugar !== "gimnasio" && p.lugar !== "consultorio") orden = [...orden.filter((d) => d !== "gym"), "gym"];
+  const id = orden.find((d) => gustos.includes(d));
+  return { id, motivo: `Te interesa ${NOMBRES[id]} y es lo que más se acerca a lo que buscás.` };
+}
+
+function sugerirPorRespuestas(p) {
   const mayor = esMayor(p);
   const madura = p.edad === "45a59";
   if (p.objetivo === "flexibilidad") return { id: "yoga", motivo: "Buscás flexibilidad y calma." };

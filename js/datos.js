@@ -15,7 +15,7 @@ export const SERVIDOR = "https://tygtraedzqucjaxjiifh.supabase.co/rest/v1";
 export const CLAVE_PUBLICA = "sb_publishable_pqz05SctC2eI6DyuFGehtA_iKCP2yLr";
 
 const CLAVES = { permiso: "compartir", usuario: "usuarioAnonimo", email: "emailNovedades", apertura: "ultimaApertura" };
-const CAMPOS_PERFIL = ["objetivo", "edad", "experiencia", "lugar", "dias"];
+const CAMPOS_PERFIL = ["objetivo", "edad", "experiencia", "gustos", "lugar", "dias"];
 
 function leer(clave) {
   try { return localStorage.getItem(clave); } catch { return null; }
