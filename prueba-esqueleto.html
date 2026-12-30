@@ -7,7 +7,7 @@ figcaption{margin:6px 0 14px;font-weight:700}</style></head>
 <h1>Esqueleto: antes y ahora</h1>
 <div class="fila">
   <figure><canvas id="antes" width="720" height="720"></canvas><figcaption>Antes (1.33)</figcaption></figure>
-  <figure><canvas id="ahora" width="720" height="720"></canvas><figcaption>Ahora: neón, de pie</figcaption></figure>
+  <figure><canvas id="ahora" width="720" height="720"></canvas><figcaption>Ahora: bajando</figcaption></figure>
   <figure><canvas id="abajo" width="720" height="720"></canvas><figcaption>Ahora: en el punto más bajo</figcaption></figure>
 </div>
 <script type="module">
@@ -26,7 +26,7 @@ const lm = (o) => {
   a[P.oreja_izq] = { ...a[P.oreja_der], x: a[P.oreja_der].x + 0.028, visibility: 0.8 };
   return a;
 };
-const pie = lm({ rodilla: 5, tibia: 2, tronco: 3 });
+const pie = lm({ rodilla: 110, tibia: 30, tronco: 40 });
 const fondo = lm({ rodilla: 110, tibia: 30, tronco: 40 });
 // Antes: una línea plana de un lado.
 {
