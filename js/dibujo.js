@@ -32,7 +32,7 @@ export const NEON = {
   piernas: "#FBBF24",
   // Todo el esqueleto se pone de este color al llegar abajo.
   llego: "#4ADE80",
-  halo: 0.32,          // opacidad del halo
+  halo: 0.35,          // opacidad del halo
   ladoLejano: 0.45,    // opacidad del lado que no mira a la cámara
   visibilidad: 0.45,   // por debajo, el hueso no se dibuja
 };
@@ -47,7 +47,7 @@ const CRUCES = [["hombro_izq", "hombro_der"], ["cadera_izq", "cadera_der"]];
 /** Grosores según el tamaño del video (el lado corto, como referencia de 720 px). */
 export function grosores(ancho, alto) {
   const e = Math.max(0.6, Math.min(ancho, alto) / 720);
-  return { linea: Math.max(3, 5 * e), halo: Math.max(9, 16 * e), anillo: Math.max(6, 10 * e), centro: Math.max(3, 5 * e) };
+  return { linea: Math.max(3, 6 * e), halo: Math.max(10, 20 * e), anillo: Math.max(6, 11 * e), centro: Math.max(3, 6 * e) };
 }
 
 /** El lado que mejor se ve (el que mira a la cámara). */
