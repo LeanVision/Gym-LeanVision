@@ -1090,3 +1090,28 @@ body[data-pantalla="envivo"] .barra { display: none; }
 .aviso-terminos p { margin: 0; }
 .aviso-terminos[hidden] { display: none; }
 .pie-enlaces { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Descanso entre series e instalar la app (1.38) */
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.descanso {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px;
+  margin: 16px 0; padding: 14px 16px; border-radius: 20px; background: var(--superficie);
+}
+.descanso-titulo { margin: 0; font-weight: 800; font-size: 15px; text-transform: uppercase; letter-spacing: .04em; }
+.descanso-texto .nota { margin-top: 2px; }
+.descanso-reloj {
+  font: 900 40px/1 Archivo, sans-serif; font-stretch: 125%; font-variant-numeric: tabular-nums;
+  min-width: 4ch; text-align: right;
+}
+.descanso.corriendo .descanso-reloj { color: var(--destacado); }
+.descanso.listo .descanso-reloj { animation: descanso-latido .6s ease-in-out 3; }
+.descanso-botones { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; gap: 8px; }
+@keyframes descanso-latido { 50% { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .descanso.listo .descanso-reloj { animation: none; } }
+.aviso-instalar {
+  margin: 0 0 16px; padding: 12px 14px; border-radius: 16px; background: var(--superficie);
+  font-size: 14px; line-height: 1.4;
+}
+.aviso-instalar p { margin: 0 0 10px; }
+.aviso-instalar-botones { display: flex; align-items: center; gap: 12px; }
+.aviso-instalar[hidden], #tuperfil-instalar[hidden] { display: none; }
