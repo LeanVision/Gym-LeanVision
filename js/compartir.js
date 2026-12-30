@@ -185,7 +185,7 @@ export function dibujarFinal(ctx, ancho, alto, { nombre, puntaje, detalle }) {
  * `alProgreso(fraccion)`; `senal` es un AbortSignal para cancelar.
  */
 export async function armarVideo({ src, poses, lado, cuadros, analisis, isometrico, nombre, profundidad,
-  colorDe, marcasEn, alProgreso = () => {}, senal }, u = COMPARTIR) {
+  colorDe, marcasEn, brillaEn, alProgreso = () => {}, senal }, u = COMPARTIR) {
   const video = document.createElement("video");
   video.muted = true;
   video.playsInline = true;
@@ -215,7 +215,7 @@ export async function armarVideo({ src, poses, lado, cuadros, analisis, isometri
   const datosSerie = { repeticiones: analisis.repeticiones, isometrico, cuadros, profundidad };
   const pintar = () => {
     ctx.drawImage(video, 0, 0, ancho, alto);
-    dibujar(esqueleto, video, poses, lado, colorDe, marcasEn);
+    dibujar(esqueleto, video, poses, lado, colorDe, marcasEn, brillaEn);
     ctx.drawImage(esqueleto, 0, 0, ancho, alto);
     dibujarCapa(ctx, ancho, alto, estadoEn(video.currentTime, datosSerie, u));
   };
