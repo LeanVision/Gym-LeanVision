@@ -89,6 +89,30 @@ Otago (la guía dice 4 o 5 s, así que el umbral es indulgente) y los ángulos d
 postura del niño no salen de las fuentes. Por la advertencia de Yoga Journal, el
 puente queda afuera de la semana de quien marca que cuida el hombro.
 
+## Ejercicios nuevos (1.39)
+
+| Ejercicio | Criterio | Fuente |
+|---|---|---|
+| Curl martillo | Igual que el curl (codos quietos al costado, sin balancear el torso, bajar hasta estirar), con las palmas enfrentadas; usa el mismo análisis | Mismas fuentes que el curl de bíceps |
+| Tríceps por encima de la cabeza | Los brazos arriba con los codos cerca de la cabeza y quietos, bajar la pesa detrás de la cabeza hasta unos 90° de codo, subir sin arquear la espalda; con el abdomen firme | [ACE, extensión de tríceps](https://www.acefitness.org/education-and-resources/lifestyle/exercise-library/74/triceps-extension/) |
+| Estocada hacia atrás | Igual que la estocada (las dos rodillas a unos 90°, torso derecho), con el paso hacia atrás; usa el mismo análisis con un consejo propio | Mismas fuentes que las estocadas |
+| Flexiones con rodillas | La línea recta va de la cabeza a las rodillas (no a los tobillos): se mide la cadera respecto de la línea hombro-rodilla | Mismas fuentes que las flexiones |
+| Flexiones inclinadas | Las manos en un apoyo firme, el cuerpo recto de la cabeza a los talones; mismos criterios que las flexiones | Mismas fuentes que las flexiones |
+| Dominadas supinas | Igual que las dominadas, con las palmas hacia uno; mismo análisis | Mismas fuentes que las dominadas |
+| Doblar los brazos sentado | El curl con poco peso (o una botella), sentado, codos quietos y la bajada lenta | Mismas fuentes que el curl de bíceps |
+| Subir los brazos al frente | Los brazos estirados suben por adelante hasta cerca de las orejas o hasta donde no duela, sin arquear la espalda, y bajan despacio | [UMass Memorial Health, flexión de hombro](https://www.ummhealth.org/health-library/shoulder-flexion-strength) |
+| Plancha alta | La plancha con los brazos estirados: el cuerpo en línea de la cabeza a los talones; usa el análisis de la plancha | Mismas fuentes que la plancha |
+| Pinza sentada | Inclinarse desde la cadera, el pecho hacia los pies, las rodillas un poco dobladas si hace falta, una manta debajo de la cola si la espalda se curva | [YogaUOnline, pinza sentada](https://yogauonline.com/pose-library/yoga-pose-primer-paschimottanasana-seated-forward-bend) |
+| Bote | Apoyado en los isquiones con el pecho arriba, las tibias paralelas al piso (rodillas dobladas en la versión más fácil), sin aguantar el aire | [Yoga Journal, bote](https://www.yogajournal.com/poses/boat-pose/) |
+
+Los ángulos (100° de codo en el tríceps, 140° de brazo al subirlos al frente,
+115° de cadera en la pinza, 45° de tronco y 30° de muslos en el bote) son un
+punto de partida para calibrar con videos reales, no salen de las fuentes. El
+tríceps, las dominadas supinas y la plancha alta quedan afuera de la semana de
+quien cuida el hombro; el bote, de quien cuida la espalda baja; y la estocada
+hacia atrás, de quien cuida la rodilla. La espalda redondeada en la pinza y el
+bote no se mide: el modelo no tiene puntos en la columna.
+
 ## Perfil y semana sugerida (1.23)
 
 Las series, repeticiones y tiempos de la semana sugerida (`js/perfil.js`)

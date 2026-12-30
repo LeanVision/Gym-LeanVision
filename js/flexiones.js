@@ -22,6 +22,9 @@ export const UMBRALES = {
   caderaArribaMaxima: 20,
   // Cabeza colgando respecto de la línea del cuerpo.
   cabezaMaxima: 30,
+  // La línea del cuerpo que se mira: hombro-tobillo (con las rodillas
+  // apoyadas, hombro-rodilla). Ver geometria.js.
+  linea: "lineaCadera",
 };
 
 export const PROBLEMAS = {
@@ -63,7 +66,7 @@ const valores = (cuadros, campo) => cuadros.map((c) => c.a?.[campo]).filter((v) 
 /** Revisa una repetición. `hasta`: índice hasta donde buscar la posición de arriba (la próxima bajada). */
 export function revisarRepeticion(cuadros, rep, hasta, u = UMBRALES) {
   const tramo = cuadros.slice(rep.inicio, rep.fin + 1);
-  const lineas = valores(tramo, "lineaCadera");
+  const lineas = valores(tramo, u.linea ?? "lineaCadera");
   const cabezas = valores(tramo, "cabeza");
   const arriba = valores(cuadros.slice(rep.fondo, hasta + 1), "codo");
   const medidas = {
@@ -122,3 +125,36 @@ export function analizarFlexiones(cuadros, u = UMBRALES) {
     ? Math.round(repeticiones.reduce((s, r) => s + r.puntaje, 0) / repeticiones.length) : null;
   return { repeticiones, principales, puntaje: total, avisos };
 }
+
+// Flexiones con las rodillas apoyadas (1.39): la misma revisión, pero la
+// línea del cuerpo va de los hombros a las rodillas, que son el apoyo.
+export const rodillas = {
+  UMBRALES: { ...UMBRALES, linea: "caderaHombroRodilla" },
+  PROBLEMAS: {
+    ...PROBLEMAS,
+    caderaCaida: {
+      ...PROBLEMAS.caderaCaida,
+      consejo: "Apretá el abdomen y los glúteos para que el cuerpo quede en línea recta de la cabeza a las rodillas, sin que la panza se hunda.",
+    },
+    caderaArriba: {
+      ...PROBLEMAS.caderaArriba,
+      consejo: "Bajá la cola hasta que los hombros, la cadera y las rodillas queden en una línea: si la cola queda arriba, el pecho trabaja menos.",
+    },
+  },
+  analizar: (cuadros) => analizarFlexiones(cuadros, rodillas.UMBRALES),
+};
+
+// Flexiones inclinadas, con las manos en un banco o una mesada firme (1.39):
+// el cuerpo va recto como en las del piso y se revisa igual; cuanto más alto
+// el apoyo, más fáciles.
+export const inclinadas = {
+  UMBRALES,
+  PROBLEMAS: {
+    ...PROBLEMAS,
+    profundidad: {
+      ...PROBLEMAS.profundidad,
+      consejo: "Bajá hasta que los codos queden a unos 90° y el pecho cerca del borde del banco. Si no llegás, buscá un apoyo más alto.",
+    },
+  },
+  analizar: (cuadros) => analizarFlexiones(cuadros, UMBRALES),
+};

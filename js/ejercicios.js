@@ -9,6 +9,7 @@ import * as estocadas from "./estocadas.js";
 import * as dominadas from "./dominadas.js";
 import * as pressBanca from "./press-banca.js";
 import * as curl from "./curl.js";
+import * as triceps from "./triceps.js";
 import * as hipThrust from "./hip-thrust.js";
 import * as fondos from "./fondos.js";
 import * as pressMilitar from "./press-militar.js";
@@ -82,7 +83,7 @@ export const EJERCICIOS = {
       "Bajá doblando los codos, pegados al cuerpo (a unos 45°), hasta que el pecho quede cerca del piso.",
       "Empujá el piso hasta estirar los brazos, sin perder la línea del cuerpo.",
     ],
-    noRevisamos: "Si los codos se abren hacia los costados: eso se ve de frente o desde arriba, no de costado. Tampoco las flexiones con las rodillas apoyadas: hacelas con las piernas estiradas.",
+    noRevisamos: "Si los codos se abren hacia los costados: eso se ve de frente o desde arriba, no de costado. Si las hacés con las rodillas apoyadas, elegí «Flexiones con rodillas».",
     orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
     consejosFilmacion: ["Para las flexiones, el celular más bajo: a unos 30-50 cm del piso, de costado."],
     sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
@@ -713,6 +714,223 @@ export const EJERCICIOS = {
     problemas: yoga.puente.PROBLEMAS,
     analizar: yoga.puente.analizar,
   },
+
+  // ─── 1.39: once más, con los análisis que ya había y tres nuevos ───
+  curlMartillo: {
+    nombre: "Curl martillo",
+    resumen: "Palmas enfrentadas · codo · balanceo",
+    icono: { caja: "0 0 48 64", trazos: '<circle cx="24" cy="8" r="6"/><path d="M24 15v24l-5 22M24 39l5 22M24 18v14l9-9"/><path d="M30 17l6 6"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Parate derecho con una mancuerna en cada mano, los brazos estirados y las palmas mirándose, como si agarraras un martillo.",
+      "Pegá los codos al costado del cuerpo y apretá el abdomen.",
+      "Subí doblando solo los codos, con las palmas siempre enfrentadas, hasta que el antebrazo quede casi vertical.",
+      "Bajá despacio hasta estirar los brazos por completo.",
+      "Podés subir los dos brazos juntos o alternarlos, sin balancear el torso.",
+    ],
+    noRevisamos: "Si la palma gira (eso se ve de frente) ni si un brazo trabaja más que el otro: de costado se ve bien solo el brazo del lado de la cámara.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["Que el brazo del lado de la cámara no quede tapado por el cuerpo."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con el brazo del lado de la cámara a la vista, y que subas doblando los codos.",
+    problemas: curl.PROBLEMAS,
+    analizar: curl.analizarCurl,
+  },
+  tricepsCabeza: {
+    nombre: "Tríceps por encima de la cabeza",
+    resumen: "Codos al techo · recorrido · espalda",
+    icono: { caja: "0 0 48 64", trazos: '<circle cx="22" cy="20" r="6"/><path d="M22 27v14l-4 20M22 41l4 20M22 28l4-20 -8 -2"/><circle cx="15" cy="6" r="3"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Parate (o sentate con la espalda apoyada) y agarrá una mancuerna con las dos manos por debajo del disco de arriba.",
+      "Subila con los brazos estirados por encima de la cabeza, con los codos cerca de las orejas.",
+      "Bajá la pesa detrás de la cabeza doblando solo los codos, que siguen apuntando al techo, hasta que queden a 90° o un poco más.",
+      "Subí estirando los brazos, sin arquear la espalda.",
+      "Abdomen y glúteos firmes durante toda la serie. Empezá con poco peso: el hombro trabaja en una posición exigente.",
+    ],
+    noRevisamos: "Si los codos se abren hacia los costados: eso se ve de frente, no de costado. Si te duele el hombro, probá con menos peso o pará.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["De costado, a la altura del pecho: que se vean la pesa arriba y el codo todo el tiempo."],
+    sinRepeticiones: "Revisá que se vea el cuerpo de costado, con los brazos por encima de la cabeza, y que bajes la pesa doblando los codos.",
+    problemas: triceps.PROBLEMAS,
+    analizar: triceps.analizarTriceps,
+  },
+  zancadaAtras: {
+    nombre: "Estocada hacia atrás",
+    resumen: "Paso atrás · profundidad · torso",
+    icono: { caja: "0 0 64 64", trazos: '<circle cx="38" cy="9" r="6"/><path d="M37 16l-1 20M36 36l12 8-2 16M36 36l-14 12-14 2M30 24l-8 0"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Parate derecho, con los pies al ancho de la cadera. Podés tener una mancuerna en cada mano.",
+      "Dá un paso largo hacia atrás y apoyá la punta del pie de atrás.",
+      "Bajá la cadera recto hacia abajo hasta que la rodilla de atrás quede cerca del piso, con las dos rodillas a unos 90°.",
+      "Mantené el torso derecho y el peso en el pie de adelante, que no se mueve.",
+      "Empujá con el talón de adelante y volvé a juntar los pies. Alterná las piernas.",
+    ],
+    noRevisamos: "Si la rodilla de adelante se va hacia adentro: eso se ve de frente, no de costado.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["Dejá lugar atrás para el paso: el celular de costado, a 2 o 3 metros, con los dos pies adentro del cuadro."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con las dos piernas, y que bajes la rodilla de atrás hacia el piso.",
+    problemas: estocadas.atras.PROBLEMAS,
+    analizar: estocadas.atras.analizar,
+  },
+  flexionesRodillas: {
+    nombre: "Flexiones con rodillas",
+    resumen: "Rodillas apoyadas · línea · codos",
+    icono: { caja: "0 0 64 44", trazos: '<circle cx="54" cy="14" r="6"/><path d="M48 19L20 30l-12 8M46 21l3 15M4 40h56"/>' },
+    pasoClave: 1,
+    pasos: [
+      "Apoyá las manos en el piso un poco más abiertas que los hombros, justo debajo de ellos.",
+      "Apoyá las rodillas atrás (sobre una manta si te molestan): el cuerpo en línea recta de la cabeza a las rodillas.",
+      "Apretá el abdomen y los glúteos, y mirá al piso un poco adelante de las manos.",
+      "Bajá doblando los codos, pegados al cuerpo (a unos 45°), hasta que el pecho quede cerca del piso.",
+      "Empujá el piso hasta estirar los brazos, sin perder la línea. Es el paso antes de las flexiones completas.",
+    ],
+    noRevisamos: "Si los codos se abren hacia los costados: eso se ve de frente o desde arriba, no de costado.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular bajo, a unos 30-50 cm del piso, de costado: que entren la cabeza y las rodillas."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
+    problemas: flexiones.rodillas.PROBLEMAS,
+    analizar: flexiones.rodillas.analizar,
+  },
+  flexionesInclinadas: {
+    nombre: "Flexiones inclinadas",
+    resumen: "Manos en un banco · línea · codos",
+    icono: { caja: "0 0 64 52", trazos: '<circle cx="50" cy="10" r="6"/><path d="M45 15L8 40M44 17l4 12M38 29h22M40 29v20M58 29v20M4 48h56"/>' },
+    pasoClave: 1,
+    pasos: [
+      "Apoyá las manos en el borde de un banco, una mesada o una silla firme contra la pared, un poco más abiertas que los hombros.",
+      "Llevá los pies atrás hasta que el cuerpo quede en línea recta de la cabeza a los talones.",
+      "Apretá el abdomen y los glúteos.",
+      "Bajá doblando los codos, pegados al cuerpo, hasta que el pecho quede cerca del borde.",
+      "Empujá hasta estirar los brazos. Cuanto más alto el apoyo, más fácil: bajalo de a poco.",
+    ],
+    noRevisamos: "Si los codos se abren hacia los costados: eso se ve de frente. Revisá que el apoyo no se mueva antes de empezar.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["De costado, a la altura del apoyo: que entren las manos, la cabeza y los pies."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
+    problemas: flexiones.inclinadas.PROBLEMAS,
+    analizar: flexiones.inclinadas.analizar,
+  },
+  dominadasSupinas: {
+    nombre: "Dominadas supinas",
+    resumen: "Palmas hacia vos · barbilla · balanceo",
+    icono: { caja: "0 0 56 64", trazos: '<path d="M4 5h48M22 5l3 14M34 5l-3 14"/><circle cx="28" cy="20" r="6"/><path d="M28 27v16l-2 17"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Agarrá la barra con las palmas hacia vos, las manos al ancho de los hombros.",
+      "Colgate con los brazos estirados, las piernas juntas y el abdomen firme. Bajá los hombros, lejos de las orejas.",
+      "Subí llevando el pecho hacia la barra hasta que el mentón la pase, sin patear ni balancearte.",
+      "Bajá despacio, controlando, hasta estirar los brazos por completo.",
+      "Suelen salir más fáciles que las de palmas hacia adelante: el bíceps ayuda más.",
+    ],
+    noRevisamos: "Si los hombros se suben hacia las orejas: de costado el modelo no lo distingue bien. Empezá cada repetición bajando los hombros.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular un poco más lejos (3 a 4 metros): que se vean la barra, las manos y los pies."],
+    sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos y la barra a la vista, y que subas doblando los codos.",
+    problemas: dominadas.PROBLEMAS,
+    analizar: dominadas.analizarDominadas,
+  },
+  curlSentado: {
+    nombre: "Doblar los brazos sentado",
+    resumen: "Con poco peso · codos quietos",
+    icono: { caja: "0 0 60 64", trazos: '<circle cx="22" cy="9" r="6"/><path d="M22 17v18h14v24M22 20v13l9-8M10 37v24M10 37V14"/><circle cx="33" cy="23" r="3"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Sentate derecho en una silla firme sin apoyabrazos, con los pies apoyados y una pesa liviana (o una botella de agua) en cada mano.",
+      "Los brazos estirados al costado del cuerpo y los codos pegados.",
+      "Subí doblando los codos hasta que las manos lleguen cerca de los hombros, sin mover los codos de lugar.",
+      "Bajá despacio, contando hasta 3, hasta estirar los brazos.",
+      "Hacé 10, descansá y repetí. Respirá normal, sin aguantar el aire.",
+    ],
+    noRevisamos: "Las muñecas dobladas ni si un brazo trabaja más que el otro: de costado se ve bien solo el brazo del lado de la cámara. Si sentís dolor, pará.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["De costado, a 2 metros: que se vean la silla y el brazo del lado de la cámara."],
+    sinRepeticiones: "Revisá que se vea el cuerpo de costado, sentado, con el brazo a la vista, y que subas doblando los codos.",
+    problemas: curl.PROBLEMAS,
+    analizar: curl.analizarCurl,
+  },
+  brazosArriba: {
+    nombre: "Subir los brazos al frente",
+    resumen: "Hombros · brazos estirados · espalda quieta",
+    icono: { caja: "0 0 48 64", trazos: '<circle cx="24" cy="15" r="6"/><path d="M24 22v20l-4 20M24 42l4 20M24 24l6-20M24 24l14-4"/>' },
+    pasoClave: 2,
+    pasos: [
+      "Parate derecho, con los pies un poco separados y una silla firme cerca. También se puede hacer sentado.",
+      "Los brazos estirados al costado del cuerpo, con los pulgares hacia adelante.",
+      "Subí los brazos por adelante, estirados, hasta que queden cerca de las orejas o hasta donde llegues sin dolor.",
+      "Mantené la espalda quieta: que suban los brazos, no que se vaya el tronco hacia atrás.",
+      "Bajá despacio, contando hasta 4. Hacé 10.",
+    ],
+    noRevisamos: "Si un brazo sube más que el otro: de costado se ve bien solo el del lado de la cámara. Si te duele el hombro, subí menos.",
+    orientacion: "vertical", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["De costado, a 2 o 3 metros: que se vea todo el cuerpo y el brazo del lado de la cámara."],
+    sinRepeticiones: "Revisá que se vea el cuerpo de costado, con el brazo a la vista, y que subas los brazos por adelante.",
+    problemas: movilidad.brazosArriba.PROBLEMAS,
+    analizar: movilidad.brazosArriba.analizar,
+  },
+  planchaAlta: {
+    nombre: "Plancha alta",
+    resumen: "Phalakasana · línea · tiempo",
+    icono: { caja: "0 0 64 44", trazos: '<circle cx="54" cy="12" r="5"/><path d="M6 36l42-18M47 19l1 17M4 40h56"/>' },
+    isometrico: true,
+    tuPostura: "Tu plancha",
+    pasoClave: 2,
+    pasos: [
+      "Apoyá las manos en el piso justo debajo de los hombros, con los dedos abiertos.",
+      "Llevá los pies atrás, uno y después el otro, apoyando las puntas.",
+      "El cuerpo en línea recta de la cabeza a los talones: abdomen firme y la cola ni arriba ni abajo.",
+      "Empujá el piso con las manos para que el pecho no se hunda entre los hombros. Mirá al piso un poco adelante.",
+      "Quedate 5 respiraciones lentas. Para bajar, apoyá las rodillas.",
+    ],
+    noRevisamos: "Si la zona lumbar se arquea o las muñecas molestan: el modelo no lo mide. Si te duelen las muñecas, hacela apoyada en los antebrazos.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular bajo, a unos 30-50 cm del piso y a 2 o 3 metros, de costado: que entren la cabeza y los pies."],
+    sinRepeticiones: "No encontramos la postura sostenida más de 3 segundos. Revisá que se vea todo el cuerpo de costado, con las piernas estiradas y el cuerpo en línea.",
+    problemas: abdominales.plancha.PROBLEMAS,
+    analizar: abdominales.plancha.analizar,
+  },
+  pinza: {
+    nombre: "Pinza sentada",
+    resumen: "Paschimottanasana · desde la cadera",
+    icono: { caja: "0 0 64 44", trazos: '<circle cx="42" cy="18" r="5"/><path d="M18 38l20-16M18 38h40M38 23l10 12M4 40h56"/>' },
+    isometrico: true,
+    tuPostura: "Tu postura",
+    pasoClave: 2,
+    pasos: [
+      "Sentate en el piso con las piernas estiradas adelante y juntas. Si la espalda se curva, sentate en el borde de una manta doblada.",
+      "Al tomar aire, estirá la espalda hacia arriba.",
+      "Al soltarlo, inclinate desde la cadera llevando el pecho hacia los pies, no la cabeza hacia las rodillas.",
+      "Agarrá las piernas, los tobillos o los pies, donde llegues sin forzar. Podés doblar un poco las rodillas.",
+      "Quedate de 30 segundos a 1 minuto respirando tranquilo. Para salir, subí despacio.",
+    ],
+    noRevisamos: "Si la espalda se redondea: el modelo no tiene puntos en la columna. Pensá en alargar el pecho hacia adelante. Si tenés una lesión de espalda baja, consultá antes.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular bajo, a unos 30-50 cm del piso, de costado: que entren la cabeza, la cadera y los pies."],
+    sinRepeticiones: "No encontramos la postura sostenida más de 3 segundos. Revisá que se vea todo el cuerpo de costado, sentado con las piernas adelante.",
+    problemas: yoga.pinza.PROBLEMAS,
+    analizar: yoga.pinza.analizar,
+  },
+  bote: {
+    nombre: "Bote",
+    resumen: "Navasana · equilibrio · V",
+    icono: { caja: "0 0 64 44", trazos: '<circle cx="20" cy="8" r="5"/><path d="M24 13l8 24 16-14 10 4M27 20l10 4M4 40h56"/>' },
+    isometrico: true,
+    tuPostura: "Tu postura",
+    pasoClave: 2,
+    pasos: [
+      "Sentate en el piso con las rodillas dobladas y los pies apoyados. Agarrate de atrás de los muslos.",
+      "Inclinate un poco hacia atrás con el pecho arriba, hasta apoyarte en los isquiones (los huesos de la cola).",
+      "Despegá los pies del piso y subí las tibias hasta que queden paralelas al piso.",
+      "Si te sentís firme, soltá las manos y estirá los brazos adelante. Más adelante, podés estirar las piernas.",
+      "Quedate 5 respiraciones lentas, con el abdomen firme y sin aguantar el aire.",
+    ],
+    noRevisamos: "Si la espalda se redondea: el modelo no tiene puntos en la columna. Si tenés dolor de espalda baja, hacela con los pies apoyados o consultá antes.",
+    orientacion: "horizontal", // cómo poner el celular: ver ORIENTACION
+    consejosFilmacion: ["El celular bajo, a unos 30-50 cm del piso, de costado: que entren la cabeza y los pies."],
+    sinRepeticiones: "No encontramos la postura sostenida más de 3 segundos. Revisá que se vea todo el cuerpo de costado, sentado con los pies despegados del piso.",
+    problemas: yoga.bote.PROBLEMAS,
+    analizar: yoga.bote.analizar,
+  },
 };
 
 // Grupos de ejercicios con variantes: en el inicio se ven como una sola
@@ -746,25 +964,25 @@ export const DISCIPLINAS = {
     nombre: "Gym",
     descripcion: "Con barra, mancuernas y máquinas.",
     color: "#FF7A59",
-    ejercicios: ["sentadilla", "pesoMuerto", "pressBanca", "pressMilitar", "remo", "curl", "hipThrust", "estocadas", "sentadillaGoblet", "pesoMuertoRumano"],
+    ejercicios: ["sentadilla", "pesoMuerto", "pressBanca", "pressMilitar", "remo", "curl", "hipThrust", "estocadas", "sentadillaGoblet", "pesoMuertoRumano", "curlMartillo", "tricepsCabeza", "zancadaAtras"],
   },
   calistenia: {
     nombre: "Calistenia",
     descripcion: "Con el peso de tu cuerpo.",
     color: "#FFB627",
-    ejercicios: ["flexiones", "dominadas", "fondos", "abdominales", "sentadilla", "estocadas", "bulgara", "fondosBanco"],
+    ejercicios: ["flexiones", "dominadas", "fondos", "abdominales", "sentadilla", "estocadas", "bulgara", "fondosBanco", "flexionesRodillas", "flexionesInclinadas", "dominadasSupinas"],
   },
   movilidad: {
     nombre: "Movilidad",
     descripcion: "Fuerza y equilibrio en casa, pensado para personas mayores.",
     color: "#34C9A0",
-    ejercicios: ["pararseSilla", "talones", "puenteGluteos", "marcha", "extensionRodilla", "flexionRodilla"],
+    ejercicios: ["pararseSilla", "talones", "puenteGluteos", "marcha", "extensionRodilla", "flexionRodilla", "curlSentado", "brazosArriba"],
   },
   yoga: {
     nombre: "Yoga",
     descripcion: "Posturas que se sostienen: miramos la alineación y el tiempo.",
     color: "#B49CFF",
-    ejercicios: ["sillaYoga", "perroBocaAbajo", "guerrero", "cobra", "nino", "puenteYoga"],
+    ejercicios: ["sillaYoga", "perroBocaAbajo", "guerrero", "cobra", "nino", "puenteYoga", "planchaAlta", "pinza", "bote"],
   },
 };
 
