@@ -390,6 +390,19 @@ la cámara se puede girar (por defecto la de adelante, para ver el contador).
 - Para probarlo sin cámara: con `?prueba-en-vivo` en la dirección, el video
   que elegís con "Elegir video" hace de cámara.
 
+## Esqueleto neón (1.35)
+
+Workout-Coach usa el mismo modelo que nosotros (MediaPipe Pose, el "full"); lo
+que lo hace verse bien es cómo dibuja. Tomamos la idea, sin copiar código:
+
+- Cada parte con su color: brazos celeste, tronco violeta, piernas ámbar.
+- Un halo traslúcido debajo de cada línea y anillos con centro blanco en las articulaciones.
+- Los dos lados del cuerpo; el que no mira a la cámara, más tenue.
+- Grosor proporcional al video.
+- El esqueleto se interpola entre los cuadros analizados (15 o 30 por segundo), así se mueve parejo.
+- Se pone verde en el punto más bajo de una repetición bien hecha (y en vivo, mientras estás abajo).
+- En vivo con la cámara de atrás, que no te deja ver la barra, la voz dice «¡Ahí!» al llegar.
+
 ## Barra de profundidad y video para compartir (1.34)
 
 Ideas tomadas de [Workout-Coach](https://github.com/MobeenFatimaa/Workout-Coach)
@@ -654,6 +667,7 @@ o si falta un módulo en el import map.
 | 1.32 | Ocho ejercicios nuevos, dos por disciplina: sentadilla goblet, peso muerto rumano, sentadilla búlgara, fondos en banco, estirar y doblar la rodilla, postura del niño y puente |
 | 1.33 | Avisos en vivo: Grabar serie abre la cámara en la app, cuenta las repeticiones y dice qué corregir en pantalla y en voz alta |
 | 1.34 | Barra de profundidad de 0 a 100 % en vivo y video de la serie con el análisis dibujado para compartir o guardar |
+| 1.35 | Esqueleto neón: color por parte del cuerpo, halo, articulaciones, movimiento parejo y verde en el punto más bajo; «¡Ahí!» por voz con la cámara de atrás |
 
 ## Probarla en la computadora
 
