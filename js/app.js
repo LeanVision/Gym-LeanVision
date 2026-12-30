@@ -8,7 +8,7 @@ import { prepararCuadros } from "./geometria.js";
 import { revisarToma } from "./calidad.js";
 import { EJERCICIOS, GRUPOS, DISCIPLINAS } from "./ejercicios.js";
 import { estimarPoses, detectorEnVivo } from "./pose.js";
-import { suavizarPoses } from "./suavizado.js";
+import { suavizarPoses, prepararPoses } from "./suavizado.js";
 import { resumirSerie, ritmo } from "./serie.js";
 import { guardar as guardarSesion, sesiones as leerSesiones, comparar as compararSesion, borrar as borrarHistorial } from "./historial.js";
 import { dibujar, dibujarPose } from "./dibujo.js";
@@ -1673,9 +1673,9 @@ async function terminarEnVivo() {
     video.src = URL.createObjectURL(new Blob(vivo.partes, { type: vivo.grabador?.mimeType || vivo.formato || "video/webm" }));
     arreglarDuracion(video);
   } else video.removeAttribute("src");
-  const suaves = suavizarPoses(poses, { aspecto: ancho / alto });
+  const { poses: suaves, cambios } = prepararPoses(poses, { aspecto: ancho / alto });
   const { cuadros, lado, vista } = prepararCuadros(suaves, ancho, alto, { forzar: window.forzarVista });
-  ultimo = { poses: suaves, lado, cuadros, vista, toma: revisarToma(cuadros, vista), idSesion: null, enVivo: true };
+  ultimo = { poses: suaves, lado, cuadros, vista, toma: revisarToma(cuadros, vista, undefined, cambios), limpieza: cambios, idSesion: null, enVivo: true };
   analizarUltimo();
 }
 
@@ -1786,14 +1786,15 @@ async function analizar(archivo) {
     }, modo, control.signal);
     if (enCurso?.id !== id) return;
     etapa("reps");
-    // Huecos cortos rellenados y temblor del modelo suavizado (ver suavizado.js).
-    const poses = suavizarPoses(crudas, { aspecto: video.videoWidth / video.videoHeight });
+    // Puntos limpios (cruces, saltos, huesos raros), huecos cortos rellenados y
+    // temblor suavizado; el informe dice si la toma es confiable (ver suavizado.js).
+    const { poses, cambios } = prepararPoses(crudas, { aspecto: video.videoWidth / video.videoHeight });
     if (!poses.some((p) => p.landmarks)) {
       throw Object.assign(new Error("no encontramos a nadie en el video"), { sinPersona: true });
     }
     // window.forzarVista ("2d" o "3d") es solo para las pruebas.
     const { cuadros, lado, vista } = prepararCuadros(poses, video.videoWidth, video.videoHeight, { forzar: window.forzarVista });
-    ultimo = { poses, lado, cuadros, vista, toma: revisarToma(cuadros, vista), idSesion: null };
+    ultimo = { poses, lado, cuadros, vista, toma: revisarToma(cuadros, vista, undefined, cambios), limpieza: cambios, idSesion: null };
     enCurso = null;
     analizarUltimo();
   } catch (error) {
@@ -1843,7 +1844,7 @@ function analizarUltimo() {
   // Con permiso, el resumen del análisis (una vez por video; nunca el video).
   if (videoNuevo) datos.registrar("analisis", datos.datosAnalisis({ ejercicio: idEjercicio, disciplina, analisis, vista, toma }));
   mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior });
-  window.ultimoAnalisis = { ejercicio: ejercicio.nombre, toma, analisis, lado, otraVariante, vista, cuadros: poses.length, cuadros3d: poses.filter((p) => p.mundo).length }; // para las pruebas y para depurar
+  window.ultimoAnalisis = { ejercicio: ejercicio.nombre, toma, analisis, lado, otraVariante, vista, limpieza: ultimo.limpieza, cuadros: poses.length, cuadros3d: poses.filter((p) => p.mundo).length }; // para las pruebas y para depurar
 }
 
 $("analizar-como").addEventListener("click", (ev) => {

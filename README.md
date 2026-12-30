@@ -529,6 +529,18 @@ Las distancias se miden con la forma del video (ancho / alto), porque en un
 video parado una unidad de ancho es más corta que una de alto. Como se
 analiza el video entero, no atrasa nada.
 
+`prepararPoses` devuelve además un informe de lo que tuvo que corregir
+(1.42), y `js/calidad.js` lo usa para avisar que la toma no es confiable
+(«Los resultados pueden no ser exactos»), con qué cambiar:
+
+| Qué pasó | Cuándo avisa | Qué propone |
+|---|---|---|
+| Lados cruzados o cuadros descartados | En más del 15 % de los cuadros con persona | Ponerse bien de costado, con ropa que se distinga del fondo |
+| Puntos que saltan | Más de 0,3 por cuadro | Apoyar el celular en algo firme y buscar más luz |
+| Poca seguridad del modelo | Visibilidad media de hombros, caderas, rodillas y tobillos (el lado que mejor se ve) menor a 0,6 | Más luz de frente y nada que tape |
+
+`window.ultimoAnalisis.limpieza` muestra el informe, para depurar.
+
 En el tutorial se elige el modo de análisis (se recuerda en el celular):
 
 | Modo | Modelo | Cuadros por segundo | Tiempo |
@@ -730,6 +742,7 @@ o si falta un módulo en el import map.
 | 1.39 | Once ejercicios más: curl martillo, tríceps por encima de la cabeza, estocada hacia atrás, flexiones con rodillas e inclinadas, dominadas supinas, doblar los brazos sentado, subir los brazos al frente, plancha alta, pinza y bote |
 | 1.40 | Buscador por nombre y zona del cuerpo, y en cada ejercicio la forma más fácil y la más difícil |
 | 1.41 | Modelo más preciso: corrige izquierda y derecha cruzadas, saltos de un cuadro y huesos imposibles, y suaviza sin achicar el fondo de cada repetición |
+| 1.42 | Aviso cuando la toma no es confiable: si el modelo tuvo que corregir mucho o ve a la persona con poca seguridad, el resultado lo dice y qué cambiar |
 
 ## Probarla en la computadora
 
