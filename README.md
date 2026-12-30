@@ -504,11 +504,30 @@ el mismo motor) hay que cuidar dos cosas:
 
 ## Suavizado y modo preciso
 
-Antes de calcular ángulos, `js/suavizado.js` limpia los puntos del modelo:
-rellena los huecos de hasta 0,3 s (cuando el modelo pierde a la persona unos
-cuadros) interpolando entre el cuadro anterior y el siguiente, y suaviza el
-temblor con un promedio triangular de ±0,07 s (±1 cuadro a 15 cuadros/s).
-Como se analiza el video entero, no atrasa nada.
+Antes de calcular ángulos, `js/suavizado.js` limpia los puntos del modelo
+(desde la 1.41), en este orden:
+
+1. **Izquierda y derecha cruzadas:** de costado una pierna tapa a la otra y
+   el modelo a veces las cruza unos cuadros. Si al volver a cruzarlas cada
+   punto queda pegado a donde estaba en el cuadro anterior, se corrigen
+   (brazos y piernas por separado).
+2. **Saltos de un cuadro:** un punto que se va lejos un solo cuadro (más de
+   0,3 tronco) y vuelve se reemplaza por el promedio de sus vecinos.
+3. **Huesos imposibles:** con los puntos en 3D, el muslo, la pierna, el brazo
+   y el antebrazo miden casi lo mismo todo el video. Un cuadro donde uno de
+   los que el modelo ve mide 45 % más o menos que lo normal se descarta. Si
+   eso pasa en más del 15 % del video, no se descarta nada.
+4. **Huecos:** los de hasta 0,3 s se rellenan interpolando entre el cuadro
+   anterior y el siguiente.
+5. **Temblor:** en cada punto se ajusta una parábola a los cuadros de ±0,2 s
+   (Savitzky y Golay), con más peso donde el modelo está más seguro. Saca el
+   mismo temblor que el promedio de antes, pero pierde de 3 a 10 veces menos
+   del fondo de cada repetición. En vivo, en el último cuadro se ajusta una
+   recta.
+
+Las distancias se miden con la forma del video (ancho / alto), porque en un
+video parado una unidad de ancho es más corta que una de alto. Como se
+analiza el video entero, no atrasa nada.
 
 En el tutorial se elige el modo de análisis (se recuerda en el celular):
 
@@ -708,8 +727,9 @@ o si falta un módulo en el import map.
 | 1.36 | Términos y condiciones, aviso para aceptarlos y el kine como personaje |
 | 1.37 | Sin señal: la app abre y analiza sin internet, y lo compartido espera a que vuelva la conexión |
 | 1.38 | Descanso entre series con aviso al terminar, e instalar la app en el celular |
-| 1.40 | Buscador por nombre y zona del cuerpo, y en cada ejercicio la forma más fácil y la más difícil |
 | 1.39 | Once ejercicios más: curl martillo, tríceps por encima de la cabeza, estocada hacia atrás, flexiones con rodillas e inclinadas, dominadas supinas, doblar los brazos sentado, subir los brazos al frente, plancha alta, pinza y bote |
+| 1.40 | Buscador por nombre y zona del cuerpo, y en cada ejercicio la forma más fácil y la más difícil |
+| 1.41 | Modelo más preciso: corrige izquierda y derecha cruzadas, saltos de un cuadro y huesos imposibles, y suaviza sin achicar el fondo de cada repetición |
 
 ## Probarla en la computadora
 
