@@ -1036,7 +1036,7 @@ body[data-pantalla="envivo"] .barra { display: none; }
 .envivo-profundidad {
   position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 10px 8px; border-radius: 22px; background: rgba(11, 17, 23, .72);
+  padding: 10px 8px; border-radius: 22px; background: rgba(11, 17, 23, .72); color: #fff;
 }
 .envivo-profundidad[hidden] { display: none; }
 .envivo-profundidad.sin-ver { opacity: .45; }
