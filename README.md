@@ -390,6 +390,11 @@ la cámara se puede girar (por defecto la de adelante, para ver el contador).
 - Para probarlo sin cámara: con `?prueba-en-vivo` en la dirección, el video
   que elegís con "Elegir video" hace de cámara.
 
+## Descanso e instalar la app (1.38)
+
+- `js/descanso.js`: el descanso sugerido entre series según el perfil y la disciplina (ACSM: 2 min para fuerza, 1:30 para músculo o para quien empieza y mayores de 60, 1 min para el resto, 30 a 45 s en movilidad y yoga). En el resultado, un reloj con −15 s / +15 s y Empezar. Cuenta desde la hora de fin, así no se atrasa con la pantalla apagada; al terminar vibra y avisa por voz (si la voz está activada).
+- `js/instalar.js`: cómo instalar según el celular. Con `beforeinstallprompt` (Android) el botón abre el aviso del navegador; en iPhone muestra los pasos de Compartir → «Agregar a inicio». El aviso del inicio sale después de la primera serie y se cierra con «Ahora no» (`localStorage["avisoInstalar"]`); en Tu perfil queda siempre el botón. Si la app ya está instalada no se muestra nada.
+
 ## Sin señal (1.37)
 
 - `sw.js`: un service worker que guarda la app (HTML, estilos, módulos con su `?v=` e íconos) al instalarse, con la versión en el nombre del caché. Al publicar, la versión nueva se baja sola y la vieja se borra.
@@ -689,6 +694,7 @@ o si falta un módulo en el import map.
 | 1.35 | Esqueleto neón: color por parte del cuerpo, halo, articulaciones, movimiento parejo y verde en el punto más bajo; «¡Ahí!» por voz con la cámara de atrás |
 | 1.36 | Términos y condiciones, aviso para aceptarlos y el kine como personaje |
 | 1.37 | Sin señal: la app abre y analiza sin internet, y lo compartido espera a que vuelva la conexión |
+| 1.38 | Descanso entre series con aviso al terminar, e instalar la app en el celular |
 
 ## Probarla en la computadora
 
