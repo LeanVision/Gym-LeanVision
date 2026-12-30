@@ -25,6 +25,8 @@ import * as logrosYMejoras from "./progreso.js";
 import * as personita from "./personita.js";
 import * as grabate from "./grabate.js";
 import * as terminos from "./terminos.js";
+import * as descanso from "./descanso.js";
+import * as instalar from "./instalar.js";
 
 const $ = (id) => document.getElementById(id);
 const PANTALLAS = ["presentacion", "perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "envivo", "analizando", "resultado"];
@@ -185,6 +187,7 @@ $("aviso-terminos-ok").addEventListener("click", aceptarTerminos);
 function mostrarInicio() {
   mostrarDisciplinas();
   $("aviso-terminos").hidden = !terminos.hayQueAvisar(terminosAceptados());
+  pintarInstalar();
   if (!perfil) $("kine-bienvenida").innerHTML = kine.dibujo({ estado: "saluda", titulo: "El kine, tu guía en la app" });
   mostrarEncabezado();
   const semana = semanaActual();
@@ -945,6 +948,7 @@ const RESPUESTA = (q) => (q.varias
   ? q.opciones.filter((o) => perfil?.[q.id]?.includes(o.valor)).map((o) => o.texto).join(", ") || null
   : q.opciones.find((o) => o.valor === perfil?.[q.id])?.texto);
 function mostrarTuPerfil() {
+  pintarInstalar();
   const lista = sesionesConocidas();
   const p = personita.leer();
   const racha = plan.semanasSeguidas(lista.map((s) => s.fecha));
@@ -1829,6 +1833,8 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
     $("analizar-como").dataset.ejercicio = otraVariante;
   }
 
+  prepararDescanso();
+
   // El kine reacciona al resultado.
   decirKine("resultado-kine", kine.sobreElResultado({
     puntaje, repeticiones: repeticiones.length, conErrores,
@@ -1995,6 +2001,116 @@ $("compartir-video").addEventListener("click", async () => {
     if (error.name !== "AbortError") console.error(error);
   }
 });
+
+// ---------------------------------------------------------------------------
+// Instalar la app (1.38): con el botón del navegador si lo ofrece, o con los
+// pasos de Safari en iPhone.
+
+let ofertaInstalar = null;
+addEventListener("beforeinstallprompt", (ev) => {
+  ev.preventDefault();
+  ofertaInstalar = ev;
+  pintarInstalar();
+});
+addEventListener("appinstalled", () => {
+  ofertaInstalar = null;
+  pintarInstalar();
+});
+function comoInstalar() {
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  return instalar.comoInstalar({ ua: navigator.userAgent, standalone, hayOferta: !!ofertaInstalar });
+}
+function avisoInstalarCerrado() {
+  try { return localStorage.getItem("avisoInstalar") === "cerrado"; } catch { return false; }
+}
+function pintarInstalar() {
+  const como = comoInstalar();
+  $("aviso-instalar").hidden = !instalar.mostrarAvisoEnInicio({ como, sesiones: sesionesConocidas().length, cerrado: avisoInstalarCerrado() });
+  $("aviso-instalar-si").hidden = como !== "boton";
+  $("aviso-instalar-texto").textContent = como === "iphone"
+    ? `Agregala al inicio del celular y abrila también sin señal. ${instalar.PASOS.iphone}`
+    : "Instalá Movete Bien y abrila desde el inicio del celular, también sin señal.";
+  $("tuperfil-instalar").hidden = como === "instalada";
+}
+async function pedirInstalar() {
+  const como = comoInstalar();
+  if (como === "boton") {
+    const oferta = ofertaInstalar;
+    ofertaInstalar = null; // el navegador la deja usar una sola vez
+    await oferta.prompt();
+    const { outcome } = await oferta.userChoice;
+    if (outcome === "accepted") cerrarAvisoInstalar();
+  } else {
+    $("tuperfil-instalar-pasos").textContent = instalar.PASOS[como] ?? "";
+    $("tuperfil-instalar-pasos").hidden = false;
+  }
+  pintarInstalar();
+}
+function cerrarAvisoInstalar() {
+  try { localStorage.setItem("avisoInstalar", "cerrado"); } catch { /* sin almacenamiento */ }
+  $("aviso-instalar").hidden = true;
+}
+$("aviso-instalar-si").addEventListener("click", pedirInstalar);
+$("aviso-instalar-no").addEventListener("click", cerrarAvisoInstalar);
+$("tuperfil-instalar").addEventListener("click", pedirInstalar);
+
+// ---------------------------------------------------------------------------
+// Descanso entre series (1.38): el tiempo sugerido según el perfil, que se
+// puede cambiar de a 15 s. Cuenta desde la hora de fin, así no se atrasa si
+// se apaga la pantalla; al terminar vibra y avisa por voz.
+
+let segundosDescanso = 60;
+let terminaDescanso = null;
+let relojDescanso = null;
+function prepararDescanso() {
+  if (terminaDescanso) return; // si ya está corriendo, que siga
+  segundosDescanso = descanso.segundosSugeridos(perfil, disciplina);
+  $("descanso-nota").textContent = perfil
+    ? `Sugerido para vos: ${descanso.formato(segundosDescanso)}. Cambialo de a 15 segundos.`
+    : `Tocá Empezar y te aviso cuando toque la próxima serie.`;
+  pintarDescanso();
+}
+function pintarDescanso() {
+  const corriendo = !!terminaDescanso;
+  const resto = corriendo ? descanso.falta(terminaDescanso) : segundosDescanso;
+  $("descanso-reloj").textContent = descanso.formato(resto);
+  $("descanso").classList.toggle("corriendo", corriendo);
+  $("descanso").classList.remove("listo");
+  $("descanso-empezar").textContent = corriendo ? "Terminar" : "Empezar";
+}
+function terminarDescanso(llego) {
+  clearInterval(relojDescanso);
+  relojDescanso = null;
+  terminaDescanso = null;
+  pintarDescanso();
+  if (!llego) return;
+  $("descanso").classList.add("listo");
+  $("descanso-reloj").textContent = "¡Ya!";
+  $("descanso-aviso").textContent = "Terminó el descanso. A la próxima serie.";
+  navigator.vibrate?.([200, 100, 200]);
+  decir("Listo, a la próxima serie.");
+}
+$("descanso-empezar").addEventListener("click", () => {
+  if (terminaDescanso) return terminarDescanso(false);
+  despertarVoz(); // en iPhone la voz solo arranca después de un toque
+  terminaDescanso = Date.now() + segundosDescanso * 1000;
+  $("descanso-aviso").textContent = `Descanso de ${descanso.formato(segundosDescanso)}.`;
+  relojDescanso = setInterval(() => {
+    if (descanso.falta(terminaDescanso) <= 0) terminarDescanso(true);
+    else pintarDescanso();
+  }, 250);
+  pintarDescanso();
+});
+function cambiarDescanso(cambio) {
+  if (terminaDescanso) {
+    terminaDescanso = Math.max(Date.now() + 1000, terminaDescanso + cambio * 1000);
+  } else {
+    segundosDescanso = descanso.ajustar(segundosDescanso, cambio);
+  }
+  pintarDescanso();
+}
+$("descanso-menos").addEventListener("click", () => cambiarDescanso(-descanso.PASO));
+$("descanso-mas").addEventListener("click", () => cambiarDescanso(descanso.PASO));
 
 datos.registrarApertura();
 // Lo que se quiso compartir sin señal sale cuando vuelve la conexión.

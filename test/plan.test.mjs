@@ -65,7 +65,7 @@ test("sin equipo, del Gym solo van ejercicios sin pesas", () => {
   const p = { ...perfil, lugar: "casa" };
   const semana = plan.armarSemanaMixta(p, plan.preferencias(p, { combinar: ["gym"] }));
   const claves = new Set(semana.dias.flatMap((d) => d.ejercicios.map((x) => x.clave)));
-  assert.deepEqual([...claves].sort(), ["estocadas", "sentadilla"]);
+  assert.deepEqual([...claves].sort(), ["estocadas", "sentadilla", "zancadaAtras"]);
   assert.ok(semana.avisos.some((a) => a.includes("sin pesas")));
   assert.equal(plan.permitido("dominadas", { cuidados: [], equipo: ["dominadas"] }), true);
   assert.equal(plan.permitido("dominadas", { cuidados: [], equipo: ["barra"] }), false);

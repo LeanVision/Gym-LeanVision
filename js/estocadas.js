@@ -121,3 +121,18 @@ export const bulgara = {
   },
   analizar: (cuadros) => analizarEstocadas(cuadros, bulgara.UMBRALES),
 };
+
+// Estocada hacia atrás (1.39): el pie de atrás va y vuelve, y el de adelante
+// queda quieto. Abajo la postura es la misma que en la estocada, así que se
+// revisa igual; suele cargar menos la rodilla de adelante.
+export const atras = {
+  UMBRALES,
+  PROBLEMAS: {
+    ...PROBLEMAS,
+    profundidad: {
+      ...PROBLEMAS.profundidad,
+      consejo: "Dá un paso largo hacia atrás y bajá la rodilla de atrás hasta casi tocar el piso, con el muslo de adelante cerca de quedar paralelo.",
+    },
+  },
+  analizar: (cuadros) => analizarEstocadas(cuadros, UMBRALES),
+};

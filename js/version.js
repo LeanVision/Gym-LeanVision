@@ -29,4 +29,6 @@
 // 1.35 esqueleto neón: color por parte, halo, articulaciones, movimiento parejo
 // 1.36 términos y condiciones, y el kine como personaje, no como profesional
 // 1.37 sin señal: la app abre y analiza sin internet, y lo compartido sale cuando vuelve
-export const VERSION = "1.37.0";
+// 1.38 descanso entre series con aviso, e instalar la app en el celular
+// 1.39 once ejercicios más: curl martillo, tríceps, estocada atrás, flexiones con rodillas e inclinadas, dominadas supinas, curl sentado, brazos arriba, plancha alta, pinza y bote
+export const VERSION = "1.39.0";

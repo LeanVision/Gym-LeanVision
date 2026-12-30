@@ -21,7 +21,10 @@ export const PROFUNDIDAD = {
   sentadillaGoblet: muslo,
   estocadas: rodilla,
   bulgara: rodilla,
+  zancadaAtras: rodilla,
   flexiones: { campo: "codo", sentido: 1, objetivo: FLEXIONES.codoMinimo },
+  flexionesRodillas: { campo: "codo", sentido: 1, objetivo: FLEXIONES.codoMinimo },
+  flexionesInclinadas: { campo: "codo", sentido: 1, objetivo: FLEXIONES.codoMinimo },
   pressBanca: { campo: "codo", sentido: 1, objetivo: BANCA.codoMinimo },
   fondosBanco: { campo: "codo", sentido: 1, objetivo: banco.UMBRALES.codoMinimo },
   // En paralelas el criterio es el hombro por debajo del codo, que pasa con

@@ -13,6 +13,10 @@
 //   la frente abajo.
 // - Puente (Setu Bandha Sarvangasana): la cadera arriba, en la línea
 //   hombros-rodillas, y los pies cerca de la cola.
+// - Pinza sentada (Paschimottanasana, 1.39): sentado con las piernas
+//   estiradas, el tronco que baja desde la cadera hacia las piernas.
+// - Bote (Navasana, 1.39): sentado en equilibrio, el tronco y las piernas
+//   arriba formando una V.
 //
 // Los umbrales son un punto de partida para probar con videos reales y que
 // revise un profesor de yoga. Ver docs/criterios-y-fuentes.md.
@@ -442,5 +446,95 @@ export const puente = {
       problemas.push({ tipo: "piesLejos", detalle: `Las rodillas quedaron dobladas ${medidas.rodilla.toFixed(0)}°: los pies quedaron lejos.` });
     }
     return resultado(cuadros, tramo, problemas, medidas, puente.PROBLEMAS, avisoTiempo(medidas.segundos));
+  },
+};
+
+// ─── Pinza sentada ───────────────────────────────────────────────────────
+
+/** Sentado con las piernas adelante (los tobillos a la altura de la cadera) y los hombros arriba de la cadera. */
+const enPinza = (a) => Math.abs(a.tobilloSobreCadera) < 0.6 && a.rodilla < 70 && a.cadera > 60 && a.elevacionTronco > 0;
+
+export const pinza = {
+  UMBRALES: {
+    quieto: 12,          // ° de cadera
+    caderaMinima: 115,   // ° de flexión: menos es el tronco casi derecho
+    rodillaMaxima: 45,   // ° de flexión: más es las piernas muy dobladas
+  },
+  PROBLEMAS: {
+    derecho: {
+      titulo: "El tronco no baja",
+      partes: ["tronco"],
+      consejo: "Inclinate desde la cadera, llevando el pecho hacia los pies, no la cabeza hacia las rodillas. Sentarte en el borde de una manta doblada ayuda.",
+      peso: 25,
+    },
+    rodillas: {
+      titulo: "Piernas muy dobladas",
+      partes: ["tibia"],
+      consejo: "Doblar un poco las rodillas está bien, pero así el estiramiento se va de la parte de atrás de las piernas. Estiralas de a poco, con un almohadón debajo si hace falta.",
+      peso: 15,
+    },
+  },
+  analizar(cuadros, u = pinza.UMBRALES) {
+    const tramo = tramoSostenido(cuadros, enPinza, { campo: "cadera", quieto: u.quieto });
+    if (!tramo) return sinPostura();
+    const enPostura = cuadros.slice(tramo.inicio, tramo.fin + 1).filter((c) => c.a && enPinza(c.a));
+    const medidas = {
+      segundos: cuadros[tramo.fin].t - cuadros[tramo.inicio].t,
+      cadera: percentil(valores(enPostura, "cadera"), 50),
+      rodilla: percentil(valores(enPostura, "rodilla"), 50),
+    };
+    const problemas = [];
+    if (medidas.cadera < u.caderaMinima) {
+      problemas.push({ tipo: "derecho", detalle: `La cadera quedó doblada ${medidas.cadera.toFixed(0)}°: el tronco quedó casi derecho.` });
+    }
+    if (medidas.rodilla > u.rodillaMaxima) {
+      problemas.push({ tipo: "rodillas", detalle: `Las rodillas quedaron dobladas ${medidas.rodilla.toFixed(0)}°.` });
+    }
+    return resultado(cuadros, tramo, problemas, medidas, pinza.PROBLEMAS, avisoTiempo(medidas.segundos));
+  },
+};
+
+// ─── Bote ────────────────────────────────────────────────────────────────
+
+/** Sentado con el tronco y los muslos despegados del piso, formando una V. */
+const enBote = (a) => a.elevacionTronco > 15 && a.elevacionPiernas > 10 && a.cadera > 40 && a.cadera < 150;
+
+export const bote = {
+  UMBRALES: {
+    quieto: 12,           // ° de cadera
+    troncoMinimo: 45,     // ° del tronco sobre el piso: menos es tirarse atrás
+    piernasMinimas: 30,   // ° de los muslos sobre el piso: menos es las piernas bajas
+  },
+  PROBLEMAS: {
+    atras: {
+      titulo: "Te tirás muy atrás",
+      partes: ["tronco"],
+      consejo: "Llevá el pecho hacia adelante y arriba, apoyado en los isquiones (los huesos de la cola), no en la parte de abajo de la espalda.",
+      peso: 25,
+    },
+    piernasBajas: {
+      titulo: "Piernas bajas",
+      partes: ["muslo"],
+      consejo: "Subí las piernas hasta que las tibias queden paralelas al piso. Con las rodillas dobladas está bien: es la versión más fácil.",
+      peso: 20,
+    },
+  },
+  analizar(cuadros, u = bote.UMBRALES) {
+    const tramo = tramoSostenido(cuadros, enBote, { campo: "cadera", quieto: u.quieto });
+    if (!tramo) return sinPostura();
+    const enPostura = cuadros.slice(tramo.inicio, tramo.fin + 1).filter((c) => c.a && enBote(c.a));
+    const medidas = {
+      segundos: cuadros[tramo.fin].t - cuadros[tramo.inicio].t,
+      tronco: percentil(valores(enPostura, "elevacionTronco"), 50),
+      piernas: percentil(valores(enPostura, "elevacionPiernas"), 50),
+    };
+    const problemas = [];
+    if (medidas.tronco < u.troncoMinimo) {
+      problemas.push({ tipo: "atras", detalle: `El tronco quedó a ${medidas.tronco.toFixed(0)}° del piso (conviene más de ${u.troncoMinimo}°).` });
+    }
+    if (medidas.piernas < u.piernasMinimas) {
+      problemas.push({ tipo: "piernasBajas", detalle: `Los muslos quedaron a ${medidas.piernas.toFixed(0)}° del piso.` });
+    }
+    return resultado(cuadros, tramo, problemas, medidas, bote.PROBLEMAS, avisoTiempo(medidas.segundos));
   },
 };

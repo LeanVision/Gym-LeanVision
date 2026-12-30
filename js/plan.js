@@ -15,9 +15,9 @@ export const COMPLEMENTO = ["movilidad", "yoga"];
 // Cuidados: qué ejercicios dejamos afuera de la semana (se pueden seguir
 // eligiendo a mano desde Explorar).
 export const CUIDADOS = [
-  { id: "rodilla", texto: "Rodilla", evita: ["estocadas", "bulgara"], aviso: "Por tu rodilla, dejamos afuera las estocadas y la sentadilla búlgara." },
-  { id: "espalda", texto: "Espalda baja", evita: ["pesoMuerto", "pesoMuertoRumano"], aviso: "Por tu espalda, dejamos afuera el peso muerto y el peso muerto rumano." },
-  { id: "hombro", texto: "Hombro", evita: ["pressMilitar", "dominadas", "fondos", "fondosBanco", "puenteYoga"], aviso: "Por tu hombro, dejamos afuera el press militar, las dominadas, los fondos y el puente de yoga." },
+  { id: "rodilla", texto: "Rodilla", evita: ["estocadas", "bulgara", "zancadaAtras"], aviso: "Por tu rodilla, dejamos afuera las estocadas (hacia adelante y hacia atrás) y la sentadilla búlgara." },
+  { id: "espalda", texto: "Espalda baja", evita: ["pesoMuerto", "pesoMuertoRumano", "bote"], aviso: "Por tu espalda, dejamos afuera el peso muerto, el peso muerto rumano y el bote." },
+  { id: "hombro", texto: "Hombro", evita: ["pressMilitar", "dominadas", "dominadasSupinas", "fondos", "fondosBanco", "puenteYoga", "tricepsCabeza", "planchaAlta"], aviso: "Por tu hombro, dejamos afuera el press militar, las dominadas, los fondos, el tríceps por encima de la cabeza, la plancha alta y el puente de yoga." },
 ];
 
 // Equipo: sin nada marcado, solo ejercicios con el peso del cuerpo.
@@ -30,7 +30,8 @@ const PESAS = ["barra", "mancuernas"];
 const NECESITA = {
   pesoMuerto: PESAS, pressBanca: PESAS, pressMilitar: PESAS, remo: PESAS, curl: PESAS, hipThrust: PESAS,
   pesoMuertoRumano: PESAS, sentadillaGoblet: ["mancuernas"],
-  dominadas: ["dominadas"],
+  curlMartillo: ["mancuernas"], tricepsCabeza: ["mancuernas"],
+  dominadas: ["dominadas"], dominadasSupinas: ["dominadas"],
 };
 
 const lista = (v, validos) => (Array.isArray(v) ? [...new Set(v.filter((x) => validos.includes(x)))] : null);
