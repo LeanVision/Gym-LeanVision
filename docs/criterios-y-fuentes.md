@@ -89,6 +89,10 @@ Otago (la guía dice 4 o 5 s, así que el umbral es indulgente) y los ángulos d
 postura del niño no salen de las fuentes. Por la advertencia de Yoga Journal, el
 puente queda afuera de la semana de quien marca que cuida el hombro.
 
+## Limpieza de los puntos del modelo (1.41)
+
+El modelo ([Google, MediaPipe Pose Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker)) da 33 puntos en la imagen y en 3D por cada cuadro. De costado, cuando una pierna tapa a la otra, puede confundir la izquierda con la derecha unos cuadros, y algunos puntos saltan un cuadro. Antes de medir, `js/suavizado.js` corrige los cruces (comparando con el cuadro anterior), reemplaza los saltos sueltos por el promedio de sus vecinos y descarta los cuadros donde un hueso visible mide un 45 % distinto de su largo normal en el video, porque el largo de los huesos no cambia. El temblor se saca con un filtro de Savitzky y Golay de segundo grado, que ajusta una parábola a los cuadros cercanos y conserva mejor los picos que un promedio (Savitzky y Golay, *Analytical Chemistry*, 1964). Los umbrales (0,3 tronco para un salto, 45 % para un hueso, ±0,2 s de ventana) son criterios de la app, probados con esqueletos con ruido.
+
 ## Más fácil y más difícil (1.40)
 
 Las escaleras de `js/variantes.js` siguen la idea de progresión y regresión de las guías de entrenamiento: primero menos carga del propio cuerpo o más apoyo, después más rango, peso o un solo pie. Por ejemplo, las flexiones inclinadas y con rodillas reducen el peso que cargan los brazos frente a la flexión completa; pararse de la silla es una sentadilla con apoyo. El umbral para sugerir la forma más difícil (dos series seguidas con 85 o más) y el de la más fácil (menos de 50) son criterios de la app, no de una guía: buscan que se suba de nivel cuando la técnica ya está firme.
