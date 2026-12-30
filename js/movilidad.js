@@ -14,6 +14,8 @@
 //   el cuerpo quede derecho.
 // - Extensión de rodilla sentado y flexión de rodilla de pie (Otago): que
 //   la rodilla se estire o se doble del todo y que la pierna baje despacio.
+// - Subir los brazos al frente (1.39): movilidad de hombros, con los brazos
+//   estirados y la espalda quieta.
 //
 // Los umbrales son un punto de partida para probar con videos reales y que
 // revise un kinesiólogo. Ver docs/criterios-y-fuentes.md.
@@ -589,5 +591,94 @@ export const flexionRodilla = {
       };
     });
     return resumir(repeticiones, []);
+  },
+};
+
+// ─── Subir los brazos al frente ──────────────────────────────────────────
+// (1.39) Movilidad de hombros: de pie (o sentado), con los brazos estirados,
+// subirlos por adelante hasta cerca de las orejas y bajarlos despacio. Se
+// mide el brazo (hombro-codo) respecto del tronco: 0 = al costado del cuerpo,
+// 90 = al frente, 180 = arriba. Si pasa un poco de la vertical, sigue
+// contando hacia arriba (190, no -170).
+
+const elevacionBrazo = (a) => (a?.brazo == null ? null : a.brazo < -90 ? a.brazo + 360 : a.brazo);
+
+export const brazosArriba = {
+  UMBRALES: {
+    inicioRep: 60,
+    duracionMinimaRep: 1, // s
+    brazoMinimo: 140, // ° arriba: menos es subir poco
+    codoMaximo: 35, // ° de flexión del codo arriba: más es doblar los brazos
+    atrasMaximo: 10, // ° del tronco hacia atrás arriba: más es arquear la espalda
+    bajadaMinima: 1.5, // s
+  },
+  PROBLEMAS: {
+    poco: {
+      titulo: "Subís poco los brazos",
+      partes: ["brazo"],
+      consejo: "Subí los brazos por adelante todo lo que puedas sin dolor, hasta que queden cerca de las orejas.",
+      peso: 25,
+    },
+    codos: {
+      titulo: "Doblás los codos",
+      partes: ["antebrazo"],
+      consejo: "Llevá los brazos estirados, como si sostuvieras un palo de escoba con las dos manos.",
+      peso: 15,
+    },
+    atras: {
+      titulo: "Arqueás la espalda",
+      partes: ["tronco"],
+      consejo: "Dejá el tronco quieto y el abdomen firme: los brazos suben hasta donde llegan sin que la espalda se vaya hacia atrás.",
+      peso: 20,
+    },
+    deGolpe: {
+      titulo: "Bajás los brazos de golpe",
+      partes: ["brazo"],
+      momento: "fin",
+      consejo: "Bajá los brazos despacio, contando hasta 4.",
+      peso: 15,
+    },
+  },
+  analizar(cuadros, u = brazosArriba.UMBRALES) {
+    const conBrazo = cuadros.map((c) => {
+      const e = elevacionBrazo(c.a);
+      return e != null ? { ...c, a: { ...c.a, elevacion: e } } : { ...c, a: null };
+    });
+    const reps = separarRepeticiones(conBrazo, "elevacion", u);
+    const puntaje = puntajeCon(brazosArriba.PROBLEMAS);
+    const repeticiones = reps.map((rep, i) => {
+      const arriba = conBrazo[rep.fondo].a;
+      const medidas = {
+        brazo: arriba.elevacion,
+        codo: arriba.codo,
+        tronco: arriba.tronco,
+        bajada: bajada(conBrazo, rep, "elevacion"),
+      };
+      const problemas = [];
+      if (medidas.brazo < u.brazoMinimo) {
+        problemas.push({ tipo: "poco", detalle: `Los brazos subieron ${medidas.brazo.toFixed(0)}° (conviene más de ${u.brazoMinimo}°).` });
+      }
+      if (medidas.codo != null && medidas.codo > u.codoMaximo) {
+        problemas.push({ tipo: "codos", detalle: `Arriba los codos quedaron doblados ${medidas.codo.toFixed(0)}°.` });
+      }
+      if (medidas.tronco < -u.atrasMaximo) {
+        problemas.push({ tipo: "atras", detalle: `El tronco se fue ${(-medidas.tronco).toFixed(0)}° hacia atrás.` });
+      }
+      if (medidas.bajada < u.bajadaMinima) {
+        problemas.push({ tipo: "deGolpe", detalle: `Bajaste en ${medidas.bajada.toFixed(1).replace(".", ",")} s.` });
+      }
+      return {
+        numero: i + 1,
+        tInicio: cuadros[rep.inicio].t,
+        tFondo: cuadros[rep.fondo].t,
+        tFin: cuadros[rep.fin].t,
+        problemas,
+        medidas,
+        puntaje: puntaje(problemas),
+      };
+    });
+    const avisos = cuadros.some((c) => c.a) && !conBrazo.some((c) => c.a)
+      ? ["No vimos bien tu brazo (hombro y codo): revisá que el brazo del lado de la cámara se vea durante toda la serie."] : [];
+    return resumir(repeticiones, avisos);
   },
 };
