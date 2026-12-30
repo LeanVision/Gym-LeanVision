@@ -14,7 +14,9 @@ import { VERSION } from "./version.js";
 export const SERVIDOR = "https://tygtraedzqucjaxjiifh.supabase.co/rest/v1";
 export const CLAVE_PUBLICA = "sb_publishable_pqz05SctC2eI6DyuFGehtA_iKCP2yLr";
 
-const CLAVES = { permiso: "compartir", usuario: "usuarioAnonimo", email: "emailNovedades", apertura: "ultimaApertura" };
+const CLAVES = { permiso: "compartir", usuario: "usuarioAnonimo", email: "emailNovedades", apertura: "ultimaApertura", pendientes: "eventosPendientes" };
+// Cuántos eventos se guardan como máximo mientras no hay señal.
+export const MAX_PENDIENTES = 50;
 const CAMPOS_PERFIL = ["objetivo", "edad", "experiencia", "gustos", "lugar", "dias"];
 
 function leer(clave) {
@@ -34,6 +36,7 @@ export function permiso() {
 }
 export function decidir(si) {
   escribir(CLAVES.permiso, si ? "si" : "no");
+  if (!si) escribir(CLAVES.pendientes, null);
 }
 
 /** El número al azar de este celular (se crea la primera vez). */
@@ -76,13 +79,65 @@ export async function enviar(tabla, fila) {
 
 // Con menos de 18 años no se comparte nada, aunque antes se haya dado permiso.
 let menor = false;
-export function marcarMenor(si) { menor = !!si; }
+export function marcarMenor(si) {
+  menor = !!si;
+  if (menor) escribir(CLAVES.pendientes, null);
+}
 export const esMenorDeEdad = () => menor;
 
-/** Manda un evento ("perfil", "analisis" o "abrir") solo si hay permiso. */
-export function registrar(tipo, datos = {}) {
-  if (menor || permiso() !== "si") return Promise.resolve(false);
-  return enviar("mb_eventos", { usuario: usuario(), tipo, datos, version: VERSION, plataforma: plataforma() });
+/**
+ * Manda un evento ("perfil", "analisis" o "abrir") solo si hay permiso. Si no
+ * hay señal, lo guarda en el celular y lo manda la próxima vez que haya.
+ */
+export async function registrar(tipo, datos = {}, ahora = new Date()) {
+  if (menor || permiso() !== "si") return false;
+  const fila = { usuario: usuario(), tipo, datos, version: VERSION, plataforma: plataforma() };
+  const ok = await enviar("mb_eventos", fila);
+  if (ok) await mandarPendientes();
+  else guardarPendiente({ ...fila, datos: { ...datos, hora_original: ahora.toISOString() } });
+  return ok;
+}
+
+export function pendientes() {
+  try {
+    const lista = JSON.parse(leer(CLAVES.pendientes) ?? "[]");
+    return Array.isArray(lista) ? lista : [];
+  } catch {
+    return [];
+  }
+}
+function guardarPendientes(lista) {
+  escribir(CLAVES.pendientes, lista.length ? JSON.stringify(lista) : null);
+}
+function guardarPendiente(fila) {
+  guardarPendientes([...pendientes(), fila].slice(-MAX_PENDIENTES));
+}
+
+/**
+ * Manda lo que quedó guardado sin señal, en orden, hasta el primero que
+ * falle. Si ya no hay permiso, es menor o cambió el número al azar (borró lo
+ * compartido), lo descarta sin mandarlo.
+ */
+let mandando = null;
+export function mandarPendientes() {
+  if (mandando) return mandando;
+  mandando = (async () => {
+    await null; // que mandando ya esté asignado antes de terminar
+    try {
+      if (menor || permiso() !== "si") return guardarPendientes([]);
+      const id = usuario();
+      let lista = pendientes().filter((f) => f?.usuario === id);
+      while (lista.length) {
+        if (!(await enviar("mb_eventos", lista[0]))) break;
+        lista = lista.slice(1);
+        guardarPendientes(lista);
+      }
+      guardarPendientes(lista);
+    } finally {
+      mandando = null;
+    }
+  })();
+  return mandando;
 }
 
 /** Solo las respuestas del perfil y la disciplina elegida. */
@@ -133,6 +188,7 @@ export async function guardarEmail(email) {
 export async function borrarCompartido() {
   const ok = await enviar("mb_bajas", { usuario: usuario() });
   if (ok) {
+    escribir(CLAVES.pendientes, null);
     escribir(CLAVES.usuario, null);
     escribir(CLAVES.email, null);
     decidir(false);

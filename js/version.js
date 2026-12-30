@@ -28,4 +28,5 @@
 // 1.34 barra de profundidad en vivo y video para compartir
 // 1.35 esqueleto neón: color por parte, halo, articulaciones, movimiento parejo
 // 1.36 términos y condiciones, y el kine como personaje, no como profesional
-export const VERSION = "1.36.0";
+// 1.37 sin señal: la app abre y analiza sin internet, y lo compartido sale cuando vuelve
+export const VERSION = "1.37.0";

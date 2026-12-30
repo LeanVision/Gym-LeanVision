@@ -390,6 +390,14 @@ la cámara se puede girar (por defecto la de adelante, para ver el contador).
 - Para probarlo sin cámara: con `?prueba-en-vivo` en la dirección, el video
   que elegís con "Elegir video" hace de cámara.
 
+## Sin señal (1.37)
+
+- `sw.js`: un service worker que guarda la app (HTML, estilos, módulos con su `?v=` e íconos) al instalarse, con la versión en el nombre del caché. Al publicar, la versión nueva se baja sola y la vieja se borra.
+- MediaPipe (jsDelivr) y el modelo de poses (Google) se guardan la primera vez que se usan: desde ahí el análisis anda sin internet. Las páginas se piden primero a internet y, sin señal, se abre la guardada.
+- Nada de Supabase pasa por el service worker. Si un evento no se puede mandar, `js/datos.js` lo guarda en `localStorage["eventosPendientes"]` (como mucho 50, con `hora_original`) y lo manda al volver la conexión. Si la persona deja de compartir, borra lo compartido o es menor, se descarta.
+- Al agregar un módulo a `js/`, sumarlo a `MODULOS` en `sw.js` y subir `VERSION` ahí también: `test/sw.test.mjs` lo controla.
+- Sin señal y sin el modelo guardado, el error lo explica: la primera vez hace falta internet.
+
 ## Términos y condiciones (1.36)
 
 - `terminos.html`: qué es la app, que no es atención médica ni kinesiológica, que el kine es un personaje, cómo entrenar seguro, los límites del análisis, el permiso para grabar a otras personas, la responsabilidad (sin tocar los derechos de la Ley 24.240) y la ley y los tribunales.
@@ -611,6 +619,7 @@ La postura del niño es de descanso: avisa si se sostuvo menos de 30 segundos.
 - `js/datos.js`: el permiso y el envío de datos anónimos a Supabase (solo agregar filas, nunca leer).
 - `privacidad.html`: la política de privacidad.
 - `terminos.html`: los términos y condiciones.
+- `sw.js`: el service worker para usar la app sin señal.
 - `supabase/`: la migración de las tablas `mb_eventos`, `mb_contactos` y `mb_bajas`, y las consultas para ver los números.
 - `js/ejercicios.js`: los ejercicios de la app (tutorial, errores y análisis de cada uno) y las disciplinas del inicio (`DISCIPLINAS`, con su color). Para agregar uno: su módulo de análisis, una entrada acá y sumarlo a una disciplina.
 - `js/repeticiones.js`: separa la serie en repeticiones (común a todos los ejercicios).
@@ -679,6 +688,7 @@ o si falta un módulo en el import map.
 | 1.34 | Barra de profundidad de 0 a 100 % en vivo y video de la serie con el análisis dibujado para compartir o guardar |
 | 1.35 | Esqueleto neón: color por parte del cuerpo, halo, articulaciones, movimiento parejo y verde en el punto más bajo; «¡Ahí!» por voz con la cámara de atrás |
 | 1.36 | Términos y condiciones, aviso para aceptarlos y el kine como personaje |
+| 1.37 | Sin señal: la app abre y analiza sin internet, y lo compartido espera a que vuelva la conexión |
 
 ## Probarla en la computadora
 

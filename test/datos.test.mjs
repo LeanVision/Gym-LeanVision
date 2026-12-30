@@ -114,3 +114,44 @@ test("con menos de 18 no se manda nada aunque haya permiso", async () => {
   assert.equal(await datos.guardarEmail("a@b.co"), false);
   datos.marcarMenor(false);
 });
+
+test("1.37: sin señal el evento queda guardado y sale cuando vuelve", async () => {
+  datos.decidir(true);
+  responder = false;
+  assert.equal(await datos.registrar("analisis", { ejercicio: "sentadilla" }, new Date("2026-12-30T10:00:00Z")), false);
+  assert.equal(datos.pendientes().length, 1);
+  assert.equal(datos.pendientes()[0].datos.hora_original, "2026-12-30T10:00:00.000Z");
+  responder = true;
+  pedidos = [];
+  assert.equal(await datos.registrar("abrir"), true);
+  assert.deepEqual(pedidos.map((p) => p.fila.tipo), ["abrir", "analisis"]);
+  assert.equal(datos.pendientes().length, 0);
+});
+
+test("1.37: lo guardado sin señal se descarta si deja de compartir o borra", async () => {
+  datos.decidir(true);
+  responder = false;
+  await datos.registrar("abrir");
+  datos.decidir(false);
+  assert.equal(datos.pendientes().length, 0);
+  datos.decidir(true);
+  await datos.registrar("abrir");
+  responder = true;
+  await datos.borrarCompartido();
+  assert.equal(datos.pendientes().length, 0);
+  datos.decidir(true);
+  responder = false;
+  await datos.registrar("abrir");
+  datos.marcarMenor(true);
+  assert.equal(datos.pendientes().length, 0);
+  datos.marcarMenor(false);
+});
+
+test("1.37: se guardan como mucho los últimos 50", async () => {
+  datos.decidir(true);
+  responder = false;
+  for (let i = 0; i < datos.MAX_PENDIENTES + 5; i += 1) await datos.registrar("analisis", { n: i });
+  const lista = datos.pendientes();
+  assert.equal(lista.length, datos.MAX_PENDIENTES);
+  assert.equal(lista[0].datos.n, 5);
+});
