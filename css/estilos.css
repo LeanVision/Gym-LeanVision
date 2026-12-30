@@ -1078,3 +1078,15 @@ body[data-pantalla="envivo"] .barra { display: none; }
 .compartir-barra span { display: block; height: 100%; width: 0; background: var(--ejercicio); transition: width .2s; }
 .compartir-listo { display: flex; gap: 10px; flex-wrap: wrap; }
 .compartir-listo .boton { flex: 1; text-align: center; text-decoration: none; }
+
+/* Términos y condiciones (1.36) */
+.legal-nota { margin-top: 16px; text-align: center; }
+.legal-nota a, .aviso-terminos a, .pie-enlaces a { color: inherit; font-weight: 700; }
+.aviso-terminos {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 0 16px; padding: 12px 14px; border-radius: 16px;
+  background: var(--superficie); font-size: 14px; line-height: 1.4;
+}
+.aviso-terminos p { margin: 0; }
+.aviso-terminos[hidden] { display: none; }
+.pie-enlaces { display: inline-flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }

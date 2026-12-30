@@ -1,4 +1,4 @@
-// El kine: la mascota de Movete Bien. Un kinesiólogo deportivo dibujado en SVG
+// El kine: la mascota de Movete Bien. Un personaje (no un profesional) dibujado en SVG
 // (cabeza pelada, bigote, ambo azul, silbato y planilla) que se mueve con CSS:
 // respira, parpadea, levanta el pulgar y festeja. Da un consejo por día según
 // lo que toca hoy y lo que la persona marcó en su perfil.
@@ -88,7 +88,7 @@ export function dibujo({ estado = "", titulo = "El kine", habla = false, entra =
 
 // La primera vez, antes de todo: qué es la app, en cuatro pasos.
 export const PRESENTACION = [
-  { titulo: "Movete bien", texto: "Soy el kine, tu kinesiólogo deportivo en el celular. Te ayudo a entrenar bien y a cuidar tu cuerpo.", estado: "saluda" },
+  { titulo: "Movete bien", texto: "Soy el kine, tu guía en el celular. Te ayudo a entrenar con buena técnica y a cuidar tu cuerpo. Soy un personaje: no reemplazo a tu médico ni a tu kinesiólogo.", estado: "saluda" },
   { titulo: "Tu semana", texto: "Con lo que me contás te armo una semana de ejercicios: gym, calistenia, movilidad o yoga, o una mezcla.", estado: "guina" },
   { titulo: "Grabate", texto: "Apoyá el celular de costado, hacé la serie y te digo qué corregir. Tu video no sale del celular.", estado: "piensa" },
   { titulo: "Mirá cómo mejorás", texto: "Vas a ver tu técnica, tus logros y lo que ganás entrenando. Empecemos por conocerte.", estado: "festeja" },
