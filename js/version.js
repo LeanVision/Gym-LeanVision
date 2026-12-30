@@ -33,4 +33,5 @@
 // 1.39 once ejercicios más: curl martillo, tríceps, estocada atrás, flexiones con rodillas e inclinadas, dominadas supinas, curl sentado, brazos arriba, plancha alta, pinza y bote
 // 1.40 buscador por nombre y zona del cuerpo, y en cada ejercicio la forma más fácil y la más difícil
 // 1.41 modelo más preciso: corrige izquierda y derecha cruzadas, saltos de un cuadro y huesos imposibles, y suaviza sin achicar el fondo
-export const VERSION = "1.41.0";
+// 1.42 aviso cuando la toma no es confiable: el modelo tuvo que corregir mucho o ve con poca seguridad
+export const VERSION = "1.42.0";
