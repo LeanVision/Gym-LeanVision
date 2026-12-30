@@ -31,4 +31,5 @@
 // 1.37 sin señal: la app abre y analiza sin internet, y lo compartido sale cuando vuelve
 // 1.38 descanso entre series con aviso, e instalar la app en el celular
 // 1.39 once ejercicios más: curl martillo, tríceps, estocada atrás, flexiones con rodillas e inclinadas, dominadas supinas, curl sentado, brazos arriba, plancha alta, pinza y bote
-export const VERSION = "1.39.0";
+// 1.40 buscador por nombre y zona del cuerpo, y en cada ejercicio la forma más fácil y la más difícil
+export const VERSION = "1.40.0";

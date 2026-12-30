@@ -89,6 +89,10 @@ Otago (la guía dice 4 o 5 s, así que el umbral es indulgente) y los ángulos d
 postura del niño no salen de las fuentes. Por la advertencia de Yoga Journal, el
 puente queda afuera de la semana de quien marca que cuida el hombro.
 
+## Más fácil y más difícil (1.40)
+
+Las escaleras de `js/variantes.js` siguen la idea de progresión y regresión de las guías de entrenamiento: primero menos carga del propio cuerpo o más apoyo, después más rango, peso o un solo pie. Por ejemplo, las flexiones inclinadas y con rodillas reducen el peso que cargan los brazos frente a la flexión completa; pararse de la silla es una sentadilla con apoyo. El umbral para sugerir la forma más difícil (dos series seguidas con 85 o más) y el de la más fácil (menos de 50) son criterios de la app, no de una guía: buscan que se suba de nivel cuando la técnica ya está firme.
+
 ## Ejercicios nuevos (1.39)
 
 | Ejercicio | Criterio | Fuente |
