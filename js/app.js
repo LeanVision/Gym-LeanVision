@@ -1522,7 +1522,7 @@ async function empezarEnVivo({ archivo = null, reemplazar = false } = {}) {
     if (archivo) { video.currentTime = 0; await video.play(); }
     vivo.inicio = performance.now();
     vivo.seguimiento = crearSeguimiento({
-      analizar: (poses) => ejercicio.analizar(prepararCuadros(suavizarPoses(poses), video.videoWidth, video.videoHeight, { forzar: window.forzarVista }).cuadros),
+      analizar: (poses) => ejercicio.analizar(prepararCuadros(suavizarPoses(poses, { aspecto: video.videoWidth / video.videoHeight }), video.videoWidth, video.videoHeight, { forzar: window.forzarVista }).cuadros),
       problemas: ejercicio.problemas,
       isometrico: ejercicio.isometrico,
     });
@@ -1616,7 +1616,7 @@ const VENTANA_PROFUNDIDAD = 15; // cuadros
 function profundidadEnVivo(vivo, video) {
   const ventana = vivo.seguimiento.poses.slice(-VENTANA_PROFUNDIDAD);
   if (!ventana.at(-1)?.landmarks) return null;
-  const { cuadros } = prepararCuadros(suavizarPoses(ventana), video.videoWidth, video.videoHeight, { forzar: window.forzarVista });
+  const { cuadros } = prepararCuadros(suavizarPoses(ventana, { aspecto: video.videoWidth / video.videoHeight }), video.videoWidth, video.videoHeight, { forzar: window.forzarVista });
   return vivo.medidor.medir(cuadros.at(-1)?.a);
 }
 // Con la cámara de atrás no te ves en la pantalla: la barra no te sirve, así
@@ -1673,7 +1673,7 @@ async function terminarEnVivo() {
     video.src = URL.createObjectURL(new Blob(vivo.partes, { type: vivo.grabador?.mimeType || vivo.formato || "video/webm" }));
     arreglarDuracion(video);
   } else video.removeAttribute("src");
-  const suaves = suavizarPoses(poses);
+  const suaves = suavizarPoses(poses, { aspecto: ancho / alto });
   const { cuadros, lado, vista } = prepararCuadros(suaves, ancho, alto, { forzar: window.forzarVista });
   ultimo = { poses: suaves, lado, cuadros, vista, toma: revisarToma(cuadros, vista), idSesion: null, enVivo: true };
   analizarUltimo();
@@ -1787,7 +1787,7 @@ async function analizar(archivo) {
     if (enCurso?.id !== id) return;
     etapa("reps");
     // Huecos cortos rellenados y temblor del modelo suavizado (ver suavizado.js).
-    const poses = suavizarPoses(crudas);
+    const poses = suavizarPoses(crudas, { aspecto: video.videoWidth / video.videoHeight });
     if (!poses.some((p) => p.landmarks)) {
       throw Object.assign(new Error("no encontramos a nadie en el video"), { sinPersona: true });
     }

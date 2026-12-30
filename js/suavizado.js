@@ -1,33 +1,192 @@
-// Suavizado de los puntos del modelo antes de calcular ángulos.
+// Limpieza y suavizado de los puntos del modelo antes de calcular ángulos.
 //
-// El modelo ubica cada punto cuadro por cuadro, con un temblor de unos
-// píxeles que mueve los ángulos y puede inventar errores. Como el análisis
-// se hace con el video entero (no en vivo), se puede suavizar mirando el
-// cuadro anterior y el siguiente sin atrasar nada.
+// MediaPipe ubica cada punto cuadro por cuadro. Además del temblor de unos
+// píxeles, de costado comete tres errores típicos que inventan
+// repeticiones o errores de técnica:
 //
-// 1. Huecos cortos (el modelo pierde a la persona unos cuadros): se rellenan
+// 1. Cruza los lados: unos cuadros pone la rodilla izquierda donde está la
+//    derecha (de costado una pierna tapa a la otra). Se nota porque, si se
+//    los vuelve a cruzar, cada punto queda pegado a donde estaba en el cuadro
+//    anterior. Se corrigen (1.41).
+// 2. Saltos sueltos: un punto se va lejos un solo cuadro y vuelve. Se
+//    reemplaza por el promedio de sus vecinos (1.41).
+// 3. Huesos imposibles: con los puntos en 3D (en metros) el muslo, la pierna,
+//    el brazo y el antebrazo miden casi lo mismo todo el video. Un cuadro
+//    donde uno mide mucho más o mucho menos que lo normal está mal ubicado y
+//    se descarta; si es corto, se rellena con los vecinos (1.41).
+//
+// Después:
+// 4. Huecos cortos (el modelo pierde a la persona unos cuadros): se rellenan
 //    interpolando entre el cuadro anterior y el siguiente.
-// 2. Temblor: promedio ponderado (triangular) de cada punto con sus vecinos,
-//    solo dentro de tramos continuos.
+// 5. Temblor: en cada punto se ajusta una curva (una parábola) a los cuadros
+//    vecinos y se toma su valor. A diferencia de un promedio, la parábola
+//    sigue la forma del movimiento y no achica el fondo de la sentadilla
+//    (Savitzky y Golay, 1964). Pesa más donde el modelo está más seguro
+//    (la visibilidad). Solo dentro de tramos continuos (1.41).
+//
+// Como el análisis se hace con el video entero, se puede mirar el cuadro
+// anterior y el siguiente sin atrasar nada. En vivo, el último cuadro solo
+// tiene vecinos de un lado: ahí se ajusta una recta, que tiembla menos.
 
 // Huecos de hasta este largo se rellenan; más largos se dejan vacíos.
 export const HUECO_MAXIMO = 0.3; // s
-// Radio del suavizado, en segundos (a 15 cuadros/s es ±1 cuadro; a 30, ±2).
-export const RADIO = 0.07; // s
+// Radio del suavizado, en segundos (a 15 cuadros/s son ±3 cuadros; a 30, ±6).
+export const RADIO = 0.2; // s
+
+export const LIMPIEZA = {
+  // Se cruzan los lados si así el cambio desde el cuadro anterior baja a
+  // menos de esta fracción...
+  cruceMejora: 0.5,
+  // ...y el cambio sin cruzar era de más de esta fracción del tronco.
+  cruceMinimo: 0.25,
+  // Un punto saltó si se aleja de sus dos vecinos más que esta fracción del
+  // tronco, y los vecinos están cerca entre sí (menos de la mitad del salto).
+  salto: 0.3,
+  // Un hueso que mide más del doble o menos de la mitad que su largo normal
+  // (la mediana del video), o se aleja más de este porcentaje, está mal.
+  huesoTolerancia: 0.45,
+  // Solo se miran los huesos cuyos dos puntos el modelo ve (de costado, la
+  // pierna de atrás tiene puntos 3D poco confiables).
+  huesoVisibilidad: 0.5,
+  // Si habría que descartar más que esta fracción del video, el problema no
+  // es de unos cuadros sueltos: no se descarta nada.
+  huesoMaximo: 0.15,
+};
 
 const CAMPOS = ["x", "y", "z", "visibility"];
 
-function mezclar(a, b, f) {
-  if (!a || !b) return null;
-  return a.map((p, i) => {
-    const q = b[i];
-    const r = {};
-    for (const c of CAMPOS) if (p[c] != null && q?.[c] != null) r[c] = p[c] + (q[c] - p[c]) * f;
-    return r;
-  });
+// Los puntos de MediaPipe que tienen pareja del otro lado, por grupo: los
+// brazos y las piernas se cruzan por separado.
+const PARES = {
+  brazo: [[13, 14], [15, 16], [17, 18], [19, 20], [21, 22]],
+  pierna: [[25, 26], [27, 28], [29, 30], [31, 32]],
+};
+// Los huesos que miden siempre lo mismo (en 3D).
+const HUESOS = [[11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]];
+const HOMBROS = [11, 12];
+const CADERAS = [23, 24];
+
+// Distancia en la imagen. `aspecto` = ancho / alto: los puntos vienen de 0 a
+// 1 en cada eje, y en un video parado una unidad de x es más corta que una de y.
+const distancia = (a, b, aspecto = 1) => (a && b ? Math.hypot((a.x - b.x) * aspecto, a.y - b.y) : null);
+const distancia3d = (a, b) => (a && b ? Math.hypot(a.x - b.x, a.y - b.y, (a.z ?? 0) - (b.z ?? 0)) : null);
+const medio = (puntos, [i, j]) => (puntos[i] && puntos[j]
+  ? { x: (puntos[i].x + puntos[j].x) / 2, y: (puntos[i].y + puntos[j].y) / 2 } : null);
+const tronco = (puntos, aspecto) => distancia(medio(puntos, HOMBROS), medio(puntos, CADERAS), aspecto);
+const mediana = (v) => {
+  const s = v.filter((x) => x != null && Number.isFinite(x)).sort((a, b) => a - b);
+  if (!s.length) return null;
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+function cruzar(puntos, pares) {
+  if (!puntos) return puntos;
+  const r = [...puntos];
+  for (const [i, j] of pares) [r[i], r[j]] = [r[j], r[i]];
+  return r;
 }
 
-/** Rellena los huecos cortos interpolando landmarks y puntos 3D. */
+/**
+ * 1. Corrige los cuadros donde el modelo cruzó izquierda y derecha de los
+ * brazos o de las piernas. Compara con el último cuadro ya corregido.
+ * Devuelve {poses, cruces} (cruces: cuántos grupos se corrigieron).
+ */
+export function corregirLados(poses, { aspecto = 1, c = LIMPIEZA } = {}) {
+  const r = poses.map((p) => ({ ...p }));
+  let cruces = 0;
+  for (const pares of Object.values(PARES)) {
+    let anterior = null;
+    for (const p of r) {
+      if (!p.landmarks) continue;
+      if (anterior) {
+        const escala = tronco(p.landmarks, aspecto) ?? tronco(anterior, aspecto);
+        const costo = (puntos) => pares.reduce((s, [i, j]) =>
+          s + (distancia(puntos[i], anterior[i], aspecto) ?? 0) + (distancia(puntos[j], anterior[j], aspecto) ?? 0), 0);
+        const directo = costo(p.landmarks);
+        const cruzado = costo(cruzar(p.landmarks, pares));
+        if (escala && directo > c.cruceMinimo * escala * pares.length && cruzado < directo * c.cruceMejora) {
+          p.landmarks = cruzar(p.landmarks, pares);
+          p.mundo = cruzar(p.mundo, pares);
+          cruces++;
+        }
+      }
+      anterior = p.landmarks;
+    }
+  }
+  return { poses: r, cruces };
+}
+
+/**
+ * 2. Un punto que salta lejos un solo cuadro y vuelve se reemplaza por el
+ * promedio de sus vecinos (en la imagen y en 3D). Devuelve {poses, saltos}.
+ */
+export function quitarSaltos(poses, { aspecto = 1, c = LIMPIEZA } = {}) {
+  const r = poses.map((p) => ({ ...p }));
+  let saltos = 0;
+  for (let i = 1; i < r.length - 1; i++) {
+    const [a, p, b] = [r[i - 1].landmarks, r[i].landmarks, r[i + 1].landmarks];
+    if (!a || !p || !b) continue;
+    const escala = tronco(p, aspecto) ?? tronco(a, aspecto);
+    if (!escala) continue;
+    let landmarks = null;
+    let mundo = null;
+    p.forEach((punto, k) => {
+      if (!punto || !a[k] || !b[k]) return;
+      const vecinos = distancia(a[k], b[k], aspecto);
+      const lejos = Math.min(distancia(punto, a[k], aspecto), distancia(punto, b[k], aspecto));
+      if (lejos > c.salto * escala && vecinos < lejos / 2) {
+        landmarks ??= [...p];
+        landmarks[k] = mezclarPunto(a[k], b[k], 0.5);
+        const m = r[i].mundo;
+        if (m?.[k] && r[i - 1].mundo?.[k] && r[i + 1].mundo?.[k]) {
+          mundo ??= [...m];
+          mundo[k] = mezclarPunto(r[i - 1].mundo[k], r[i + 1].mundo[k], 0.5);
+        }
+        saltos++;
+      }
+    });
+    if (landmarks) r[i] = { ...r[i], landmarks, mundo: mundo ?? r[i].mundo };
+  }
+  return { poses: r, saltos };
+}
+
+/**
+ * 3. Descarta los cuadros donde un hueso (en 3D) mide muy distinto de lo
+ * normal en el video. Sin puntos 3D no hace nada. Devuelve {poses, descartados}.
+ */
+export function descartarHuesosRaros(poses, { c = LIMPIEZA } = {}) {
+  const conMundo = poses.filter((p) => p.landmarks && p.mundo);
+  if (conMundo.length < 5) return { poses, descartados: 0 };
+  const normales = HUESOS.map(([i, j]) => mediana(conMundo.map((p) => distancia3d(p.mundo[i], p.mundo[j]))));
+  let descartados = 0;
+  const r = poses.map((p) => {
+    if (!p.landmarks || !p.mundo) return p;
+    const raro = HUESOS.some(([i, j], k) => {
+      const visto = (n) => (p.landmarks[n]?.visibility ?? 1) >= c.huesoVisibilidad;
+      if (!visto(i) || !visto(j)) return false;
+      const largo = distancia3d(p.mundo[i], p.mundo[j]);
+      return normales[k] && largo != null && Math.abs(largo / normales[k] - 1) > c.huesoTolerancia;
+    });
+    if (!raro) return p;
+    descartados++;
+    return { ...p, landmarks: null, mundo: null, descartado: true };
+  });
+  if (descartados > c.huesoMaximo * conMundo.length) return { poses, descartados: 0 };
+  return { poses: r, descartados };
+}
+
+function mezclarPunto(p, q, f) {
+  const r = {};
+  for (const c of CAMPOS) if (p[c] != null && q?.[c] != null) r[c] = p[c] + (q[c] - p[c]) * f;
+  return r;
+}
+function mezclar(a, b, f) {
+  if (!a || !b) return null;
+  return a.map((p, i) => (p && b[i] ? mezclarPunto(p, b[i], f) : p));
+}
+
+/** 4. Rellena los huecos cortos interpolando landmarks y puntos 3D. */
 export function rellenarHuecos(poses, huecoMaximo = HUECO_MAXIMO) {
   const r = poses.map((p) => ({ ...p }));
   let anterior = -1;
@@ -45,23 +204,66 @@ export function rellenarHuecos(poses, huecoMaximo = HUECO_MAXIMO) {
   return r;
 }
 
+/**
+ * El valor en 0 de la curva (de grado `grado`) que mejor pasa por los
+ * puntos (k, v) con pesos w: mínimos cuadrados ponderados.
+ */
+export function ajustar(ks, vs, ws, grado = 2) {
+  const n = grado + 1;
+  // Sumas de w·k^m y de w·k^m·v.
+  const s = Array(2 * n - 1).fill(0);
+  const t = Array(n).fill(0);
+  ks.forEach((k, i) => {
+    let km = 1;
+    for (let m = 0; m < 2 * n - 1; m++) {
+      s[m] += ws[i] * km;
+      if (m < n) t[m] += ws[i] * km * vs[i];
+      km *= k;
+    }
+  });
+  // Ecuaciones normales: A·c = t con A[i][j] = s[i + j]. Se resuelve con
+  // eliminación de Gauss; si no hay solución, el promedio ponderado.
+  const A = Array.from({ length: n }, (_, i) => [...s.slice(i, i + n), t[i]]);
+  for (let col = 0; col < n; col++) {
+    let piv = col;
+    for (let f = col + 1; f < n; f++) if (Math.abs(A[f][col]) > Math.abs(A[piv][col])) piv = f;
+    if (Math.abs(A[piv][col]) < 1e-12) return s[0] ? t[0] / s[0] : vs[0];
+    [A[col], A[piv]] = [A[piv], A[col]];
+    for (let f = 0; f < n; f++) {
+      if (f === col) continue;
+      const m = A[f][col] / A[col][col];
+      for (let j = col; j <= n; j++) A[f][j] -= m * A[col][j];
+    }
+  }
+  return A[0][n] / A[0][0];
+}
+
 function suavizarSerie(serie, radio) {
-  // serie: arreglo de arreglos de puntos (o null), todos del mismo tramo continuo.
-  return serie.map((_, i) => {
-    const base = serie[i];
-    if (!base) return base;
-    return base.map((_, j) => {
+  // serie: arreglo de arreglos de puntos, todos del mismo tramo continuo.
+  return serie.map((base, i) => {
+    const desde = Math.max(0, i - radio);
+    const hasta = Math.min(serie.length - 1, i + radio);
+    // Con vecinos de los dos lados, una parábola; en los bordes, una recta.
+    const parejo = i - desde === hasta - i;
+    return base.map((punto, j) => {
+      if (!punto) return punto;
+      const ks = [], ws = [], cols = {};
+      for (const c of CAMPOS) cols[c] = [];
+      for (let k = desde; k <= hasta; k++) {
+        const q = serie[k]?.[j];
+        if (!q) continue;
+        ks.push(k - i);
+        // Pesa más donde el modelo está seguro. Con pesos parejos en el
+        // tiempo la parábola baja más el temblor (Savitzky y Golay).
+        ws.push(Math.max(0.05, q.visibility ?? 1));
+        for (const c of CAMPOS) cols[c].push(q[c]);
+      }
+      const grado = ks.length < 3 ? 0 : parejo ? 2 : 1;
       const r = {};
       for (const c of CAMPOS) {
-        let suma = 0, peso = 0;
-        for (let k = -radio; k <= radio; k++) {
-          const v = serie[i + k]?.[j]?.[c];
-          if (v == null) continue;
-          const w = radio + 1 - Math.abs(k);
-          suma += v * w;
-          peso += w;
-        }
-        if (peso) r[c] = suma / peso;
+        if (punto[c] == null) continue;
+        if (cols[c].some((v) => v == null)) { r[c] = punto[c]; continue; }
+        r[c] = c === "visibility" ? ajustar(ks, cols[c], ws, 0) : ajustar(ks, cols[c], ws, grado);
       }
       return r;
     });
@@ -69,11 +271,24 @@ function suavizarSerie(serie, radio) {
 }
 
 /**
- * Devuelve las poses ([{t, landmarks, mundo}]) con los huecos cortos
- * rellenados y los puntos suavizados. No modifica las originales.
+ * 1 a 3: limpia los errores del modelo. Devuelve {poses, cambios} con
+ * cuántos cruces, saltos y cuadros descartados hubo (para depurar).
  */
-export function suavizarPoses(poses, { radio = RADIO, huecoMaximo = HUECO_MAXIMO } = {}) {
-  const r = rellenarHuecos(poses, huecoMaximo);
+export function limpiarPoses(poses, { aspecto = 1, c = LIMPIEZA } = {}) {
+  const lados = corregirLados(poses, { aspecto, c });
+  const saltos = quitarSaltos(lados.poses, { aspecto, c });
+  const huesos = descartarHuesosRaros(saltos.poses, { c });
+  return { poses: huesos.poses, cambios: { cruces: lados.cruces, saltos: saltos.saltos, descartados: huesos.descartados } };
+}
+
+/**
+ * Devuelve las poses ([{t, landmarks, mundo}]) limpias, con los huecos
+ * cortos rellenados y los puntos suavizados. No modifica las originales.
+ * `aspecto`: ancho / alto del video (si no se sabe, 1).
+ */
+export function suavizarPoses(poses, { radio = RADIO, huecoMaximo = HUECO_MAXIMO, aspecto = 1, limpiar = true } = {}) {
+  if (!(aspecto > 0 && Number.isFinite(aspecto))) aspecto = 1; // video sin medidas todavía
+  const r = rellenarHuecos(limpiar ? limpiarPoses(poses, { aspecto }).poses : poses, huecoMaximo);
   if (r.length < 2) return r;
   const fps = (r.length - 1) / (r.at(-1).t - r[0].t || 1);
   const cuadros = Math.max(1, Math.round(radio * fps));
