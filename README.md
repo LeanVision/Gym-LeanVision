@@ -513,10 +513,11 @@ Antes de calcular ángulos, `js/suavizado.js` limpia los puntos del modelo
    (brazos y piernas por separado).
 2. **Saltos de un cuadro:** un punto que se va lejos un solo cuadro (más de
    0,3 tronco) y vuelve se reemplaza por el promedio de sus vecinos.
-3. **Huesos imposibles:** con los puntos en 3D, el muslo, la pierna, el brazo
-   y el antebrazo miden casi lo mismo todo el video. Un cuadro donde uno de
-   los que el modelo ve mide 45 % más o menos que lo normal se descarta. Si
-   eso pasa en más del 15 % del video, no se descarta nada.
+3. **Huesos imposibles:** con los puntos en 3D, el muslo y la pierna miden
+   casi lo mismo todo el video. Un cuadro donde uno de los que el modelo ve
+   mide 45 % más o menos que lo normal se descarta. Si eso pasa en más del
+   15 % del video, no se descarta nada. Los brazos no se miran (1.43): en un
+   video real, el brazo en 3D se acortaba a un tercio al apuntar a la cámara.
 4. **Huecos:** los de hasta 0,3 s se rellenan interpolando entre el cuadro
    anterior y el siguiente.
 5. **Temblor:** en cada punto se ajusta una parábola a los cuadros de ±0,2 s
@@ -536,10 +537,27 @@ analiza el video entero, no atrasa nada.
 | Qué pasó | Cuándo avisa | Qué propone |
 |---|---|---|
 | Lados cruzados o cuadros descartados | En más del 15 % de los cuadros con persona | Ponerse bien de costado, con ropa que se distinga del fondo |
-| Puntos que saltan | Más de 0,3 por cuadro | Apoyar el celular en algo firme y buscar más luz |
-| Poca seguridad del modelo | Visibilidad media de hombros, caderas, rodillas y tobillos (el lado que mejor se ve) menor a 0,6 | Más luz de frente y nada que tape |
+| Puntos que saltan | En más del 8 % de los cuadros salta alguno de los que se miden (hombros, codos, muñecas, caderas, rodillas, tobillos) | Apoyar el celular en algo firme y buscar más luz |
+| Poca seguridad del modelo | Visibilidad media de hombros, caderas, rodillas y tobillos (el lado que mejor se ve) menor a 0,8 | Más luz de frente y nada que tape |
 
 `window.ultimoAnalisis.limpieza` muestra el informe, para depurar.
+
+### Prueba con un video real (1.43)
+
+Con el video de una sentadilla de costado (3 repeticiones, 24 s, 202×360),
+pasado por el mismo modelo en los dos modos, y el mismo video oscurecido:
+
+| Video | Cuadros con saltos | Visibilidad media | Resultado |
+|---|---|---|---|
+| Con buena luz, rápido / preciso | 1 % / 3 % | 0,97 / 0,92 | 3 repeticiones, 100 puntos, toma bien |
+| Al 35 % de luz | 4 % | 0,95 | Igual, toma bien |
+| Al 25 % de luz | 11 % | 0,91 | Igual, avisa que los puntos saltan |
+| Al 20 % de luz | 11 % | 0,85 | Aparece un error de profundidad que no está, y avisa |
+| Al 20 % de luz, preciso | 7 % | 0,73 | No ve el cuerpo entero y avisa poca seguridad |
+
+Con buena luz, la limpieza casi no cambia las medidas (menos de 1,5° por
+repetición). Antes de esta versión, en otro video se descartaban 52 cuadros
+por el largo de los brazos; ahora, 1.
 
 En el tutorial se elige el modo de análisis (se recuerda en el celular):
 
@@ -743,6 +761,7 @@ o si falta un módulo en el import map.
 | 1.40 | Buscador por nombre y zona del cuerpo, y en cada ejercicio la forma más fácil y la más difícil |
 | 1.41 | Modelo más preciso: corrige izquierda y derecha cruzadas, saltos de un cuadro y huesos imposibles, y suaviza sin achicar el fondo de cada repetición |
 | 1.42 | Aviso cuando la toma no es confiable: si el modelo tuvo que corregir mucho o ve a la persona con poca seguridad, el resultado lo dice y qué cambiar |
+| 1.43 | Límites ajustados con un video real: los brazos ya no descartan cuadros, la poca luz se avisa y, si casi no se ve el cuerpo, no opina desde dónde se filmó |
 
 ## Probarla en la computadora
 
