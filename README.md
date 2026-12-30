@@ -390,6 +390,15 @@ la cámara se puede girar (por defecto la de adelante, para ver el contador).
 - Para probarlo sin cámara: con `?prueba-en-vivo` en la dirección, el video
   que elegís con "Elegir video" hace de cámara.
 
+## Términos y condiciones (1.36)
+
+- `terminos.html`: qué es la app, que no es atención médica ni kinesiológica, que el kine es un personaje, cómo entrenar seguro, los límites del análisis, el permiso para grabar a otras personas, la responsabilidad (sin tocar los derechos de la Ley 24.240) y la ley y los tribunales.
+- Se aceptan al pasar la presentación de la primera vez. Quien ya usaba la app ve un aviso en el inicio hasta tocar «Entendido». La aceptación (versión y fecha) queda solo en el celular, en `localStorage["terminos"]`.
+- Si los términos cambian de forma importante, subir `TERMINOS` en `js/terminos.js` y la fecha de la página: el aviso vuelve a aparecer.
+- El lema y la presentación ya no dicen «kinesiólogo»: la app no ejerce la kinesiología (Ley 24.317) y el kine es un personaje.
+- Falta el email de contacto, igual que en la política de privacidad.
+- Conviene que un abogado los revise antes de lanzar.
+
 ## Esqueleto neón (1.35)
 
 Workout-Coach usa el mismo modelo que nosotros (MediaPipe Pose, el "full"); lo
@@ -601,6 +610,7 @@ La postura del niño es de descanso: avisa si se sostuvo menos de 30 segundos.
 - `js/personita.js`: la personita (apodo, pose y color), guardada solo en el celular.
 - `js/datos.js`: el permiso y el envío de datos anónimos a Supabase (solo agregar filas, nunca leer).
 - `privacidad.html`: la política de privacidad.
+- `terminos.html`: los términos y condiciones.
 - `supabase/`: la migración de las tablas `mb_eventos`, `mb_contactos` y `mb_bajas`, y las consultas para ver los números.
 - `js/ejercicios.js`: los ejercicios de la app (tutorial, errores y análisis de cada uno) y las disciplinas del inicio (`DISCIPLINAS`, con su color). Para agregar uno: su módulo de análisis, una entrada acá y sumarlo a una disciplina.
 - `js/repeticiones.js`: separa la serie en repeticiones (común a todos los ejercicios).
@@ -668,6 +678,7 @@ o si falta un módulo en el import map.
 | 1.33 | Avisos en vivo: Grabar serie abre la cámara en la app, cuenta las repeticiones y dice qué corregir en pantalla y en voz alta |
 | 1.34 | Barra de profundidad de 0 a 100 % en vivo y video de la serie con el análisis dibujado para compartir o guardar |
 | 1.35 | Esqueleto neón: color por parte del cuerpo, halo, articulaciones, movimiento parejo y verde en el punto más bajo; «¡Ahí!» por voz con la cámara de atrás |
+| 1.36 | Términos y condiciones, aviso para aceptarlos y el kine como personaje |
 
 ## Probarla en la computadora
 
