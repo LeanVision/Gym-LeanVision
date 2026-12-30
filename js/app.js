@@ -13,6 +13,8 @@ import { resumirSerie, ritmo } from "./serie.js";
 import { guardar as guardarSesion, sesiones as leerSesiones, comparar as compararSesion, borrar as borrarHistorial } from "./historial.js";
 import { dibujar, dibujarPose } from "./dibujo.js";
 import { crearSeguimiento, frase, elegirVoz } from "./envivo.js";
+import { crearMedidor, profundidades } from "./profundidad.js";
+import * as compartir from "./compartir.js";
 import { animar } from "./animacion.js";
 import { VERSION } from "./version.js";
 import * as datos from "./datos.js";
@@ -44,6 +46,7 @@ document.querySelectorAll("[data-version]").forEach((e) => { e.textContent = `v$
 // "analizando" se reemplaza por el resultado: no es un lugar al que volver.
 
 function mostrar(id) {
+  if (pantalla === "resultado" && id !== "resultado") cancelarVideo();
   pantalla = id;
   for (const p of PANTALLAS) $(p).hidden = p !== id;
   document.body.dataset.pantalla = id;
@@ -1398,6 +1401,9 @@ async function empezarEnVivo({ archivo = null, reemplazar = false } = {}) {
   $("envivo-camara").classList.remove("con-errores", "bien");
   pintarVoz();
   contarEnVivo(0);
+  vivo.medidor = crearMedidor(idEjercicio);
+  $("envivo-profundidad").hidden = !vivo.medidor;
+  pintarProfundidad(null);
   avisoEnVivo(archivo ? "Preparando el video…" : "Abriendo la cámara…", { hablar: false });
   dibujarPose($("envivo-esqueleto"), 1, 1, null);
   mantenerPantalla();
@@ -1505,6 +1511,7 @@ function seguirEnVivo(vivo, video, detectar) {
       $("envivo-camara").classList.toggle("bien", vivo.ultimaBien === true);
       $("envivo-camara").classList.toggle("con-errores", vivo.ultimaBien === false);
       dibujarPose($("envivo-esqueleto"), video.videoWidth, video.videoHeight, pose.landmarks, color);
+      if (vivo.medidor) pintarProfundidad(profundidadEnVivo(vivo, video));
       // Solo en la prueba sin cámara: cuántos cuadros vio, para revisar.
       if (pruebaEnVivo && !vivo.seguimiento.teVio && revisados % 10 === 0) {
         $("envivo-aviso").textContent = `Prueba: ${vistos} de ${revisados} cuadros con pose · ${detectar.estado ?? ""}${detectar.error ? ` · ${detectar.error}` : ""}${vivo.error ? ` · ${vivo.error}` : ""} · ${video.videoWidth}×${video.videoHeight}`;
@@ -1512,6 +1519,26 @@ function seguirEnVivo(vivo, video, detectar) {
     }
   };
   pedir();
+}
+
+// Profundidad en vivo (1.34): con los últimos cuadros (para elegir el lado
+// y suavizar), cuánto bajó en este momento.
+const VENTANA_PROFUNDIDAD = 15; // cuadros
+function profundidadEnVivo(vivo, video) {
+  const ventana = vivo.seguimiento.poses.slice(-VENTANA_PROFUNDIDAD);
+  if (!ventana.at(-1)?.landmarks) return null;
+  const { cuadros } = prepararCuadros(suavizarPoses(ventana), video.videoWidth, video.videoHeight, { forzar: window.forzarVista });
+  return vivo.medidor.medir(cuadros.at(-1)?.a);
+}
+function pintarProfundidad(medida) {
+  const caja = $("envivo-profundidad");
+  caja.classList.toggle("sin-ver", !medida);
+  if (!medida) return;
+  $("envivo-relleno").style.height = `${medida.porcentaje}%`;
+  $("envivo-mejor").classList.toggle("visible", medida.mejor > 0);
+  $("envivo-mejor").style.bottom = `calc(${medida.mejor}% - 2px)`;
+  $("envivo-porcentaje").textContent = `${medida.porcentaje} %`;
+  caja.classList.toggle("llego", medida.llego);
 }
 
 // Una grabación de MediaRecorder (webm) a veces no trae la duración: se la
@@ -1839,9 +1866,95 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
   video.onplay = bucle;
   video.onseeked = redibujar;
   video.onloadeddata = redibujar;
+  prepararCompartir({ poses, lado, analisis, colorDe, marcasEn });
   ir("resultado", { reemplazar: ["analizando", "resultado", "envivo"].includes(pantalla) });
   redibujar();
 }
+
+// ---------------------------------------------------------------------------
+// Video para compartir (1.34): se arma en el celular y sale sólo si la
+// persona lo comparte o lo guarda.
+
+let armado = null; // { control, url, archivo } del video armado o armándose
+function cancelarVideo() {
+  armado?.control?.abort();
+  if (armado?.url) URL.revokeObjectURL(armado.url);
+  armado = null;
+}
+function prepararCompartir(serie) {
+  cancelarVideo();
+  const hayVideo = !!$("video").getAttribute("src");
+  $("compartir").hidden = !hayVideo || !compartir.sePuedeArmar();
+  $("armar-video").hidden = false;
+  $("armar-video").textContent = "Armar el video";
+  $("compartir-texto").textContent = "Tu serie con el esqueleto, las repeticiones y el puntaje encima. Se arma en tu celular mientras se reproduce.";
+  $("compartir-progreso").hidden = true;
+  $("compartir-listo").hidden = true;
+  $("compartir-video").hidden = true;
+  $("armar-video").onclick = () => armarParaCompartir(serie);
+}
+async function armarParaCompartir({ poses, lado, analisis, colorDe, marcasEn }) {
+  cancelarVideo();
+  const control = new AbortController();
+  const este = { control };
+  armado = este;
+  $("armar-video").hidden = true;
+  $("compartir-listo").hidden = true;
+  $("compartir-progreso").hidden = false;
+  $("compartir-avance").style.width = "0%";
+  $("compartir-estado").textContent = "Armando el video… Tarda lo que dura la serie.";
+  $("video").pause();
+  mantenerPantalla();
+  try {
+    const blob = await compartir.armarVideo({
+      src: $("video").src,
+      poses, lado, analisis,
+      cuadros: ultimo.cuadros,
+      isometrico: !!ejercicio.isometrico,
+      nombre: ejercicio.nombre,
+      profundidad: profundidades(idEjercicio, ultimo.cuadros),
+      colorDe, marcasEn,
+      senal: control.signal,
+      alProgreso: (f) => {
+        if (armado !== este) return;
+        $("compartir-avance").style.width = `${Math.round(f * 100)}%`;
+        $("compartir-estado").textContent = `Armando el video… ${Math.round(f * 100)} %`;
+      },
+    });
+    if (armado !== este || !blob) return;
+    const nombre = compartir.nombreArchivo(ejercicio.nombre, blob.type);
+    este.archivo = new File([blob], nombre, { type: blob.type });
+    este.url = URL.createObjectURL(blob);
+    $("bajar-video").href = este.url;
+    $("bajar-video").download = nombre;
+    // Menores de edad: el video sólo se guarda en el celular, no se comparte desde la app.
+    $("compartir-video").hidden = esMenor(perfil) || !navigator.canShare?.({ files: [este.archivo] });
+    $("compartir-progreso").hidden = true;
+    $("compartir-listo").hidden = false;
+  } catch (error) {
+    console.error(error);
+    if (armado !== este) return;
+    $("compartir-progreso").hidden = true;
+    $("armar-video").hidden = false;
+    $("armar-video").textContent = "Probar de nuevo";
+    $("compartir-texto").textContent = `No pudimos armar el video en este celular.${pruebaEnVivo ? ` (${error.message})` : ""}`;
+  } finally {
+    if (armado === este || !armado) soltarPantalla();
+  }
+}
+$("compartir-cancelar").addEventListener("click", () => {
+  cancelarVideo();
+  $("compartir-progreso").hidden = true;
+  $("armar-video").hidden = false;
+});
+$("compartir-video").addEventListener("click", async () => {
+  if (!armado?.archivo) return;
+  try {
+    await navigator.share({ files: [armado.archivo], title: `Mi serie de ${ejercicio.nombre.toLowerCase()} en Movete Bien` });
+  } catch (error) {
+    if (error.name !== "AbortError") console.error(error);
+  }
+});
 
 datos.registrarApertura();
 

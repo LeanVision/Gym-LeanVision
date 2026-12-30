@@ -73,6 +73,9 @@ están en Gym y en Calistenia).
   puente. Los cuidados y el equipo también los tienen en cuenta.
 - Desde la 1.33, **Grabar serie** abre la cámara en la app y da **avisos en vivo**: cuenta
   las repeticiones y dice qué corregir en pantalla y en voz alta mientras hacés la serie.
+- Desde la 1.34, en vivo una **barra de profundidad** muestra de 0 a 100 % cuánto bajás
+  hasta la meta, y el resultado permite **armar un video para compartir** con el esqueleto,
+  las repeticiones y el puntaje dibujados. Se arma en el celular y sale sólo si lo compartís.
   **Hoy** muestra tu personita, la racha y los ejercicios del día; **Semana** combina
   disciplinas (por ejemplo Gym + Movilidad) y deja afuera los ejercicios que cargan una zona
   que querés cuidar o que piden equipo que no tenés. El apodo, la personita, los cuidados y
@@ -387,6 +390,37 @@ la cámara se puede girar (por defecto la de adelante, para ver el contador).
 - Para probarlo sin cámara: con `?prueba-en-vivo` en la dirección, el video
   que elegís con "Elegir video" hace de cámara.
 
+## Barra de profundidad y video para compartir (1.34)
+
+Ideas tomadas de [Workout-Coach](https://github.com/MobeenFatimaa/Workout-Coach)
+(MIT), rehechas para el navegador; no se copió código.
+
+**Barra de profundidad** (`js/profundidad.js`). En vivo, a la derecha, un tubo
+se llena de 0 a 100 % a medida que bajás y se pone verde al llegar a la meta;
+una raya blanca marca hasta dónde llegaste en la repetición. El 100 % es el
+mismo umbral que usa el análisis para no marcar "Poca profundidad", así la
+barra y el resultado dicen lo mismo:
+
+| Ejercicio | Ángulo | 100 % |
+|---|---|---|
+| Sentadilla y goblet | muslo respecto del piso | 15° o menos por encima del paralelo |
+| Estocadas y búlgara | flexión de la rodilla de adelante | 75° |
+| Flexiones, press de banca, fondos en banco | flexión del codo | 75° |
+| Fondos en paralelas | flexión del codo | 90° (el hombro pasa por debajo del codo) |
+
+El 0 % es lo más arriba que se te vio (con un tramo mínimo de 45° hasta la
+meta). Los demás ejercicios no tienen barra. Se calcula con los últimos 15
+cuadros, para elegir el lado y suavizar.
+
+**Video para compartir** (`js/compartir.js`). En el resultado, **Armar el
+video** reproduce la serie y la graba en un `<canvas>` (`captureStream` +
+MediaRecorder) con el esqueleto, la cuenta, el puntaje de cada repetición al
+terminarla, la barra de profundidad y la marca, más una tarjeta final con el
+puntaje. Tarda lo que dura la serie. Después se puede **Compartir** (menú del
+celular) o **Guardar en el celular**. Sale en mp4 si el navegador puede, si no
+en webm, con el lado largo de 1280 px como mucho. A los menores de edad sólo
+se les ofrece guardarlo. El video no se sube a ningún lado.
+
 ## Cómo se recorre el video
 
 `js/pose.js` salta por el video a 15 cuadros por segundo (`currentTime` y el
@@ -619,6 +653,7 @@ o si falta un módulo en el import map.
 | 1.31 | Cómo grabarte en un videito animado desde un solo botón, en lugar de tres recuadros y una pestaña |
 | 1.32 | Ocho ejercicios nuevos, dos por disciplina: sentadilla goblet, peso muerto rumano, sentadilla búlgara, fondos en banco, estirar y doblar la rodilla, postura del niño y puente |
 | 1.33 | Avisos en vivo: Grabar serie abre la cámara en la app, cuenta las repeticiones y dice qué corregir en pantalla y en voz alta |
+| 1.34 | Barra de profundidad de 0 a 100 % en vivo y video de la serie con el análisis dibujado para compartir o guardar |
 
 ## Probarla en la computadora
 

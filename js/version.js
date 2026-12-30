@@ -25,4 +25,5 @@
 // 1.31 cómo grabarte en un videito animado, abierto desde un solo botón
 // 1.32 ocho ejercicios nuevos, dos por disciplina
 // 1.33 avisos en vivo: cuenta y corrige mientras grabás
-export const VERSION = "1.33.0";
+// 1.34 barra de profundidad en vivo y video para compartir
+export const VERSION = "1.34.0";
