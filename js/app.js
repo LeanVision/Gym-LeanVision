@@ -1472,7 +1472,9 @@ async function empezarEnVivo({ archivo = null, reemplazar = false } = {}) {
     errorEnVivo(error.name === "NotAllowedError" || error.name === "SecurityError"
       ? "No tenemos permiso para usar la cámara. Podés darlo en la configuración del navegador."
       : /fetch|network/i.test(error.message)
-        ? "No pudimos descargar el análisis. Revisá la conexión a internet."
+        ? (navigator.onLine === false
+          ? "Estás sin señal. La primera vez el análisis necesita internet para bajarse; después funciona sin señal."
+          : "No pudimos descargar el análisis. Revisá la conexión a internet.")
         : "No pudimos abrir la cámara en vivo en este celular.");
   }
 }
@@ -1675,7 +1677,11 @@ $("cancelar").addEventListener("click", () => {
 function explicarError(error) {
   if (error.sinPersona) return "No encontramos a una persona en el video.";
   if (/leer el video|reproducir/i.test(error.message)) return "No pudimos abrir el video. Puede estar en un formato que este navegador no lee: probá grabarlo de nuevo con la cámara del celular.";
-  if (/fetch|network/i.test(error.message)) return "No pudimos descargar el modelo de análisis. Revisá la conexión a internet y probá otra vez.";
+  if (/fetch|network/i.test(error.message)) {
+    return navigator.onLine === false
+      ? "Estás sin señal. La primera vez el análisis necesita internet para bajarse (unos 9 MB); después funciona sin señal."
+      : "No pudimos descargar el modelo de análisis. Revisá la conexión a internet y probá otra vez.";
+  }
   return "Algo falló al procesar el video en este celular.";
 }
 
@@ -1991,6 +1997,14 @@ $("compartir-video").addEventListener("click", async () => {
 });
 
 datos.registrarApertura();
+// Lo que se quiso compartir sin señal sale cuando vuelve la conexión.
+datos.mandarPendientes();
+addEventListener("online", () => datos.mandarPendientes());
+
+// Sin señal la app abre igual (ver sw.js). Solo con https, como en GitHub Pages.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("./sw.js").catch((error) => console.warn("Sin modo sin señal:", error));
+}
 
 // La primera vez: la presentación (si no la vio), la personita y las preguntas.
 if (!perfil) {
