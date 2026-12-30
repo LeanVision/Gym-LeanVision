@@ -10,10 +10,12 @@
 //    anterior. Se corrigen (1.41).
 // 2. Saltos sueltos: un punto se va lejos un solo cuadro y vuelve. Se
 //    reemplaza por el promedio de sus vecinos (1.41).
-// 3. Huesos imposibles: con los puntos en 3D (en metros) el muslo, la pierna,
-//    el brazo y el antebrazo miden casi lo mismo todo el video. Un cuadro
-//    donde uno mide mucho más o mucho menos que lo normal está mal ubicado y
-//    se descarta; si es corto, se rellena con los vecinos (1.41).
+// 3. Huesos imposibles: con los puntos en 3D (en metros) el muslo y la
+//    pierna miden casi lo mismo todo el video. Un cuadro donde uno mide mucho
+//    más o mucho menos que lo normal está mal ubicado y se descarta; si es
+//    corto, se rellena con los vecinos (1.41). Los brazos no: con videos
+//    reales, el brazo en 3D se acorta a un tercio cuando apunta a la cámara,
+//    porque el modelo calcula mal la profundidad (1.43).
 //
 // Después:
 // 4. Huecos cortos (el modelo pierde a la persona unos cuadros): se rellenan
@@ -61,8 +63,9 @@ const PARES = {
   brazo: [[13, 14], [15, 16], [17, 18], [19, 20], [21, 22]],
   pierna: [[25, 26], [27, 28], [29, 30], [31, 32]],
 };
-// Los huesos que miden siempre lo mismo (en 3D).
-const HUESOS = [[11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]];
+// Los huesos que miden siempre lo mismo (en 3D): muslos y piernas. En los
+// videos reales de prueba variaron menos del 15 %; los brazos, hasta el 70 %.
+const HUESOS = [[23, 25], [25, 27], [24, 26], [26, 28]];
 const HOMBROS = [11, 12];
 const CADERAS = [23, 24];
 
@@ -117,13 +120,20 @@ export function corregirLados(poses, { aspecto = 1, c = LIMPIEZA } = {}) {
   return { poses: r, cruces };
 }
 
+// Los puntos que se miden: hombros, codos, muñecas, caderas, rodillas y
+// tobillos. Que salte la punta de un dedo no hace dudar de la toma.
+const MEDIDOS = new Set([11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28]);
+
 /**
  * 2. Un punto que salta lejos un solo cuadro y vuelve se reemplaza por el
- * promedio de sus vecinos (en la imagen y en 3D). Devuelve {poses, saltos}.
+ * promedio de sus vecinos (en la imagen y en 3D). Devuelve {poses, saltos,
+ * cuadrosConSaltos} (saltos: puntos; cuadrosConSaltos: cuadros donde saltó
+ * alguno de los puntos que se miden).
  */
 export function quitarSaltos(poses, { aspecto = 1, c = LIMPIEZA } = {}) {
   const r = poses.map((p) => ({ ...p }));
   let saltos = 0;
+  let cuadrosConSaltos = 0;
   for (let i = 1; i < r.length - 1; i++) {
     const [a, p, b] = [r[i - 1].landmarks, r[i].landmarks, r[i + 1].landmarks];
     if (!a || !p || !b) continue;
@@ -131,6 +141,7 @@ export function quitarSaltos(poses, { aspecto = 1, c = LIMPIEZA } = {}) {
     if (!escala) continue;
     let landmarks = null;
     let mundo = null;
+    let medido = false;
     p.forEach((punto, k) => {
       if (!punto || !a[k] || !b[k]) return;
       const vecinos = distancia(a[k], b[k], aspecto);
@@ -144,11 +155,13 @@ export function quitarSaltos(poses, { aspecto = 1, c = LIMPIEZA } = {}) {
           mundo[k] = mezclarPunto(r[i - 1].mundo[k], r[i + 1].mundo[k], 0.5);
         }
         saltos++;
+        if (MEDIDOS.has(k)) medido = true;
       }
     });
+    if (medido) cuadrosConSaltos++;
     if (landmarks) r[i] = { ...r[i], landmarks, mundo: mundo ?? r[i].mundo };
   }
-  return { poses: r, saltos };
+  return { poses: r, saltos, cuadrosConSaltos };
 }
 
 /**
@@ -278,7 +291,7 @@ export function limpiarPoses(poses, { aspecto = 1, c = LIMPIEZA } = {}) {
   const lados = corregirLados(poses, { aspecto, c });
   const saltos = quitarSaltos(lados.poses, { aspecto, c });
   const huesos = descartarHuesosRaros(saltos.poses, { c });
-  return { poses: huesos.poses, cambios: { cruces: lados.cruces, saltos: saltos.saltos, descartados: huesos.descartados } };
+  return { poses: huesos.poses, cambios: { cruces: lados.cruces, saltos: saltos.saltos, cuadrosConSaltos: saltos.cuadrosConSaltos, descartados: huesos.descartados } };
 }
 
 // Los puntos que se miden en casi todos los ejercicios: hombros, caderas,
@@ -295,13 +308,14 @@ function visibilidadMedia(poses) {
  * Devuelve las poses ([{t, landmarks, mundo}]) limpias, con los huecos
  * cortos rellenados y los puntos suavizados, y un informe de lo que hubo que
  * corregir (para saber si la toma es confiable, ver calidad.js):
- * {cruces, saltos, descartados, rellenados, conPersona, visibilidad}.
+ * {cruces, saltos, cuadrosConSaltos, descartados, rellenados, conPersona,
+ * visibilidad}.
  * No modifica las originales. `aspecto`: ancho / alto del video (si no se
  * sabe, 1).
  */
 export function prepararPoses(poses, { radio = RADIO, huecoMaximo = HUECO_MAXIMO, aspecto = 1, limpiar = true } = {}) {
   if (!(aspecto > 0 && Number.isFinite(aspecto))) aspecto = 1; // video sin medidas todavía
-  const limpieza = limpiar ? limpiarPoses(poses, { aspecto }) : { poses, cambios: { cruces: 0, saltos: 0, descartados: 0 } };
+  const limpieza = limpiar ? limpiarPoses(poses, { aspecto }) : { poses, cambios: { cruces: 0, saltos: 0, cuadrosConSaltos: 0, descartados: 0 } };
   const r = suavizarTramos(rellenarHuecos(limpieza.poses, huecoMaximo), radio);
   return {
     poses: r,

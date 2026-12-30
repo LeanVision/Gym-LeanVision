@@ -34,4 +34,5 @@
 // 1.40 buscador por nombre y zona del cuerpo, y en cada ejercicio la forma más fácil y la más difícil
 // 1.41 modelo más preciso: corrige izquierda y derecha cruzadas, saltos de un cuadro y huesos imposibles, y suaviza sin achicar el fondo
 // 1.42 aviso cuando la toma no es confiable: el modelo tuvo que corregir mucho o ve con poca seguridad
-export const VERSION = "1.42.0";
+// 1.43 límites de la limpieza y de los avisos ajustados con un video real: los brazos no descartan cuadros y la poca luz se avisa
+export const VERSION = "1.43.0";
