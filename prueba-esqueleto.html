@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Prueba del esqueleto</title>
+<style>body{background:#0f1218;color:#fff;font-family:system-ui;margin:16px}
+.fila{display:flex;gap:16px;flex-wrap:wrap}figure{margin:0}canvas{background:#2a2f3a;border-radius:12px;width:360px;height:360px}
+figcaption{margin:6px 0 14px;font-weight:700}</style></head>
+<body>
+<h1>Esqueleto: antes y ahora</h1>
+<div class="fila">
+  <figure><canvas id="antes" width="720" height="720"></canvas><figcaption>Antes (1.33)</figcaption></figure>
+  <figure><canvas id="ahora" width="720" height="720"></canvas><figcaption>Ahora: neón, de pie</figcaption></figure>
+  <figure><canvas id="abajo" width="720" height="720"></canvas><figcaption>Ahora: en el punto más bajo</figcaption></figure>
+</div>
+<script type="module">
+import { perfil } from "./test/esqueletos.mjs";
+import { trazarNeon } from "./js/dibujo.js";
+import { P } from "./js/geometria.js";
+const lm = (o) => {
+  const p = perfil(o);
+  const a = Array.from({ length: 33 }, () => ({ x: 0, y: 0, visibility: 0 }));
+  for (const [n, q] of Object.entries(p)) {
+    const lejos = n.endsWith("_izq");
+    a[P[n]] = { x: (q.x + (lejos ? 28 : 0) + 120) / 1000, y: (q.y - 80) / 1000 * 1.05, visibility: lejos ? 0.8 : 0.95 };
+  }
+  // la oreja, arriba del hombro
+  a[P.oreja_der] = { x: a[P.hombro_der].x + 0.02, y: a[P.hombro_der].y - 0.09, visibility: 0.9 };
+  a[P.oreja_izq] = { ...a[P.oreja_der], x: a[P.oreja_der].x + 0.028, visibility: 0.8 };
+  return a;
+};
+const pie = lm({ rodilla: 5, tibia: 2, tronco: 3 });
+const fondo = lm({ rodilla: 110, tibia: 30, tronco: 40 });
+// Antes: una línea plana de un lado.
+{
+  const c = document.getElementById("antes"), ctx = c.getContext("2d");
+  const H = [["hombro","cadera"],["cadera","rodilla"],["rodilla","tobillo"],["tobillo","talon"],["talon","punta"],["tobillo","punta"],["hombro","codo"],["codo","muneca"],["hombro","oreja"]];
+  ctx.lineWidth = Math.max(3, c.width / 120); ctx.lineCap = "round"; ctx.strokeStyle = "#34C9A0";
+  for (const [a, b] of H) { const pa = fondo[P[a+"_der"]], pb = fondo[P[b+"_der"]]; ctx.beginPath(); ctx.moveTo(pa.x*720, pa.y*720); ctx.lineTo(pb.x*720, pb.y*720); ctx.stroke(); }
+}
+trazarNeon(document.getElementById("ahora").getContext("2d"), 720, 720, pie, { lado: "der", anillo: "#34C9A0" });
+trazarNeon(document.getElementById("abajo").getContext("2d"), 720, 720, fondo, { lado: "der", anillo: "#34C9A0", llego: true });
+</script>
+</body></html>
