@@ -1031,6 +1031,28 @@ body[data-pantalla="envivo"] .barra { display: none; }
 .envivo-camara.con-errores .envivo-cuenta { border-color: #FF9F1C; }
 .envivo-cuenta strong { font: 900 84px/1 Archivo, sans-serif; font-stretch: 125%; }
 .envivo-cuenta span { font-size: 15px; font-weight: 700; opacity: .85; }
+/* Profundidad en vivo (1.34): el tubo se llena a medida que bajás; arriba
+   de todo está la meta y la raya blanca marca hasta dónde llegaste. */
+.envivo-profundidad {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 8px; border-radius: 22px; background: rgba(11, 17, 23, .72);
+}
+.envivo-profundidad[hidden] { display: none; }
+.envivo-profundidad.sin-ver { opacity: .45; }
+.envivo-meta { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.envivo-tubo {
+  position: relative; width: 26px; height: min(38vh, 260px); border-radius: 13px; overflow: hidden;
+  background: rgba(255, 255, 255, .16); border-top: 3px solid #fff;
+}
+.envivo-relleno {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+  background: #22d3ee; transition: height .08s linear, background-color .2s;
+}
+.envivo-profundidad.llego .envivo-relleno { background: #34C9A0; }
+.envivo-mejor { position: absolute; left: -2px; right: -2px; bottom: 0; height: 4px; background: #fff; display: none; }
+.envivo-mejor.visible { display: block; }
+.envivo-profundidad strong { font: 900 18px/1 Archivo, sans-serif; font-variant-numeric: tabular-nums; }
 .envivo-aviso {
   position: absolute; left: 14px; right: 14px; bottom: 14px; margin: 0;
   padding: 14px 16px; border-radius: 18px;
@@ -1047,3 +1069,12 @@ body[data-pantalla="envivo"] .barra { display: none; }
 .envivo-barra { margin: 0; background: #0B1117; box-shadow: none; }
 .envivo-barra[hidden] { display: none; }
 .envivo-barra .boton.principal:disabled { opacity: .45; }
+
+/* Video para compartir (1.34) */
+.compartir { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.compartir[hidden], .compartir-progreso[hidden], .compartir-listo[hidden], .compartir .boton[hidden] { display: none; }
+.compartir .nota { margin: 0; }
+.compartir-barra { height: 10px; border-radius: 5px; background: var(--superficie-2); overflow: hidden; }
+.compartir-barra span { display: block; height: 100%; width: 0; background: var(--ejercicio); transition: width .2s; }
+.compartir-listo { display: flex; gap: 10px; flex-wrap: wrap; }
+.compartir-listo .boton { flex: 1; text-align: center; text-decoration: none; }
