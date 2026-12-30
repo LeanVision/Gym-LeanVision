@@ -380,10 +380,7 @@ function pintarBusqueda(donde) {
   const zona = zonaElegida[donde];
   document.querySelectorAll(`#zonas-${donde} [data-zona]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.zona === zona)));
   const activo = !!buscador.normalizar(texto) || !!zona;
-  let ids = [];
-  if (zona && buscador.normalizar(texto)) ids = buscador.buscar(texto).filter((id) => buscador.deZona(zona).includes(id));
-  else if (zona) ids = buscador.deZona(zona);
-  else if (activo) ids = buscador.buscar(texto);
+  const ids = zona ? buscador.deZona(zona) : buscador.buscar(texto);
   const lista = donde === "inicio" ? "lista-disciplinas" : "lista-disciplinas-plan";
   $(lista).hidden = activo;
   $(`resultados-${donde}`).hidden = !ids.length;
@@ -400,9 +397,11 @@ for (const donde of ["inicio", "plan"]) {
     const b = ev.target.closest("[data-zona]");
     if (!b) return;
     zonaElegida[donde] = zonaElegida[donde] === b.dataset.zona ? null : b.dataset.zona;
+    $(`buscar-${donde}`).value = ""; // una zona muestra todos los de esa zona
     pintarBusqueda(donde);
   });
-  $(`buscar-${donde}`).addEventListener("input", () => pintarBusqueda(donde));
+  // Al escribir se busca en todo, sin la zona tocada antes.
+  $(`buscar-${donde}`).addEventListener("input", () => { zonaElegida[donde] = null; pintarBusqueda(donde); });
   $(`buscar-${donde}`).addEventListener("keydown", (ev) => { if (ev.key === "Enter") ev.target.blur(); });
 }
 
