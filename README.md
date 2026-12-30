@@ -390,6 +390,11 @@ la cámara se puede girar (por defecto la de adelante, para ver el contador).
 - Para probarlo sin cámara: con `?prueba-en-vivo` en la dirección, el video
   que elegís con "Elegir video" hace de cámara.
 
+## Buscador y formas más fáciles o más difíciles (1.40)
+
+- `js/buscador.js`: en el inicio y en Semana, una caja para buscar por nombre, por lo que se revisa, por disciplina o por zona del cuerpo, sin importar tildes ni mayúsculas («biceps» encuentra el curl de bíceps). Debajo, chips con las zonas (piernas, glúteos, brazos, pecho, espalda, hombros, abdomen, estirar, equilibrio). Mientras se busca, las disciplinas se esconden y quedan los resultados.
+- `js/variantes.js`: escaleras del mismo movimiento, de más fácil a más difícil (por ejemplo flexiones inclinadas → con rodillas → flexiones, o pararse de la silla → sentadilla → goblet → búlgara). En la ficha de cada ejercicio salen «Más fácil» y «Más difícil». Si las dos últimas series de ese ejercicio dieron 85 o más, se marca la más difícil y el resultado la ofrece; si una serie da menos de 50, el resultado ofrece la más fácil.
+
 ## Once ejercicios más (1.39)
 
 - Gym: curl martillo, tríceps por encima de la cabeza (`js/triceps.js`) y estocada hacia atrás.
@@ -703,6 +708,7 @@ o si falta un módulo en el import map.
 | 1.36 | Términos y condiciones, aviso para aceptarlos y el kine como personaje |
 | 1.37 | Sin señal: la app abre y analiza sin internet, y lo compartido espera a que vuelva la conexión |
 | 1.38 | Descanso entre series con aviso al terminar, e instalar la app en el celular |
+| 1.40 | Buscador por nombre y zona del cuerpo, y en cada ejercicio la forma más fácil y la más difícil |
 | 1.39 | Once ejercicios más: curl martillo, tríceps por encima de la cabeza, estocada hacia atrás, flexiones con rodillas e inclinadas, dominadas supinas, doblar los brazos sentado, subir los brazos al frente, plancha alta, pinza y bote |
 
 ## Probarla en la computadora

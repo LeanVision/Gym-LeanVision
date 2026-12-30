@@ -1115,3 +1115,41 @@ body[data-pantalla="envivo"] .barra { display: none; }
 .aviso-instalar p { margin: 0 0 10px; }
 .aviso-instalar-botones { display: flex; align-items: center; gap: 12px; }
 .aviso-instalar[hidden], #tuperfil-instalar[hidden] { display: none; }
+
+/* Buscador (1.40): una caja y las zonas del cuerpo como chips. */
+.buscador { margin: 0 0 14px; }
+.buscador-caja {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 52px; padding: 0 16px; border-radius: 999px;
+  background: var(--superficie); color: var(--texto-suave); box-shadow: 0 0 0 1px var(--borde);
+}
+.buscador-caja:focus-within { box-shadow: 0 0 0 2px var(--texto); color: var(--texto); }
+.buscador-caja input {
+  flex: 1; min-width: 0; height: 48px; border: 0; background: transparent; color: var(--texto);
+  font: 600 16px Archivo, sans-serif; outline: none; color-scheme: light dark;
+}
+.buscador-caja input::placeholder { color: var(--texto-suave); }
+.buscador-zonas { display: flex; gap: 8px; margin: 10px -2px 0; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+.buscador-zonas::-webkit-scrollbar { display: none; }
+.chip-zona {
+  flex-shrink: 0; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: var(--superficie); color: var(--texto); box-shadow: 0 0 0 1px var(--borde);
+  font: 700 13px Archivo, sans-serif; cursor: pointer;
+}
+.chip-zona[aria-pressed="true"] { background: var(--texto); color: var(--fondo); box-shadow: none; }
+.buscador-cuantos { margin: 12px 0 8px; }
+.buscador .tarjetas { margin-top: 4px; }
+
+/* Más fácil y más difícil (1.40): en la ficha y en el resultado. */
+.escalera { margin: 0 0 14px; }
+.escalera-nota { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.escalera-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-escalera {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  min-height: 48px; padding: 7px 14px; border: 0; border-radius: 16px;
+  background: color-mix(in srgb, var(--ejercicio, var(--destacado)) 22%, var(--superficie)); color: var(--texto);
+  box-shadow: 0 0 0 1px var(--borde); text-align: left; font: inherit; cursor: pointer;
+}
+.chip-escalera.listo { box-shadow: 0 0 0 2px var(--ejercicio, var(--destacado)); }
+.escalera-sentido { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--texto-suave); }
+.escalera-nombre { font-size: 14px; font-weight: 800; }

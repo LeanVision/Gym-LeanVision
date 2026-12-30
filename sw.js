@@ -11,7 +11,7 @@
 // - Lo que se manda a Supabase (POST) no pasa por acá: si no hay señal, lo
 //   guarda js/datos.js y lo manda después.
 
-const VERSION = "1.39.0";
+const VERSION = "1.40.0";
 const PREFIJO = "movete-bien-app-";
 const APP = PREFIJO + VERSION;
 const EXTERNOS = "movete-bien-externos-1";
@@ -20,6 +20,7 @@ const MODULOS = [
   "abdominales.js",
   "animacion.js",
   "app.js",
+  "buscador.js",
   "calidad.js",
   "compartir.js",
   "curl.js",
@@ -56,6 +57,7 @@ const MODULOS = [
   "suavizado.js",
   "terminos.js",
   "triceps.js",
+  "variantes.js",
   "version.js",
   "yoga.js",
 ];

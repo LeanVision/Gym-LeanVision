@@ -27,6 +27,8 @@ import * as grabate from "./grabate.js";
 import * as terminos from "./terminos.js";
 import * as descanso from "./descanso.js";
 import * as instalar from "./instalar.js";
+import * as buscador from "./buscador.js";
+import { vecinos, listoParaSubir } from "./variantes.js";
 
 const $ = (id) => document.getElementById(id);
 const PANTALLAS = ["presentacion", "perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "envivo", "analizando", "resultado"];
@@ -95,7 +97,9 @@ addEventListener("popstate", (ev) => {
   if (destino === "analizando" || destino === "envivo") destino = "tutorial";
   if (destino === "ejercicios" && DISCIPLINAS[estado.disciplina]) elegirDisciplina(estado.disciplina);
   if (destino === "perfil") empezarPerfil();
-  if (destino === "tutorial" && EJERCICIOS[estado.ejercicio] && !["tutorial", "resultado", "analizando", "envivo"].includes(pantalla)) {
+  // De una variante a otra (Más fácil o Más difícil) también se cambia la ficha.
+  if (destino === "tutorial" && EJERCICIOS[estado.ejercicio]
+    && (!["tutorial", "resultado", "analizando", "envivo"].includes(pantalla) || (pantalla === "tutorial" && estado.ejercicio !== idEjercicio))) {
     elegirEjercicio(estado.ejercicio);
   }
   mostrar(destino);
@@ -359,6 +363,48 @@ function elegirDisciplina(id) {
   ajustarTitulos();
 }
 elegirDisciplina(disciplina);
+
+// ---------------------------------------------------------------------------
+// Buscador (1.40): por nombre o tocando una zona del cuerpo. Está en el inicio
+// y en Semana; cada uno con su texto. Mientras se busca, las disciplinas se
+// esconden para que los resultados queden a mano.
+
+const tarjetaEncontrada = (id) => {
+  const d = buscador.disciplinaDe(id);
+  const color = d ? DISCIPLINAS[d].color : EJERCICIOS[id].color;
+  return tarjeta("ejercicio", id, EJERCICIOS[id], color).replace('class="tarjeta"', `class="tarjeta" data-disciplina="${d ?? ""}"`);
+};
+const zonaElegida = {};
+function pintarBusqueda(donde) {
+  const texto = $(`buscar-${donde}`).value;
+  const zona = zonaElegida[donde];
+  document.querySelectorAll(`#zonas-${donde} [data-zona]`).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.zona === zona)));
+  const activo = !!buscador.normalizar(texto) || !!zona;
+  let ids = [];
+  if (zona && buscador.normalizar(texto)) ids = buscador.buscar(texto).filter((id) => buscador.deZona(zona).includes(id));
+  else if (zona) ids = buscador.deZona(zona);
+  else if (activo) ids = buscador.buscar(texto);
+  const lista = donde === "inicio" ? "lista-disciplinas" : "lista-disciplinas-plan";
+  $(lista).hidden = activo;
+  $(`resultados-${donde}`).hidden = !ids.length;
+  $(`resultados-${donde}`).innerHTML = ids.map(tarjetaEncontrada).join("");
+  $(`cuantos-${donde}`).hidden = !activo;
+  $(`cuantos-${donde}`).textContent = ids.length
+    ? cantidad(ids.length) + (zona ? ` para ${buscador.ZONAS[zona].nombre.toLowerCase()}` : "")
+    : "No encontramos ese ejercicio. Probá con otra palabra, como «piernas» o «brazos».";
+}
+for (const donde of ["inicio", "plan"]) {
+  $(`zonas-${donde}`).innerHTML = Object.entries(buscador.ZONAS)
+    .map(([id, z]) => `<button class="chip-zona" data-zona="${id}" aria-pressed="false">${z.nombre}</button>`).join("");
+  $(`zonas-${donde}`).addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-zona]");
+    if (!b) return;
+    zonaElegida[donde] = zonaElegida[donde] === b.dataset.zona ? null : b.dataset.zona;
+    pintarBusqueda(donde);
+  });
+  $(`buscar-${donde}`).addEventListener("input", () => pintarBusqueda(donde));
+  $(`buscar-${donde}`).addEventListener("keydown", (ev) => { if (ev.key === "Enter") ev.target.blur(); });
+}
 
 // ---------------------------------------------------------------------------
 // Hoy y Semana: la semana combinada (js/plan.js) con lo que eligió en Tu perfil.
@@ -1143,7 +1189,7 @@ function elegirGrupo(idGrupo) {
 }
 
 document.addEventListener("click", (ev) => {
-  const b = ev.target.closest(".tarjeta, .hoy-ejercicio, .chip-plan, .hoy-seguir");
+  const b = ev.target.closest(".tarjeta, .hoy-ejercicio, .chip-plan, .hoy-seguir, .chip-escalera");
   if (!b || !(b.dataset.grupo || b.dataset.ejercicio)) return;
   // Desde Hoy o Semana: el ejercicio toma el color de la disciplina de ese día.
   if (b.dataset.disciplina && DISCIPLINAS[b.dataset.disciplina]) elegirDisciplina(b.dataset.disciplina);
@@ -1241,6 +1287,20 @@ const CELULAR = {
   horizontal: { texto: "Celular acostado", dibujo: '<rect x="2.5" y="7" width="19" height="10" rx="2.5"/><path d="M18.5 11v2"/>' },
 };
 
+// Más fácil y más difícil (1.40): botones a los escalones de al lado. Si el
+// otro ejercicio está en la disciplina actual se queda en ella; si no, toma
+// la suya (pararse de la silla es de movilidad).
+function chipEscalera(id, sentido, { listo = false } = {}) {
+  const d = DISCIPLINAS[disciplina].ejercicios.includes(id) ? disciplina : buscador.disciplinaDe(id) ?? "";
+  return `<button class="chip-escalera${listo ? " listo" : ""}" data-ejercicio="${id}" data-disciplina="${d}">
+    <span class="escalera-sentido">${sentido}</span><span class="escalera-nombre">${EJERCICIOS[id].nombre}</span></button>`;
+}
+function pintarEscalera(el, { facil = [], dificil = [], nota = "", listo = false }) {
+  const chips = [...facil.map((id) => chipEscalera(id, "Más fácil")), ...dificil.map((id) => chipEscalera(id, "Más difícil", { listo }))];
+  el.hidden = !chips.length;
+  el.innerHTML = chips.length ? (nota ? `<p class="escalera-nota">${nota}</p>` : "") + `<div class="escalera-chips">${chips.join("")}</div>` : "";
+}
+
 function elegirEjercicio(id) {
   idEjercicio = id;
   ejercicio = EJERCICIOS[id];
@@ -1258,6 +1318,9 @@ function elegirEjercicio(id) {
   $("no-revisamos").innerHTML = `<strong>No revisamos:</strong> ${ejercicio.noRevisamos}`;
   // En el videito, debajo: lo propio de este ejercicio (si tiene algo).
   $("consejos-filmacion").innerHTML = ejercicio.consejosFilmacion.map((c) => `<li>${c}</li>`).join("");
+  const listo = listoParaSubir(leerSesiones(), id);
+  pintarEscalera($("tutorial-escalera"), { ...vecinos(id), listo,
+    nota: listo && vecinos(id).dificil.length ? "Tus dos últimas series dieron 85 o más: ya podés probar la más difícil." : "" });
   decirKine("tutorial-kine", { estado: "saluda", titulo: "Para grabarte", texto: kine.paraFilmar({ ejercicio: id }) });
   elegirPestana("pasos");
 }
@@ -1841,6 +1904,14 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
     record: !!anterior && puntaje != null && puntaje > anterior.mejor,
     problema: principales[0] ? PROBLEMAS[principales[0].tipo].titulo : "",
   }));
+
+  // Si ya le sale muy bien, la forma más difícil; si le cuesta mucho, la más fácil.
+  const { facil, dificil } = vecinos(idEjercicio);
+  if (dificil.length && listoParaSubir(leerSesiones(), idEjercicio)) {
+    pintarEscalera($("resultado-escalera"), { dificil, listo: true, nota: "Dos series seguidas con 85 o más. Cuando quieras, probá un paso más:" });
+  } else if (facil.length && puntaje != null && puntaje < 50) {
+    pintarEscalera($("resultado-escalera"), { facil, nota: "Si hoy costó, la forma más fácil te deja practicar la técnica:" });
+  } else pintarEscalera($("resultado-escalera"), {});
 
   const consejos = principales.slice(0, 2);
   $("titulo-consejos").hidden = !consejos.length;
