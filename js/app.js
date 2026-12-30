@@ -13,7 +13,7 @@ import { resumirSerie, ritmo } from "./serie.js";
 import { guardar as guardarSesion, sesiones as leerSesiones, comparar as compararSesion, borrar as borrarHistorial } from "./historial.js";
 import { dibujar, dibujarPose } from "./dibujo.js";
 import { crearSeguimiento, frase, elegirVoz } from "./envivo.js";
-import { crearMedidor, profundidades } from "./profundidad.js";
+import { crearMedidor, profundidades, MEDIDOR } from "./profundidad.js";
 import * as compartir from "./compartir.js";
 import { animar } from "./animacion.js";
 import { VERSION } from "./version.js";
@@ -1447,7 +1447,9 @@ async function empezarEnVivo({ archivo = null, reemplazar = false } = {}) {
       isometrico: ejercicio.isometrico,
     });
     $("envivo-terminar").disabled = false;
-    avisoEnVivo("Ponete entero en el cuadro, de costado. Te aviso cuando te vea.", { hablar: false });
+    avisoEnVivo(archivo || !vivo.medidor ? "Ponete entero en el cuadro, de costado. Te aviso cuando te vea."
+      : camaraDeAtras ? "Ponete entero en el cuadro, de costado. Cuando llegues abajo te digo «¡Ahí!»."
+        : "Ponete entero en el cuadro, de costado, mirando la pantalla: la barra te muestra cuánto bajás.", { hablar: false });
     seguirEnVivo(vivo, video, detectar);
   } catch (error) {
     if (!vivo.activo) return;
@@ -1495,7 +1497,7 @@ function seguirEnVivo(vivo, video, detectar) {
       }
       if (pose.landmarks) vistos++;
       const eventos = vivo.seguimiento.agregar({ t, ...pose });
-      let color = "#22d3ee";
+      let color = "#FFFFFF";
       for (const e of eventos) {
         if (e.tipo === "rep") {
           contarEnVivo(e.numero);
@@ -1510,8 +1512,13 @@ function seguirEnVivo(vivo, video, detectar) {
       if (vivo.ultimaBien != null) color = vivo.ultimaBien ? COLOR_ESQUELETO.bien : COLOR_ESQUELETO.conErrores;
       $("envivo-camara").classList.toggle("bien", vivo.ultimaBien === true);
       $("envivo-camara").classList.toggle("con-errores", vivo.ultimaBien === false);
-      dibujarPose($("envivo-esqueleto"), video.videoWidth, video.videoHeight, pose.landmarks, color);
-      if (vivo.medidor) pintarProfundidad(profundidadEnVivo(vivo, video));
+      const medida = vivo.medidor ? profundidadEnVivo(vivo, video) : null;
+      const abajo = (medida?.porcentaje ?? 0) >= 100;
+      dibujarPose($("envivo-esqueleto"), video.videoWidth, video.videoHeight, pose.landmarks, color, abajo);
+      if (vivo.medidor) {
+        pintarProfundidad(medida);
+        avisarAbajo(vivo, medida);
+      }
       // Solo en la prueba sin cámara: cuántos cuadros vio, para revisar.
       if (pruebaEnVivo && !vivo.seguimiento.teVio && revisados % 10 === 0) {
         $("envivo-aviso").textContent = `Prueba: ${vistos} de ${revisados} cuadros con pose · ${detectar.estado ?? ""}${detectar.error ? ` · ${detectar.error}` : ""}${vivo.error ? ` · ${vivo.error}` : ""} · ${video.videoWidth}×${video.videoHeight}`;
@@ -1529,6 +1536,17 @@ function profundidadEnVivo(vivo, video) {
   if (!ventana.at(-1)?.landmarks) return null;
   const { cuadros } = prepararCuadros(suavizarPoses(ventana), video.videoWidth, video.videoHeight, { forzar: window.forzarVista });
   return vivo.medidor.medir(cuadros.at(-1)?.a);
+}
+// Con la cámara de atrás no te ves en la pantalla: la barra no te sirve, así
+// que al llegar a la profundidad pedida te lo dice la voz, una vez por
+// repetición. Con la de adelante lo ves (el esqueleto se pone verde).
+function avisarAbajo(vivo, medida) {
+  if (!medida) return;
+  if (medida.porcentaje < MEDIDOR.termina) vivo.dijoAbajo = false;
+  if (medida.porcentaje >= 100 && !vivo.dijoAbajo) {
+    vivo.dijoAbajo = true;
+    if (camaraDeAtras && !vivo.archivo) decir("¡Ahí!");
+  }
 }
 function pintarProfundidad(medida) {
   const caja = $("envivo-profundidad");
@@ -1855,7 +1873,9 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
       .filter((p) => PROBLEMAS[p.tipo].partes && (PROBLEMAS[p.tipo].momento !== "fin" || t >= r.tFondo))
       .map((p) => ({ partes: PROBLEMAS[p.tipo].partes, texto: PROBLEMAS[p.tipo].titulo }));
   };
-  const redibujar = () => dibujar(canvas, video, poses, lado, colorDe, marcasEn);
+  // En el punto más bajo de una repetición bien hecha, el esqueleto entero en verde.
+  const brillaEn = (t) => repeticiones.some((r) => !r.problemas.length && r.tFondo != null && Math.abs(t - r.tFondo) <= 0.2);
+  const redibujar = () => dibujar(canvas, video, poses, lado, colorDe, marcasEn, brillaEn);
   const bucle = () => {
     redibujar();
     if (!video.paused && !video.ended) {
@@ -1866,7 +1886,7 @@ function mostrarResultado({ poses, lado, toma, analisis, otraVariante, anterior 
   video.onplay = bucle;
   video.onseeked = redibujar;
   video.onloadeddata = redibujar;
-  prepararCompartir({ poses, lado, analisis, colorDe, marcasEn });
+  prepararCompartir({ poses, lado, analisis, colorDe, marcasEn, brillaEn });
   ir("resultado", { reemplazar: ["analizando", "resultado", "envivo"].includes(pantalla) });
   redibujar();
 }
@@ -1893,7 +1913,7 @@ function prepararCompartir(serie) {
   $("compartir-video").hidden = true;
   $("armar-video").onclick = () => armarParaCompartir(serie);
 }
-async function armarParaCompartir({ poses, lado, analisis, colorDe, marcasEn }) {
+async function armarParaCompartir({ poses, lado, analisis, colorDe, marcasEn, brillaEn }) {
   cancelarVideo();
   const control = new AbortController();
   const este = { control };
@@ -1913,7 +1933,7 @@ async function armarParaCompartir({ poses, lado, analisis, colorDe, marcasEn }) 
       isometrico: !!ejercicio.isometrico,
       nombre: ejercicio.nombre,
       profundidad: profundidades(idEjercicio, ultimo.cuadros),
-      colorDe, marcasEn,
+      colorDe, marcasEn, brillaEn,
       senal: control.signal,
       alProgreso: (f) => {
         if (armado !== este) return;
