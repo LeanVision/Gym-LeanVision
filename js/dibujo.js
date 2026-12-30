@@ -21,7 +21,7 @@ export const SEGMENTOS = {
 };
 const COLOR_MARCA = "#FF3B30";
 
-// Estilo del esqueleto (1.34, idea de Workout-Coach, MIT, sin copiar
+// Estilo del esqueleto (1.35, idea de Workout-Coach, MIT, sin copiar
 // código): cada parte del cuerpo con su color, un halo traslúcido debajo de
 // la línea (efecto neón), las articulaciones con un anillo y el centro
 // blanco, y el grosor proporcional al video. El lado que no mira a la
