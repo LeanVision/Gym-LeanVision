@@ -281,14 +281,43 @@ export function limpiarPoses(poses, { aspecto = 1, c = LIMPIEZA } = {}) {
   return { poses: huesos.poses, cambios: { cruces: lados.cruces, saltos: saltos.saltos, descartados: huesos.descartados } };
 }
 
+// Los puntos que se miden en casi todos los ejercicios: hombros, caderas,
+// rodillas y tobillos. De cada pareja cuenta el lado que mejor se ve (el
+// otro, de costado, lo tapa el cuerpo).
+const PRINCIPALES = [[11, 12], [23, 24], [25, 26], [27, 28]];
+function visibilidadMedia(poses) {
+  const v = poses.filter((p) => p.landmarks).map((p) =>
+    PRINCIPALES.reduce((s, [i, j]) => s + Math.max(p.landmarks[i]?.visibility ?? 0, p.landmarks[j]?.visibility ?? 0), 0) / PRINCIPALES.length);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+}
+
 /**
  * Devuelve las poses ([{t, landmarks, mundo}]) limpias, con los huecos
- * cortos rellenados y los puntos suavizados. No modifica las originales.
- * `aspecto`: ancho / alto del video (si no se sabe, 1).
+ * cortos rellenados y los puntos suavizados, y un informe de lo que hubo que
+ * corregir (para saber si la toma es confiable, ver calidad.js):
+ * {cruces, saltos, descartados, rellenados, conPersona, visibilidad}.
+ * No modifica las originales. `aspecto`: ancho / alto del video (si no se
+ * sabe, 1).
  */
-export function suavizarPoses(poses, { radio = RADIO, huecoMaximo = HUECO_MAXIMO, aspecto = 1, limpiar = true } = {}) {
+export function prepararPoses(poses, { radio = RADIO, huecoMaximo = HUECO_MAXIMO, aspecto = 1, limpiar = true } = {}) {
   if (!(aspecto > 0 && Number.isFinite(aspecto))) aspecto = 1; // video sin medidas todavía
-  const r = rellenarHuecos(limpiar ? limpiarPoses(poses, { aspecto }).poses : poses, huecoMaximo);
+  const limpieza = limpiar ? limpiarPoses(poses, { aspecto }) : { poses, cambios: { cruces: 0, saltos: 0, descartados: 0 } };
+  const r = suavizarTramos(rellenarHuecos(limpieza.poses, huecoMaximo), radio);
+  return {
+    poses: r,
+    cambios: {
+      ...limpieza.cambios,
+      rellenados: r.filter((p) => p.relleno).length,
+      conPersona: poses.filter((p) => p.landmarks).length,
+      visibilidad: visibilidadMedia(poses),
+    },
+  };
+}
+
+/** Como prepararPoses, sin el informe. */
+export const suavizarPoses = (poses, opciones) => prepararPoses(poses, opciones).poses;
+
+function suavizarTramos(r, radio) {
   if (r.length < 2) return r;
   const fps = (r.length - 1) / (r.at(-1).t - r[0].t || 1);
   const cuadros = Math.max(1, Math.round(radio * fps));

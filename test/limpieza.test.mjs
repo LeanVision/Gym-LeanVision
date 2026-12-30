@@ -166,3 +166,27 @@ test("limpia rápido un video largo", () => {
   const ms = performance.now() - inicio;
   assert.ok(ms < 1500, `${ms} ms`);
 });
+
+test("el informe cuenta lo que hubo que corregir", async () => {
+  const { prepararPoses } = await import("../js/suavizado.js");
+  const limpias = serie();
+  const { cambios } = prepararPoses(limpias);
+  assert.deepEqual({ ...cambios, visibilidad: Math.round(cambios.visibilidad * 10) / 10 },
+    { cruces: 0, saltos: 0, descartados: 0, rellenados: 0, conPersona: limpias.length, visibilidad: 0.9 });
+  const crudas = limpias.map((p, i) => (i % 4 === 1 ? cruzarPiernas(p) : p));
+  assert.ok(prepararPoses(crudas).cambios.cruces >= limpias.length / 4 - 1);
+});
+
+test("con muchas correcciones o poca seguridad, la toma no es confiable", async () => {
+  const { revisarToma } = await import("../js/calidad.js");
+  const cuadros = Array.from({ length: 30 }, (_, i) => ({ t: i / 15, a: { separacionHombros: 0.1 } }));
+  const bien = { cruces: 0, saltos: 2, descartados: 0, rellenados: 0, conPersona: 30, visibilidad: 0.9 };
+  assert.ok(revisarToma(cuadros, null, undefined, bien).ok);
+  assert.ok(revisarToma(cuadros).ok, "sin informe, como antes");
+  const cruzada = revisarToma(cuadros, null, undefined, { ...bien, cruces: 4, descartados: 2 });
+  assert.ok(!cruzada.ok && /confundió/.test(cruzada.avisos[0]));
+  const saltona = revisarToma(cuadros, null, undefined, { ...bien, saltos: 15 });
+  assert.ok(!saltona.ok && /saltaban/.test(saltona.avisos[0]));
+  const oscura = revisarToma(cuadros, null, undefined, { ...bien, visibilidad: 0.4 });
+  assert.ok(!oscura.ok && /luz/.test(oscura.avisos[0]));
+});
