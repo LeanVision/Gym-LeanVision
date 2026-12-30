@@ -24,6 +24,7 @@ import * as kine from "./kine.js";
 import * as logrosYMejoras from "./progreso.js";
 import * as personita from "./personita.js";
 import * as grabate from "./grabate.js";
+import * as terminos from "./terminos.js";
 
 const $ = (id) => document.getElementById(id);
 const PANTALLAS = ["presentacion", "perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "envivo", "analizando", "resultado"];
@@ -170,9 +171,21 @@ function cuando(fecha) {
 }
 const sesionesConocidas = () => leerSesiones().filter((s) => EJERCICIOS[s.ejercicio]);
 
+// Términos y condiciones: se aceptan al pasar la presentación; quien no los
+// aceptó (o aceptó una versión vieja) ve un aviso en el inicio.
+function terminosAceptados() {
+  try { return terminos.versionAceptada(localStorage.getItem("terminos")); } catch { return null; }
+}
+function aceptarTerminos() {
+  try { localStorage.setItem("terminos", terminos.aceptacion()); } catch { /* sin almacenamiento */ }
+  $("aviso-terminos").hidden = true;
+}
+$("aviso-terminos-ok").addEventListener("click", aceptarTerminos);
+
 function mostrarInicio() {
   mostrarDisciplinas();
-  if (!perfil) $("kine-bienvenida").innerHTML = kine.dibujo({ estado: "saluda", titulo: "El kine, tu kinesiólogo en la app" });
+  $("aviso-terminos").hidden = !terminos.hayQueAvisar(terminosAceptados());
+  if (!perfil) $("kine-bienvenida").innerHTML = kine.dibujo({ estado: "saluda", titulo: "El kine, tu guía en la app" });
   mostrarEncabezado();
   const semana = semanaActual();
   $("sin-perfil").hidden = !!perfil;
@@ -657,6 +670,7 @@ function mostrarPresentacion() {
 }
 function terminarPresentacion() {
   try { localStorage.setItem("presentacionVista", "1"); } catch { /* sin almacenamiento */ }
+  aceptarTerminos();
   pasoPrimeraVez("personita");
 }
 $("presentacion-siguiente").addEventListener("click", () => {

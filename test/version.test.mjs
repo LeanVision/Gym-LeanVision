@@ -28,3 +28,10 @@ test("el import map tiene todos los módulos, con la versión", () => {
   }
   assert.equal(Object.keys(mapa).length, modulos.length, "el import map tiene módulos que ya no existen");
 });
+
+test("las páginas legales piden la hoja de estilos con la versión", () => {
+  for (const pagina of ["privacidad.html", "terminos.html"]) {
+    const texto = readFileSync(new URL(pagina, raiz), "utf8");
+    assert.match(texto, new RegExp(`css/estilos\\.css\\?v=${VERSION.replaceAll(".", "\\.")}"`), pagina);
+  }
+});
