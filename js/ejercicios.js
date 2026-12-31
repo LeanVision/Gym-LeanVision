@@ -17,6 +17,7 @@ import * as remo from "./remo.js";
 import * as abdominales from "./abdominales.js";
 import * as movilidad from "./movilidad.js";
 import * as yoga from "./yoga.js";
+import { conBrazos } from "./geometria.js";
 
 // Lo que se repite en todas las variantes de abdominales.
 const LUMBAR = "Si la zona lumbar se despega del piso: el modelo no tiene puntos en la columna y no lo puede medir. Mantenela apoyada.";
@@ -88,7 +89,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["Para las flexiones, el celular más bajo: a unos 30-50 cm del piso, de costado."],
     sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
     problemas: flexiones.PROBLEMAS,
-    analizar: flexiones.analizarFlexiones,
+    analizar: (cuadros) => flexiones.analizarFlexiones(conBrazos(cuadros)),
   },
   estocadas: {
     nombre: "Estocadas",
@@ -126,7 +127,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["Para las dominadas, el celular un poco más lejos (3 a 4 metros): que se vean la barra, las manos y los pies."],
     sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos y la barra a la vista, y que subas doblando los codos.",
     problemas: dominadas.PROBLEMAS,
-    analizar: dominadas.analizarDominadas,
+    analizar: (cuadros) => dominadas.analizarDominadas(conBrazos(cuadros)),
   },
   pressBanca: {
     nombre: "Press de banca",
@@ -164,7 +165,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["Para el press militar, que se vean la barra arriba de la cabeza y los pies: alejá un poco el celular."],
     sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos y la barra a la vista, y que empujes hasta estirar los brazos.",
     problemas: pressMilitar.PROBLEMAS,
-    analizar: pressMilitar.analizarPressMilitar,
+    analizar: (cuadros) => pressMilitar.analizarPressMilitar(conBrazos(cuadros)),
   },
   curl: {
     nombre: "Curl de bíceps",
@@ -183,7 +184,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["Para el curl, que el brazo del lado de la cámara no quede tapado por el cuerpo."],
     sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con el brazo del lado de la cámara a la vista, y que subas doblando los codos.",
     problemas: curl.PROBLEMAS,
-    analizar: curl.analizarCurl,
+    analizar: (cuadros) => curl.analizarCurl(conBrazos(cuadros)),
   },
   hipThrust: {
     nombre: "Hip thrust",
@@ -388,7 +389,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["El celular de costado, a la altura de las barras: que se vean los hombros, los codos y las manos."],
     sinRepeticiones: "Revisá que se vea el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
     problemas: fondos.PROBLEMAS,
-    analizar: fondos.analizarFondos,
+    analizar: (cuadros) => fondos.analizarFondos(conBrazos(cuadros)),
   },
   pararseSilla: {
     nombre: "Pararse de la silla",
@@ -629,7 +630,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["De costado, a la altura del banco: que se vean los hombros, los codos y las manos."],
     sinRepeticiones: "Revisá que se vea el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
     problemas: fondos.banco.PROBLEMAS,
-    analizar: fondos.banco.analizar,
+    analizar: (cuadros) => fondos.banco.analizar(conBrazos(cuadros)),
   },
   extensionRodilla: {
     nombre: "Estirar la rodilla sentado",
@@ -733,7 +734,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["Que el brazo del lado de la cámara no quede tapado por el cuerpo."],
     sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con el brazo del lado de la cámara a la vista, y que subas doblando los codos.",
     problemas: curl.PROBLEMAS,
-    analizar: curl.analizarCurl,
+    analizar: (cuadros) => curl.analizarCurl(conBrazos(cuadros)),
   },
   tricepsCabeza: {
     nombre: "Tríceps por encima de la cabeza",
@@ -752,7 +753,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["De costado, a la altura del pecho: que se vean la pesa arriba y el codo todo el tiempo."],
     sinRepeticiones: "Revisá que se vea el cuerpo de costado, con los brazos por encima de la cabeza, y que bajes la pesa doblando los codos.",
     problemas: triceps.PROBLEMAS,
-    analizar: triceps.analizarTriceps,
+    analizar: (cuadros) => triceps.analizarTriceps(conBrazos(cuadros)),
   },
   zancadaAtras: {
     nombre: "Estocada hacia atrás",
@@ -790,7 +791,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["El celular bajo, a unos 30-50 cm del piso, de costado: que entren la cabeza y las rodillas."],
     sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
     problemas: flexiones.rodillas.PROBLEMAS,
-    analizar: flexiones.rodillas.analizar,
+    analizar: (cuadros) => flexiones.rodillas.analizar(conBrazos(cuadros)),
   },
   flexionesInclinadas: {
     nombre: "Flexiones inclinadas",
@@ -809,7 +810,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["De costado, a la altura del apoyo: que entren las manos, la cabeza y los pies."],
     sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos a la vista, y que bajes doblando los codos.",
     problemas: flexiones.inclinadas.PROBLEMAS,
-    analizar: flexiones.inclinadas.analizar,
+    analizar: (cuadros) => flexiones.inclinadas.analizar(conBrazos(cuadros)),
   },
   dominadasSupinas: {
     nombre: "Dominadas supinas",
@@ -828,7 +829,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["El celular un poco más lejos (3 a 4 metros): que se vean la barra, las manos y los pies."],
     sinRepeticiones: "Revisá que se vea todo el cuerpo de costado, con los brazos y la barra a la vista, y que subas doblando los codos.",
     problemas: dominadas.PROBLEMAS,
-    analizar: dominadas.analizarDominadas,
+    analizar: (cuadros) => dominadas.analizarDominadas(conBrazos(cuadros)),
   },
   curlSentado: {
     nombre: "Doblar los brazos sentado",
@@ -847,7 +848,7 @@ export const EJERCICIOS = {
     consejosFilmacion: ["De costado, a 2 metros: que se vean la silla y el brazo del lado de la cámara."],
     sinRepeticiones: "Revisá que se vea el cuerpo de costado, sentado, con el brazo a la vista, y que subas doblando los codos.",
     problemas: curl.PROBLEMAS,
-    analizar: curl.analizarCurl,
+    analizar: (cuadros) => curl.analizarCurl(conBrazos(cuadros)),
   },
   brazosArriba: {
     nombre: "Subir los brazos al frente",

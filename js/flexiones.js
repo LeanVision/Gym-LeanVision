@@ -115,6 +115,14 @@ export function analizarFlexiones(cuadros, u = UMBRALES) {
     };
   });
   const avisos = [];
+  // Sin las piernas (por ejemplo, filmando de frente) se cuentan las
+  // repeticiones con los codos, pero la línea del cuerpo no se puede revisar.
+  const sinLinea = repeticiones.filter((r) => r.medidas.caderaCaida == null).length;
+  if (sinLinea) {
+    avisos.push(sinLinea === repeticiones.length
+      ? "No vimos tus piernas: contamos las repeticiones y cuánto bajás, pero no pudimos revisar la línea del cuerpo."
+      : `En ${sinLinea === 1 ? "una repetición" : `${sinLinea} repeticiones`} no vimos tus piernas, así que ahí no revisamos la línea del cuerpo.`);
+  }
   if (!valores(cuadros, "codo").length) {
     avisos.push("No vimos bien tus brazos (hombro, codo y muñeca): revisá que se vean de costado durante toda la serie.");
   }

@@ -229,6 +229,50 @@ export function angulos(p, lado) {
   return a;
 }
 
+/**
+ * Sólo los brazos (1.45): para cuando no se ven las piernas, por ejemplo
+ * flexiones filmadas de frente (el cuerpo tapa las piernas) o un curl
+ * filmado de la cintura para arriba. Lo usan los ejercicios que se miden con
+ * los codos (ver conBrazos). Devuelve null si no se ven hombro, codo y muñeca.
+ */
+export function angulosBrazos(p, lado) {
+  const s = `_${lado}`;
+  const visto = (n) => p[n + s] && p[n + s].v >= VISIBILIDAD_MINIMA;
+  if (!["hombro", "codo", "muneca"].every(visto)) return null;
+  const sin = (n) => p[n + s];
+  const conCadera = visto("cadera");
+  const largoTronco = conCadera ? Math.hypot(sin("hombro").x - sin("cadera").x, sin("hombro").y - sin("cadera").y) : 0;
+  const a = {
+    parcial: true,
+    codo: flexion(sin("hombro"), sin("codo"), sin("muneca")),
+    alturaManos: largoTronco > 0 ? (sin("hombro").y - sin("muneca").y) / largoTronco : null,
+    barbilla: largoTronco > 0 && p.nariz?.v >= VISIBILIDAD_MINIMA ? (sin("muneca").y - p.nariz.y) / largoTronco : null,
+    hombroBajoCodo: largoTronco > 0 ? (sin("hombro").y - sin("codo").y) / largoTronco : null,
+    cabeza: conCadera && visto("oreja") ? anguloBajoLinea(sin("cadera"), sin("hombro"), sin("oreja")) : null,
+    separacionHombros: null,
+    largoTronco,
+  };
+  return a;
+}
+
+/** Flexión del codo (0 = brazo estirado) con los puntos 3D del modelo, en grados. */
+export function codoEn3D(mundo, lado) {
+  const [h, c, m] = ["hombro", "codo", "muneca"].map((n) => mundo[P[`${n}_${lado}`]]);
+  if (!h || !c || !m) return null;
+  const u = [h.x - c.x, h.y - c.y, h.z - c.z], w = [m.x - c.x, m.y - c.y, m.z - c.z];
+  const nu = Math.hypot(...u), nw = Math.hypot(...w);
+  if (!nu || !nw) return null;
+  const coseno = Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (nu * nw)));
+  return 180 - grados(Math.acos(coseno));
+}
+
+/**
+ * Para los ejercicios de brazos: los cuadros donde no se vio el cuerpo entero
+ * pero sí los brazos se completan con esas medidas (las de las piernas y la
+ * línea del cuerpo quedan vacías, así que no se revisan).
+ */
+export const conBrazos = (cuadros) => cuadros.map((c) => (c.a || !c.brazos ? c : { t: c.t, a: c.brazos }));
+
 // Cámara de costado o en diagonal: hasta este ángulo (0° = de costado, 90° =
 // de frente) se usan los puntos de la imagen, que de costado son los más
 // precisos; con más ángulo, la vista de costado armada con los puntos 3D.
@@ -314,6 +358,18 @@ export function prepararCuadros(poses, ancho, alto, { forzar } = {}) {
     return desde3d && p.mundo ? aVistaDeCostado(p.mundo, p.landmarks, eje, escala) : aPixeles(p.landmarks, ancho, alto);
   });
   const lado = elegirLado(puntos);
-  const cuadros = poses.map((p, i) => ({ t: p.t, a: puntos[i] ? angulos(puntos[i], lado) : null }));
+  const cuadros = poses.map((p, i) => {
+    const a = puntos[i] ? angulos(puntos[i], lado) : null;
+    const c = a || !puntos[i] ? { t: p.t, a } : { t: p.t, a, brazos: angulosBrazos(puntos[i], lado) };
+    // Con la cámara de frente o en diagonal, el codo se dobla hacia un costado
+    // y la vista de costado armada en 3D lo achata (en un video real de
+    // flexiones de frente daba 0-30° en vez de 15-75°): se usa el ángulo del
+    // codo en 3D, que no depende de desde dónde se filme.
+    if (desde3d && p.mundo) {
+      const codo = codoEn3D(p.mundo, lado);
+      for (const m of [c.a, c.brazos]) if (m && m.codo != null && codo != null) m.codo = codo;
+    }
+    return c;
+  });
   return { cuadros, lado, vista: { angulo, desde3d } };
 }
