@@ -35,4 +35,5 @@
 // 1.41 modelo más preciso: corrige izquierda y derecha cruzadas, saltos de un cuadro y huesos imposibles, y suaviza sin achicar el fondo
 // 1.42 aviso cuando la toma no es confiable: el modelo tuvo que corregir mucho o ve con poca seguridad
 // 1.43 límites de la limpieza y de los avisos ajustados con un video real: los brazos no descartan cuadros y la poca luz se avisa
-export const VERSION = "1.43.0";
+// 1.44 para leer mejor: letra grande o muy grande (Aa arriba), más contraste y botón para escuchar al kine y los pasos
+export const VERSION = "1.44.0";

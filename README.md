@@ -502,6 +502,24 @@ el mismo motor) hay que cuidar dos cosas:
   ejercicio. Si se reanaliza el video como otra variante, se reemplaza la
   sesión en vez de sumar otra.
 
+## Para leer mejor (1.44)
+
+Pensado para la gente mayor que usa Movilidad, pero lo puede elegir cualquiera
+en Tu perfil, en «Para leer mejor». Se guarda en el celular (`lectura` en
+localStorage) y no se comparte.
+
+- **Letra:** normal (16 px), grande (19 px) o muy grande (22 px). El botón
+  «Aa» de la barra pasa de una a la otra. Todo el texto de la hoja de estilos
+  está en `rem`, así crece de una vez; los títulos enormes y los dibujos
+  quedan como están. `index.html` la aplica antes de pintar, como el tema.
+- **Más contraste:** el texto gris pasa al color del texto, los bordes se
+  marcan y ningún texto queda medio transparente.
+- **Leer en voz alta:** aparece «Escuchar» en cada globo del kine, en el
+  recorrido y arriba de los pasos del ejercicio. Lee más pausado que los
+  avisos en vivo y se corta al cambiar de pantalla.
+- Quien responde que tiene 60 años o más y nunca tocó estos ajustes arranca
+  con letra grande y el botón de escuchar, con un aviso de dónde cambiarlo.
+
 ## Suavizado y modo preciso
 
 Antes de calcular ángulos, `js/suavizado.js` limpia los puntos del modelo
@@ -762,6 +780,7 @@ o si falta un módulo en el import map.
 | 1.41 | Modelo más preciso: corrige izquierda y derecha cruzadas, saltos de un cuadro y huesos imposibles, y suaviza sin achicar el fondo de cada repetición |
 | 1.42 | Aviso cuando la toma no es confiable: si el modelo tuvo que corregir mucho o ve a la persona con poca seguridad, el resultado lo dice y qué cambiar |
 | 1.43 | Límites ajustados con un video real: los brazos ya no descartan cuadros, la poca luz se avisa y, si casi no se ve el cuerpo, no opina desde dónde se filmó |
+| 1.44 | Para leer mejor: letra grande o muy grande con Aa arriba, más contraste y un botón para escuchar al kine y los pasos. Con 60 años o más arranca con letra grande |
 
 ## Probarla en la computadora
 
