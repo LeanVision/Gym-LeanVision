@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Prueba con videos de internet</title>
+<style>body{background:#0f1218;color:#fff;font-family:system-ui;margin:16px}video{width:320px;opacity:.9}pre{white-space:pre-wrap;font-size:13px;background:#1b2029;padding:10px;border-radius:8px}</style></head>
+<body>
+<h1>Prueba con un video de internet</h1>
+<p>Parámetros: <code>?v=URL del mp4&amp;ej=flexiones,sentadilla&amp;modo=rapido|preciso&amp;cruz=0|1</code></p>
+<p id="estado">Esperando…</p>
+<pre id="salida"></pre>
+<script type="module">
+import { estimarPoses } from "./js/pose.js";
+import { prepararPoses } from "./js/suavizado.js";
+import { prepararCuadros } from "./js/geometria.js";
+import { revisarToma } from "./js/calidad.js";
+import { EJERCICIOS, GRUPOS } from "./js/ejercicios.js";
+const q = new URLSearchParams(location.search);
+const url = q.get("v"), ids = (q.get("ej") || "sentadilla").split(","), modo = q.get("modo") || "rapido";
+const $ = (id) => document.getElementById(id);
+const out = (s) => { $("salida").textContent += s + "\n"; };
+window.resultado = { listo: false };
+async function correr() {
+  if (!url) { $("estado").textContent = "Falta ?v="; return; }
+  const video = document.createElement("video");
+  if (q.get("cruz") !== "0") video.crossOrigin = "anonymous";
+  video.muted = true; video.playsInline = true; video.preload = "auto";
+  video.src = url;
+  document.body.append(video);
+  await new Promise((ok, mal) => { video.onloadedmetadata = ok; video.onerror = () => mal(new Error("el video no cargó: " + (video.error?.message || video.error?.code))); });
+  out(`video ${video.videoWidth}x${video.videoHeight}, ${video.duration.toFixed(1)} s`);
+  const t0 = performance.now();
+  const crudas = await estimarPoses(video, (f) => { $("estado").textContent = `Analizando ${Math.round(f * 100)} % (${((performance.now() - t0) / 1000).toFixed(0)} s)`; }, modo);
+  const conPersona = crudas.filter((p) => p.landmarks).length;
+  out(`cuadros ${crudas.length}, con persona ${conPersona}, tardó ${((performance.now() - t0) / 1000).toFixed(0)} s`);
+  const vis = crudas.filter((p) => p.landmarks).map((p) => p.landmarks.reduce((s, l) => s + (l.visibility ?? 0), 0) / 33);
+  out(`visibilidad media ${(vis.reduce((a, b) => a + b, 0) / Math.max(1, vis.length)).toFixed(2)}`);
+  const { poses, cambios } = prepararPoses(crudas, { aspecto: video.videoWidth / video.videoHeight });
+  out("limpieza " + JSON.stringify(cambios));
+  const { cuadros, lado, vista } = prepararCuadros(poses, video.videoWidth, video.videoHeight, {});
+  out(`lado ${lado}, vista ${JSON.stringify(vista)}`);
+  const toma = revisarToma(cuadros, vista, undefined, cambios);
+  out("toma " + (toma.ok ? "ok" : "AVISA: " + toma.avisos.join(" | ")));
+  for (const id of ids) {
+    const ej = EJERCICIOS[id];
+    if (!ej) { out(`${id}: no existe`); continue; }
+    try {
+      const a = ej.analizar(cuadros);
+      const parecida = ej.grupo ? GRUPOS[ej.grupo].detectar(cuadros) : null;
+      out(`\n== ${id}: reps ${a.repeticiones.length}, puntaje ${a.puntaje}, errores ${a.principales.map((p) => p.tipo + (p.veces ? "×" + p.veces : "")).join(", ") || "ninguno"}${parecida ? ", parece " + parecida : ""}`);
+      a.repeticiones.forEach((r, i) => out(`  rep ${i + 1}: ` + JSON.stringify(r, (k, v) => typeof v === "number" ? Math.round(v * 100) / 100 : v).slice(0, 400)));
+      if (a.mensaje) out("  mensaje: " + a.mensaje);
+    } catch (e) { out(`${id}: error ${e.message}`); }
+  }
+  window.resultado = { listo: true };
+  $("estado").textContent = "Listo";
+}
+correr().catch((e) => { $("estado").textContent = "Error: " + e.message; out(e.stack || e.message); window.resultado = { listo: true, error: e.message }; });
+</script>
+</body></html>
