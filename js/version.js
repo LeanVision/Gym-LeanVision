@@ -36,4 +36,5 @@
 // 1.42 aviso cuando la toma no es confiable: el modelo tuvo que corregir mucho o ve con poca seguridad
 // 1.43 límites de la limpieza y de los avisos ajustados con un video real: los brazos no descartan cuadros y la poca luz se avisa
 // 1.44 para leer mejor: letra grande o muy grande (Aa arriba), más contraste y botón para escuchar al kine y los pasos
-export const VERSION = "1.44.0";
+// 1.45 probado con videos de internet: los ejercicios de brazos cuentan aunque no se vean las piernas (flexiones de frente), el codo en 3D desde la diagonal y avisos más claros
+export const VERSION = "1.45.0";

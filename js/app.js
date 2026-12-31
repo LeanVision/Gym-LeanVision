@@ -1844,7 +1844,21 @@ function explicarError(error) {
       ? "Estás sin señal. La primera vez el análisis necesita internet para bajarse (unos 9 MB); después funciona sin señal."
       : "No pudimos descargar el modelo de análisis. Revisá la conexión a internet y probá otra vez.";
   }
+  // Sin aceleración gráfica (WebGL) el modelo no arranca, ni siquiera con el
+  // procesador (1.45: pasó en un navegador sin placa de video).
+  if (!tieneWebGL()) {
+    return "Este navegador tiene apagada la aceleración gráfica, y el análisis la necesita. Probá con Chrome o Safari actualizados, o activala en la configuración del navegador.";
+  }
   return "Algo falló al procesar el video en este celular.";
+}
+
+function tieneWebGL() {
+  try {
+    const lienzo = document.createElement("canvas");
+    return Boolean(lienzo.getContext("webgl2") || lienzo.getContext("webgl"));
+  } catch {
+    return false;
+  }
 }
 
 async function analizar(archivo) {
