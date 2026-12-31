@@ -11,8 +11,12 @@ export const CALIDAD = {
   // Lo que tuvo que corregir el modelo (1.42, ver suavizado.js), por cuadro
   // con persona. Más que esto y la toma no es confiable.
   crucesMaximos: 0.15,  // lados cruzados o cuadros descartados
-  saltosMaximos: 0.3,   // puntos que saltaron
-  visibilidadMinima: 0.6, // seguridad media del modelo en hombros, caderas, rodillas y tobillos
+  // Con un video real de costado y el mismo video oscurecido (1.43): con
+  // buena luz saltó algún punto en el 1-4 % de los cuadros y la visibilidad
+  // media fue de 0,92 a 0,99; con poca luz, saltos en el 11 % y, en el más
+  // oscuro, un error de profundidad que no estaba.
+  saltosMaximos: 0.08,  // cuadros donde saltó un punto de los que se miden
+  visibilidadMinima: 0.8, // seguridad media del modelo en hombros, caderas, rodillas y tobillos
 };
 
 /**
@@ -34,7 +38,8 @@ export function revisarToma(cuadros, vista = null, c = CALIDAD, limpieza = null)
   if (detectada < c.detectadaMinima) {
     avisos.push("No se ve el cuerpo entero buena parte del video. Alejá el celular hasta que entres de la cabeza a los pies.");
   }
-  if (vista?.desde3d) {
+  // Si casi no se vio el cuerpo, no se puede saber desde dónde se filmó.
+  if (detectada < c.detectadaMinima) { /* alcanza con el aviso de arriba */ } else if (vista?.desde3d) {
     if (vista.angulo >= VISTA.frenteMinimo) {
       avisos.push("Filmaste casi de frente: así cuesta ver la profundidad. Poné el celular de costado o en diagonal (a unos 45°).");
     }
@@ -45,7 +50,7 @@ export function revisarToma(cuadros, vista = null, c = CALIDAD, limpieza = null)
   if (n) {
     if ((limpieza.cruces + limpieza.descartados) / n > c.crucesMaximos) {
       avisos.push("En varios momentos la cámara confundió un brazo o una pierna con el otro. Ponete bien de costado, con ropa que se distinga del fondo.");
-    } else if (limpieza.saltos / n > c.saltosMaximos) {
+    } else if ((limpieza.cuadrosConSaltos ?? 0) / n > c.saltosMaximos) {
       avisos.push("Los puntos del cuerpo saltaban: la imagen se mueve o le falta luz. Apoyá el celular en algo firme y buscá un lugar con más luz.");
     }
     if (limpieza.visibilidad != null && limpieza.visibilidad < c.visibilidadMinima) {

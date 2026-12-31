@@ -14,56 +14,59 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;100,600;100,700;100,800;100,900;125,800;125,900&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=1.42.0">
+  <link rel="stylesheet" href="css/estilos.css?v=1.44.0">
   <!-- El tema elegido antes de pintar, para que no se vea un instante el otro. -->
   <script>try { const t = localStorage.getItem("tema"); if (t === "claro" || t === "oscuro") document.documentElement.dataset.tema = t; } catch { /* sin almacenamiento */ }</script>
+  <!-- 1.44: la letra y el contraste elegidos, también antes de pintar. -->
+  <script>try { const l = JSON.parse(localStorage.getItem("lectura") || "null"); if (l && (l.letra === "grande" || l.letra === "muygrande")) document.documentElement.dataset.letra = l.letra; if (l && l.contraste === true) document.documentElement.dataset.contraste = "alto"; } catch { /* sin almacenamiento */ }</script>
   <!-- Cada módulo con la versión: así el navegador no usa archivos viejos guardados. -->
   <script type="importmap">
   {
     "imports": {
-      "./js/abdominales.js": "./js/abdominales.js?v=1.42.0",
-      "./js/animacion.js": "./js/animacion.js?v=1.42.0",
-      "./js/app.js": "./js/app.js?v=1.42.0",
-      "./js/buscador.js": "./js/buscador.js?v=1.42.0",
-      "./js/calidad.js": "./js/calidad.js?v=1.42.0",
-      "./js/curl.js": "./js/curl.js?v=1.42.0",
-      "./js/triceps.js": "./js/triceps.js?v=1.42.0",
-      "./js/variantes.js": "./js/variantes.js?v=1.42.0",
-      "./js/datos.js": "./js/datos.js?v=1.42.0",
-      "./js/dibujo.js": "./js/dibujo.js?v=1.42.0",
-      "./js/estocadas.js": "./js/estocadas.js?v=1.42.0",
-      "./js/dominadas.js": "./js/dominadas.js?v=1.42.0",
-      "./js/ejercicios.js": "./js/ejercicios.js?v=1.42.0",
-      "./js/envivo.js": "./js/envivo.js?v=1.42.0",
-      "./js/profundidad.js": "./js/profundidad.js?v=1.42.0",
-      "./js/compartir.js": "./js/compartir.js?v=1.42.0",
-      "./js/flexiones.js": "./js/flexiones.js?v=1.42.0",
-      "./js/fondos.js": "./js/fondos.js?v=1.42.0",
-      "./js/geometria.js": "./js/geometria.js?v=1.42.0",
-      "./js/grabate.js": "./js/grabate.js?v=1.42.0",
-      "./js/movilidad.js": "./js/movilidad.js?v=1.42.0",
-      "./js/historial.js": "./js/historial.js?v=1.42.0",
-      "./js/perfil.js": "./js/perfil.js?v=1.42.0",
-      "./js/personita.js": "./js/personita.js?v=1.42.0",
-      "./js/plan.js": "./js/plan.js?v=1.42.0",
-      "./js/kine.js": "./js/kine.js?v=1.42.0",
-      "./js/progreso.js": "./js/progreso.js?v=1.42.0",
-      "./js/peso-muerto.js": "./js/peso-muerto.js?v=1.42.0",
-      "./js/peso-muerto-rumano.js": "./js/peso-muerto-rumano.js?v=1.42.0",
-      "./js/hip-thrust.js": "./js/hip-thrust.js?v=1.42.0",
-      "./js/pose.js": "./js/pose.js?v=1.42.0",
-      "./js/press-banca.js": "./js/press-banca.js?v=1.42.0",
-      "./js/press-militar.js": "./js/press-militar.js?v=1.42.0",
-      "./js/remo.js": "./js/remo.js?v=1.42.0",
-      "./js/serie.js": "./js/serie.js?v=1.42.0",
-      "./js/repeticiones.js": "./js/repeticiones.js?v=1.42.0",
-      "./js/descanso.js": "./js/descanso.js?v=1.42.0",
-      "./js/instalar.js": "./js/instalar.js?v=1.42.0",
-      "./js/terminos.js": "./js/terminos.js?v=1.42.0",
-      "./js/suavizado.js": "./js/suavizado.js?v=1.42.0",
-      "./js/sentadilla.js": "./js/sentadilla.js?v=1.42.0",
-      "./js/version.js": "./js/version.js?v=1.42.0",
-      "./js/yoga.js": "./js/yoga.js?v=1.42.0"
+      "./js/abdominales.js": "./js/abdominales.js?v=1.44.0",
+      "./js/animacion.js": "./js/animacion.js?v=1.44.0",
+      "./js/app.js": "./js/app.js?v=1.44.0",
+      "./js/buscador.js": "./js/buscador.js?v=1.44.0",
+      "./js/calidad.js": "./js/calidad.js?v=1.44.0",
+      "./js/curl.js": "./js/curl.js?v=1.44.0",
+      "./js/triceps.js": "./js/triceps.js?v=1.44.0",
+      "./js/variantes.js": "./js/variantes.js?v=1.44.0",
+      "./js/datos.js": "./js/datos.js?v=1.44.0",
+      "./js/dibujo.js": "./js/dibujo.js?v=1.44.0",
+      "./js/estocadas.js": "./js/estocadas.js?v=1.44.0",
+      "./js/dominadas.js": "./js/dominadas.js?v=1.44.0",
+      "./js/ejercicios.js": "./js/ejercicios.js?v=1.44.0",
+      "./js/envivo.js": "./js/envivo.js?v=1.44.0",
+      "./js/profundidad.js": "./js/profundidad.js?v=1.44.0",
+      "./js/compartir.js": "./js/compartir.js?v=1.44.0",
+      "./js/flexiones.js": "./js/flexiones.js?v=1.44.0",
+      "./js/fondos.js": "./js/fondos.js?v=1.44.0",
+      "./js/geometria.js": "./js/geometria.js?v=1.44.0",
+      "./js/grabate.js": "./js/grabate.js?v=1.44.0",
+      "./js/movilidad.js": "./js/movilidad.js?v=1.44.0",
+      "./js/historial.js": "./js/historial.js?v=1.44.0",
+      "./js/perfil.js": "./js/perfil.js?v=1.44.0",
+      "./js/personita.js": "./js/personita.js?v=1.44.0",
+      "./js/plan.js": "./js/plan.js?v=1.44.0",
+      "./js/kine.js": "./js/kine.js?v=1.44.0",
+      "./js/lectura.js": "./js/lectura.js?v=1.44.0",
+      "./js/progreso.js": "./js/progreso.js?v=1.44.0",
+      "./js/peso-muerto.js": "./js/peso-muerto.js?v=1.44.0",
+      "./js/peso-muerto-rumano.js": "./js/peso-muerto-rumano.js?v=1.44.0",
+      "./js/hip-thrust.js": "./js/hip-thrust.js?v=1.44.0",
+      "./js/pose.js": "./js/pose.js?v=1.44.0",
+      "./js/press-banca.js": "./js/press-banca.js?v=1.44.0",
+      "./js/press-militar.js": "./js/press-militar.js?v=1.44.0",
+      "./js/remo.js": "./js/remo.js?v=1.44.0",
+      "./js/serie.js": "./js/serie.js?v=1.44.0",
+      "./js/repeticiones.js": "./js/repeticiones.js?v=1.44.0",
+      "./js/descanso.js": "./js/descanso.js?v=1.44.0",
+      "./js/instalar.js": "./js/instalar.js?v=1.44.0",
+      "./js/terminos.js": "./js/terminos.js?v=1.44.0",
+      "./js/suavizado.js": "./js/suavizado.js?v=1.44.0",
+      "./js/sentadilla.js": "./js/sentadilla.js?v=1.44.0",
+      "./js/version.js": "./js/version.js?v=1.44.0",
+      "./js/yoga.js": "./js/yoga.js?v=1.44.0"
     }
   }
   </script>
@@ -75,6 +78,9 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
       </button>
       <span class="marca" id="marca">Movete bien</span>
+      <button class="boton-icono" id="cambiar-letra" aria-label="Letra normal. Tocá para agrandarla">
+        <span class="icono-letra" aria-hidden="true">Aa</span>
+      </button>
       <button class="boton-icono" id="cambiar-tema" aria-label="Tema: automático, como el celular. Tocá para pasar a claro">
         <svg class="icono-tema icono-auto" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg>
         <svg class="icono-tema icono-sol" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -279,6 +285,32 @@
           <p class="nota">Sin nada marcado, la semana usa solo el peso de tu cuerpo.</p>
         </div>
 
+        <h2 class="subtitulo">Para leer mejor</h2>
+        <div class="bloque-datos bloque-lectura">
+          <div>
+            <span class="interruptor-titulo" id="lectura-letra-titulo">Tamaño de la letra</span>
+            <div class="modo" role="radiogroup" aria-labelledby="lectura-letra-titulo" id="lectura-letra">
+              <button role="radio" data-letra="normal" aria-checked="true">Normal</button>
+              <button role="radio" data-letra="grande" aria-checked="false">Grande</button>
+              <button role="radio" data-letra="muygrande" aria-checked="false">Muy grande</button>
+            </div>
+          </div>
+          <label class="interruptor">
+            <span>
+              <span class="interruptor-titulo">Más contraste</span>
+              <span class="interruptor-texto">El texto gris pasa a negro y los bordes se marcan más.</span>
+            </span>
+            <input type="checkbox" role="switch" id="lectura-contraste">
+          </label>
+          <label class="interruptor">
+            <span>
+              <span class="interruptor-titulo">Leer en voz alta</span>
+              <span class="interruptor-texto">Aparece un botón para escuchar lo que dice el kine y los pasos de cada ejercicio.</span>
+            </span>
+            <input type="checkbox" role="switch" id="lectura-voz">
+          </label>
+        </div>
+
         <h2 class="subtitulo">Tus respuestas</h2>
         <dl class="respuestas" id="tuperfil-respuestas"></dl>
         <button class="enlace-historial" id="tuperfil-editar">
@@ -398,6 +430,7 @@
           </div>
 
           <div role="tabpanel" id="panel-pasos" aria-labelledby="tab-pasos">
+            <button class="escuchar escuchar-pasos" id="escuchar-pasos" aria-pressed="false"></button>
             <ol class="pasos" id="pasos"></ol>
           </div>
 
@@ -661,6 +694,10 @@
           <p class="recorrido-paso" id="recorrido-paso"></p>
           <h2 class="recorrido-titulo" id="recorrido-titulo"></h2>
           <p class="recorrido-texto" id="recorrido-texto"></p>
+          <button class="escuchar" id="escuchar-recorrido" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+            <span>Escuchar</span>
+          </button>
           <div class="recorrido-botones">
             <button class="boton-texto" id="recorrido-saltar">Saltar</button>
             <button class="boton principal chico" id="recorrido-siguiente">Siguiente</button>
@@ -695,6 +732,6 @@
     </nav>
   </div>
 
-  <script type="module" src="./js/app.js?v=1.42.0"></script>
+  <script type="module" src="./js/app.js?v=1.44.0"></script>
 </body>
 </html>

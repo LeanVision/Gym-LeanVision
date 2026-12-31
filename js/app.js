@@ -18,7 +18,7 @@ import * as compartir from "./compartir.js";
 import { animar } from "./animacion.js";
 import { VERSION } from "./version.js";
 import * as datos from "./datos.js";
-import { PREGUNTAS, completo, sugerirDisciplina, NOMBRE_DIA, DIA_CORTO, migrar, esMenor } from "./perfil.js";
+import { PREGUNTAS, completo, sugerirDisciplina, NOMBRE_DIA, DIA_CORTO, migrar, esMenor, esMayor } from "./perfil.js";
 import * as plan from "./plan.js";
 import * as kine from "./kine.js";
 import * as logrosYMejoras from "./progreso.js";
@@ -29,6 +29,7 @@ import * as descanso from "./descanso.js";
 import * as instalar from "./instalar.js";
 import * as buscador from "./buscador.js";
 import { vecinos, listoParaSubir } from "./variantes.js";
+import * as lectura from "./lectura.js";
 
 const $ = (id) => document.getElementById(id);
 const PANTALLAS = ["presentacion", "perfil", "permiso", "tuperfil", "personita", "inicio", "plan", "ejercicios", "historial", "variantes", "tutorial", "envivo", "analizando", "resultado"];
@@ -40,6 +41,7 @@ const colorFondo = () => getComputedStyle(document.body).getPropertyValue("--fon
 let ejercicio = EJERCICIOS.sentadilla;
 let idEjercicio = "sentadilla";
 let pantalla = "inicio";
+let leyendo = null; // el botón de escuchar que está hablando (1.44)
 let pararAnimacion = () => {};
 let ultimo = null; // el último video analizado, para analizarlo como otra variante
 
@@ -53,11 +55,13 @@ document.querySelectorAll("[data-version]").forEach((e) => { e.textContent = `v$
 function mostrar(id) {
   if (pantalla === "resultado" && id !== "resultado") cancelarVideo();
   pantalla = id;
+  if (leyendo) dejarDeLeer();
   for (const p of PANTALLAS) $(p).hidden = p !== id;
   document.body.dataset.pantalla = id;
   $("volver").hidden = PESTANAS_APP.includes(id) || id === "presentacion"
     || (id === "perfil" && pasoPerfil === 0 && profundidad() === 0 && !primerRecorrido);
   $("cambiar-tema").hidden = ![...PESTANAS_APP, "ejercicios"].includes(id);
+  $("cambiar-letra").hidden = $("cambiar-tema").hidden;
   $("pestanas-app").hidden = !PESTANAS_APP.includes(id);
   document.querySelectorAll("#pestanas-app [data-ir]").forEach((b) => {
     if (b.dataset.ir === id) b.setAttribute("aria-current", "page");
@@ -142,6 +146,13 @@ function mostrarBotonTema() {
   $("cambiar-tema").setAttribute("aria-label", `Tema: ${NOMBRE_TEMA[tema]}. Tocá para pasar a ${NOMBRE_TEMA[siguiente].split(",")[0]}`);
 }
 let ocultarAvisoTema = 0;
+function avisoArriba(texto, ms = 1800) {
+  const aviso = $("aviso-tema");
+  aviso.textContent = texto;
+  aviso.hidden = false;
+  clearTimeout(ocultarAvisoTema);
+  ocultarAvisoTema = setTimeout(() => { aviso.hidden = true; }, ms);
+}
 $("cambiar-tema").addEventListener("click", () => {
   const tema = TEMAS[(TEMAS.indexOf(temaElegido()) + 1) % TEMAS.length];
   if (tema === "auto") delete document.documentElement.dataset.tema;
@@ -152,16 +163,86 @@ $("cambiar-tema").addEventListener("click", () => {
   } catch { /* sin almacenamiento */ }
   mostrarBotonTema();
   document.querySelector('meta[name="theme-color"]').content = colorFondo();
-  const aviso = $("aviso-tema");
-  aviso.textContent = `Modo ${NOMBRE_TEMA[tema]}`;
-  aviso.hidden = false;
-  clearTimeout(ocultarAvisoTema);
-  ocultarAvisoTema = setTimeout(() => { aviso.hidden = true; }, 1800);
+  avisoArriba(`Modo ${NOMBRE_TEMA[tema]}`);
 });
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
   if (temaElegido() === "auto") document.querySelector('meta[name="theme-color"]').content = colorFondo();
 });
 mostrarBotonTema();
+
+// ---------------------------------------------------------------------------
+// Para leer mejor (1.44): letra, contraste y leer en voz alta. "Aa" en la
+// barra pasa de un tamaño al otro; en Tu perfil están las tres cosas.
+
+function pintarLectura() {
+  const l = lectura.leer();
+  lectura.aplicar(l);
+  const siguiente = lectura.siguienteLetra(l.letra);
+  $("cambiar-letra").setAttribute("aria-label", `${lectura.NOMBRE_LETRA[l.letra]}. Tocá para pasar a ${lectura.NOMBRE_LETRA[siguiente].toLowerCase()}`);
+  document.querySelectorAll("#lectura-letra [data-letra]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.letra === l.letra)));
+  $("lectura-contraste").checked = l.contraste;
+  $("lectura-voz").checked = l.voz;
+  $("lectura-voz").disabled = !window.speechSynthesis;
+  if (!l.voz) dejarDeLeer();
+}
+function elegirLetra(letra) {
+  lectura.guardar({ letra });
+  pintarLectura();
+  ajustarTitulos();
+}
+$("cambiar-letra").addEventListener("click", () => {
+  const letra = lectura.siguienteLetra(lectura.leer().letra);
+  elegirLetra(letra);
+  avisoArriba(lectura.NOMBRE_LETRA[letra]);
+});
+document.querySelectorAll("#lectura-letra [data-letra]").forEach((b) => b.addEventListener("click", () => elegirLetra(b.dataset.letra)));
+$("lectura-contraste").addEventListener("change", (ev) => { lectura.guardar({ contraste: ev.target.checked }); pintarLectura(); });
+$("lectura-voz").addEventListener("change", (ev) => {
+  lectura.guardar({ voz: ev.target.checked });
+  pintarLectura();
+  if (ev.target.checked) leerEnVoz("Listo. Tocá Escuchar y te leo lo que dice el kine.");
+});
+
+function dejarDeLeer() {
+  if (leyendo) leyendo.setAttribute("aria-pressed", "false");
+  leyendo = null;
+  window.speechSynthesis?.cancel();
+}
+// Más pausado que los avisos en vivo, para que se entienda bien.
+function leerEnVoz(texto, boton = null) {
+  if (!window.speechSynthesis || !texto) return;
+  dejarDeLeer();
+  const d = new SpeechSynthesisUtterance(texto);
+  d.lang = voz?.lang ?? "es-AR";
+  if (voz) d.voice = voz;
+  d.rate = 0.9;
+  if (boton) {
+    leyendo = boton;
+    boton.setAttribute("aria-pressed", "true");
+    const fin = () => { if (leyendo === boton) dejarDeLeer(); };
+    d.onend = fin;
+    d.onerror = fin;
+  }
+  speechSynthesis.speak(d);
+}
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest?.(".escuchar");
+  if (!b) return;
+  if (leyendo === b) return dejarDeLeer();
+  let texto;
+  if (b.id === "escuchar-pasos") {
+    texto = ejercicio.pasos.map((p, i) => `Paso ${i + 1}. ${lectura.textoParaDecir(p)}`).join(" ");
+  } else if (b.id === "escuchar-recorrido") {
+    texto = `${$("recorrido-titulo").textContent}. ${$("recorrido-texto").textContent}`;
+  } else {
+    const globo = b.closest(".kine-consejo-globo");
+    const titulo = globo?.querySelector("strong")?.textContent ?? "";
+    const cuerpo = globo?.querySelector(".kine-texto")?.innerHTML ?? "";
+    texto = lectura.textoParaDecir(`${titulo === "El kine" ? "" : `${titulo}. `}${cuerpo}`);
+  }
+  leerEnVoz(texto, b);
+});
+pintarLectura();
 
 // ---------------------------------------------------------------------------
 // Inicio: la última serie (para repetirla con un toque) y los ejercicios.
@@ -425,10 +506,15 @@ const semanaActual = () => (perfil ? plan.armarSemanaMixta(perfil, prefs()) : nu
 const fechasSesiones = () => sesionesConocidas().map((s) => s.fecha);
 const DOS = (n) => (n === 1 ? "1 semana" : `${n} semanas`);
 
+// Para leer mejor (1.44): el botón de escuchar va en cada globo del kine; se
+// ve solo si "Leer en voz alta" está prendido (CSS, con data-voz en <html>).
+const ICONO_PARLANTE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg>`;
+const BOTON_ESCUCHAR = `<button class="escuchar" aria-pressed="false">${ICONO_PARLANTE}<span>Escuchar</span></button>`;
+
 // El kine con su globo. charla: si lo tocás, te da otro consejo.
 const globoKine = ({ estado = "", titulo = "El kine", texto, acciones = "", charla = false, habla = true }) => `
   <div class="kine-consejo-dibujo"${charla ? ' data-charla="1"' : ""}>${kine.dibujo({ estado, habla })}</div>
-  <div class="kine-consejo-globo"><strong>${titulo}</strong><span class="kine-texto">${texto}</span>${acciones}</div>`;
+  <div class="kine-consejo-globo"><strong>${titulo}</strong><span class="kine-texto">${texto}</span>${BOTON_ESCUCHAR}${acciones}</div>`;
 function decirKine(id, globo) {
   $(id).hidden = !globo;
   if (globo) $(id).innerHTML = globoKine(globo);
@@ -841,6 +927,13 @@ function avanzarPerfil() {
     guardarRutina({});
   }
   recorridoPendiente = primeraVez && !recorridoVisto();
+  // Con 60 o más y sin haber elegido nada: letra grande y el botón de escuchar.
+  const sugerida = lectura.sugerida({ mayor: esMayor(perfil), yaElegido: lectura.elegido() });
+  if (sugerida) {
+    lectura.guardar(sugerida);
+    pintarLectura();
+    avisoArriba("Agrandé la letra y sumé el botón Escuchar. Lo cambiás en Tu perfil", 6000);
+  }
   datos.marcarMenor(esMenor(perfil));
   // La semana arranca con la disciplina sugerida.
   elegirDisciplina(sugerirDisciplina(perfil).id);
@@ -905,6 +998,7 @@ function pintarRecorrido() {
   const ultimo = recorrido.i === total - 1;
   $("recorrido-kine").innerHTML = kine.dibujo({ estado: p.estado, habla: true });
   $("recorrido-paso").textContent = `${recorrido.i + 1} de ${total}`;
+  if (leyendo) dejarDeLeer();
   $("recorrido-titulo").textContent = p.titulo;
   $("recorrido-texto").textContent = p.texto;
   $("recorrido-siguiente").hidden = !!p.tocar;
@@ -994,6 +1088,7 @@ const RESPUESTA = (q) => (q.varias
   : q.opciones.find((o) => o.valor === perfil?.[q.id])?.texto);
 function mostrarTuPerfil() {
   pintarInstalar();
+  pintarLectura();
   const lista = sesionesConocidas();
   const p = personita.leer();
   const racha = plan.semanasSeguidas(lista.map((s) => s.fecha));
@@ -1309,6 +1404,7 @@ function elegirEjercicio(id) {
   const celular = CELULAR[ejercicio.orientacion] ?? CELULAR.vertical;
   $("prep-celular").innerHTML = celular.dibujo;
   $("prep-resumen").textContent = `${celular.texto} · de costado · a 2 o 3 m`;
+  $("escuchar-pasos").innerHTML = `${ICONO_PARLANTE}<span>Escuchar los pasos</span>`;
   $("pasos").innerHTML = ejercicio.pasos.map((p, i) => `
     <li class="${i === ejercicio.pasoClave ? "clave" : ""}"><span class="paso-numero">${i + 1}</span><span>${p}</span></li>`).join("");
   // Los errores que revisamos salen de la misma lista que usa el análisis.

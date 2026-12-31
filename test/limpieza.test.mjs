@@ -172,7 +172,7 @@ test("el informe cuenta lo que hubo que corregir", async () => {
   const limpias = serie();
   const { cambios } = prepararPoses(limpias);
   assert.deepEqual({ ...cambios, visibilidad: Math.round(cambios.visibilidad * 10) / 10 },
-    { cruces: 0, saltos: 0, descartados: 0, rellenados: 0, conPersona: limpias.length, visibilidad: 0.9 });
+    { cruces: 0, saltos: 0, cuadrosConSaltos: 0, descartados: 0, rellenados: 0, conPersona: limpias.length, visibilidad: 0.9 });
   const crudas = limpias.map((p, i) => (i % 4 === 1 ? cruzarPiernas(p) : p));
   assert.ok(prepararPoses(crudas).cambios.cruces >= limpias.length / 4 - 1);
 });
@@ -180,13 +180,45 @@ test("el informe cuenta lo que hubo que corregir", async () => {
 test("con muchas correcciones o poca seguridad, la toma no es confiable", async () => {
   const { revisarToma } = await import("../js/calidad.js");
   const cuadros = Array.from({ length: 30 }, (_, i) => ({ t: i / 15, a: { separacionHombros: 0.1 } }));
-  const bien = { cruces: 0, saltos: 2, descartados: 0, rellenados: 0, conPersona: 30, visibilidad: 0.9 };
+  const bien = { cruces: 0, saltos: 6, cuadrosConSaltos: 1, descartados: 0, rellenados: 0, conPersona: 30, visibilidad: 0.95 };
   assert.ok(revisarToma(cuadros, null, undefined, bien).ok);
   assert.ok(revisarToma(cuadros).ok, "sin informe, como antes");
   const cruzada = revisarToma(cuadros, null, undefined, { ...bien, cruces: 4, descartados: 2 });
   assert.ok(!cruzada.ok && /confundió/.test(cruzada.avisos[0]));
-  const saltona = revisarToma(cuadros, null, undefined, { ...bien, saltos: 15 });
+  const saltona = revisarToma(cuadros, null, undefined, { ...bien, saltos: 20, cuadrosConSaltos: 4 });
   assert.ok(!saltona.ok && /saltaban/.test(saltona.avisos[0]));
   const oscura = revisarToma(cuadros, null, undefined, { ...bien, visibilidad: 0.4 });
   assert.ok(!oscura.ok && /luz/.test(oscura.avisos[0]));
+});
+
+test("los brazos no cuentan para descartar cuadros por huesos", () => {
+  // Con videos reales el brazo en 3D se acorta mucho cuando apunta a la
+  // cámara: no es un error de la toma.
+  const crudas = serie().map((p, i) => {
+    if (i !== 40) return p;
+    const mundo = [...p.mundo];
+    mundo[13] = { ...mundo[13], x: mundo[12].x, y: mundo[12].y + 0.02 };
+    return { ...p, mundo };
+  });
+  assert.equal(descartarHuesosRaros(crudas).descartados, 0);
+});
+
+test("si casi no se vio el cuerpo, no opina desde dónde se filmó", async () => {
+  const { revisarToma } = await import("../js/calidad.js");
+  const cuadros = Array.from({ length: 30 }, (_, i) => ({ t: i / 15, a: i === 0 ? { separacionHombros: 0.9 } : null }));
+  const toma = revisarToma(cuadros, { desde3d: true, angulo: 85 });
+  assert.equal(toma.avisos.length, 1);
+  assert.match(toma.avisos[0], /cuerpo entero/);
+});
+
+test("un salto en la punta de un dedo no cuenta para la toma", () => {
+  const crudas = serie().map((p, i) => {
+    if (i !== 30) return p;
+    const landmarks = [...p.landmarks];
+    landmarks[19] = { ...landmarks[19], x: landmarks[19].x + 0.2 };
+    return { ...p, landmarks };
+  });
+  const r = quitarSaltos(crudas);
+  assert.equal(r.saltos, 1);
+  assert.equal(r.cuadrosConSaltos, 0);
 });
