@@ -18,6 +18,18 @@ export const EN_VIVO = {
   perdido: 2,
   // En las posturas que se sostienen: cada cuántos segundos se dice el tiempo.
   cadaTiempo: 10,
+  // 1.46, para celulares lentos: se reanaliza solo desde un poco antes de la
+  // última repetición anunciada (margen) y como mucho los últimos `ventana`
+  // segundos. Antes se reanalizaba la serie entera cada vez y a los pocos
+  // minutos el celular no daba abasto.
+  margen: 2,
+  ventana: 20,
+  // Una repetición que termina hasta esto después de la última anunciada es
+  // esa misma vista otra vez (el borde de la ventana), no una nueva.
+  solape: 0.3,
+  // Si el análisis tarda, se espera más entre uno y otro: que no use más de
+  // 1 de cada `factorCosto` partes del tiempo.
+  factorCosto: 4,
 };
 
 /**
@@ -45,6 +57,9 @@ export function crearSeguimiento({ analizar, problemas = {}, isometrico = false 
   let tiempoDicho = 0;
   let problemaDicho = null;
   let analisis = null;
+  let finAnunciada = -Infinity; // tFin de la última repetición anunciada
+  let corte = 0; // desde qué pose se reanaliza
+  let costo = 0; // s que tardó el último análisis
 
   const titulo = (tipo) => problemas[tipo]?.titulo ?? null;
 
@@ -70,9 +85,14 @@ export function crearSeguimiento({ analizar, problemas = {}, isometrico = false 
       }
     }
 
-    if (!teVio || t - ultimoAnalisis < u.cadaSegundos) return eventos;
+    if (!teVio || t - ultimoAnalisis < Math.max(u.cadaSegundos, costo * u.factorCosto)) return eventos;
     ultimoAnalisis = t;
-    analisis = analizar(poses);
+    // Las posturas miden el tiempo desde el principio: van enteras.
+    const desde = isometrico ? -Infinity : Math.max(finAnunciada - u.margen, t - u.ventana);
+    while (corte < poses.length - 1 && poses[corte].t < desde) corte++;
+    const reloj = performance.now();
+    analisis = analizar(corte ? poses.slice(corte) : poses);
+    costo = (performance.now() - reloj) / 1000;
     const reps = analisis?.repeticiones ?? [];
 
     if (isometrico) {
@@ -94,9 +114,11 @@ export function crearSeguimiento({ analizar, problemas = {}, isometrico = false 
     }
 
     // Repeticiones nuevas, ya cerradas hace un rato.
-    while (anunciadas < reps.length && reps[anunciadas].tFin <= t - u.esperaCierre) {
-      const rep = reps[anunciadas];
+    for (const rep of reps) {
+      if (rep.tFin <= finAnunciada + u.solape) continue;
+      if (rep.tFin > t - u.esperaCierre) break;
       anunciadas++;
+      finAnunciada = rep.tFin;
       eventos.push({
         tipo: "rep",
         numero: anunciadas,

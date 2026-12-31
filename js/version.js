@@ -37,4 +37,5 @@
 // 1.43 límites de la limpieza y de los avisos ajustados con un video real: los brazos no descartan cuadros y la poca luz se avisa
 // 1.44 para leer mejor: letra grande o muy grande (Aa arriba), más contraste y botón para escuchar al kine y los pasos
 // 1.45 probado con videos de internet: los ejercicios de brazos cuentan aunque no se vean las piernas (flexiones de frente), el codo en 3D desde la diagonal y avisos más claros
-export const VERSION = "1.45.0";
+// 1.46 celulares lentos: el suavizado 13 veces más rápido, en vivo se reanaliza solo lo último y baja el ritmo si el celular no da, los cuadros se achican antes del modelo, cuánto falta en palabras y la letra no frena el primer dibujo
+export const VERSION = "1.46.0";

@@ -251,6 +251,21 @@ export function ajustar(ks, vs, ws, grado = 2) {
   return A[0][n] / A[0][0];
 }
 
+// El valor en 0 de la parábola (o recta, o promedio) ponderada, con las sumas
+// ya hechas: lo mismo que ajustar() pero sin armar arreglos, porque se llama
+// una vez por punto, coordenada y cuadro (1.46: en celulares lentos el
+// suavizado era lo que más tardaba).
+function enCero(grado, s0, s1, s2, s3, s4, t0, t1, t2) {
+  if (grado === 2) {
+    const det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s3 * s2) + s2 * (s1 * s3 - s2 * s2);
+    if (Math.abs(det) > 1e-12) return (t0 * (s2 * s4 - s3 * s3) - s1 * (t1 * s4 - s3 * t2) + s2 * (t1 * s3 - s2 * t2)) / det;
+  } else if (grado === 1) {
+    const det = s0 * s2 - s1 * s1;
+    if (Math.abs(det) > 1e-12) return (t0 * s2 - s1 * t1) / det;
+  }
+  return t0 / s0;
+}
+
 function suavizarSerie(serie, radio) {
   // serie: arreglo de arreglos de puntos, todos del mismo tramo continuo.
   return serie.map((base, i) => {
@@ -260,24 +275,31 @@ function suavizarSerie(serie, radio) {
     const parejo = i - desde === hasta - i;
     return base.map((punto, j) => {
       if (!punto) return punto;
-      const ks = [], ws = [], cols = {};
-      for (const c of CAMPOS) cols[c] = [];
+      // Sumas de w·k^m (s) y de w·k^m·v (t) para x, y, z; visibilidad: promedio.
+      let n = 0, s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0;
+      let x0 = 0, x1 = 0, x2 = 0, y0 = 0, y1 = 0, y2 = 0, z0 = 0, z1 = 0, z2 = 0, v0 = 0;
+      let faltaX = false, faltaY = false, faltaZ = false, faltaV = false;
       for (let k = desde; k <= hasta; k++) {
         const q = serie[k]?.[j];
         if (!q) continue;
-        ks.push(k - i);
+        n++;
+        const d = k - i;
         // Pesa más donde el modelo está seguro. Con pesos parejos en el
         // tiempo la parábola baja más el temblor (Savitzky y Golay).
-        ws.push(Math.max(0.05, q.visibility ?? 1));
-        for (const c of CAMPOS) cols[c].push(q[c]);
+        const w = Math.max(0.05, q.visibility ?? 1);
+        const w1 = w * d, w2 = w1 * d;
+        s0 += w; s1 += w1; s2 += w2; s3 += w2 * d; s4 += w2 * d * d;
+        if (q.x == null) faltaX = true; else { x0 += w * q.x; x1 += w1 * q.x; x2 += w2 * q.x; }
+        if (q.y == null) faltaY = true; else { y0 += w * q.y; y1 += w1 * q.y; y2 += w2 * q.y; }
+        if (q.z == null) faltaZ = true; else { z0 += w * q.z; z1 += w1 * q.z; z2 += w2 * q.z; }
+        if (q.visibility == null) faltaV = true; else v0 += w * q.visibility;
       }
-      const grado = ks.length < 3 ? 0 : parejo ? 2 : 1;
+      const grado = n < 3 ? 0 : parejo ? 2 : 1;
       const r = {};
-      for (const c of CAMPOS) {
-        if (punto[c] == null) continue;
-        if (cols[c].some((v) => v == null)) { r[c] = punto[c]; continue; }
-        r[c] = c === "visibility" ? ajustar(ks, cols[c], ws, 0) : ajustar(ks, cols[c], ws, grado);
-      }
+      if (punto.x != null) r.x = faltaX ? punto.x : enCero(grado, s0, s1, s2, s3, s4, x0, x1, x2);
+      if (punto.y != null) r.y = faltaY ? punto.y : enCero(grado, s0, s1, s2, s3, s4, y0, y1, y2);
+      if (punto.z != null) r.z = faltaZ ? punto.z : enCero(grado, s0, s1, s2, s3, s4, z0, z1, z2);
+      if (punto.visibility != null) r.visibility = faltaV ? punto.visibility : v0 / s0;
       return r;
     });
   });
