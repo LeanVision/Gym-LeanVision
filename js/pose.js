@@ -25,6 +25,34 @@ export const MODOS = {
   },
 };
 
+// 1.46: el modelo mira la imagen achicada a 256 × 256, así que pasarle un
+// video de 1080p o 4K solo gasta tiempo (en celulares lentos, mucho). Se le
+// pasa cada cuadro achicado a este lado como mucho: con los videos de prueba
+// las medidas dan lo mismo.
+export const LADO_MAXIMO = 640; // px
+
+/**
+ * Devuelve una función que da el cuadro actual de `video` listo para el
+ * modelo: el mismo video si es chico, o una copia achicada en un canvas.
+ */
+export function achicador(video, lado = LADO_MAXIMO) {
+  if (typeof document === "undefined") return () => video;
+  let lienzo = null, ctx = null;
+  return () => {
+    const ancho = video.videoWidth, alto = video.videoHeight;
+    const f = lado / Math.max(ancho, alto);
+    if (!(f < 1)) return video;
+    const w = Math.round(ancho * f), h = Math.round(alto * f);
+    if (!lienzo) {
+      lienzo = document.createElement("canvas");
+      ctx = lienzo.getContext("2d", { alpha: false });
+    }
+    if (lienzo.width !== w || lienzo.height !== h) { lienzo.width = w; lienzo.height = h; }
+    ctx.drawImage(video, 0, 0, w, h);
+    return lienzo;
+  };
+}
+
 // Un detector por modo: el primero que se usa queda cargado.
 const detectores = {};
 // La última marca de tiempo que recibió cada detector: el análisis de un
@@ -180,6 +208,7 @@ function recorrerReproduciendo(video, resultado, desde, paso, analizarCuadro, al
 export async function detectorEnVivo(video, modo = "rapido") {
   const { escalaVisibilidad = 1 } = MODOS[modo] ?? MODOS.rapido;
   let detector = await detectorListo(modo, video);
+  const imagen = achicador(video);
   const escalar = (puntos) => (puntos && escalaVisibilidad !== 1
     ? puntos.map((p) => ({ ...p, visibility: Math.min(1, (p.visibility ?? 1) * escalaVisibilidad) }))
     : puntos);
@@ -187,7 +216,7 @@ export async function detectorEnVivo(video, modo = "rapido") {
     const ultimaMarca = marcas[modo] = Math.max((marcas[modo] ?? 0) + 1, Math.round(performance.now()));
     let r;
     try {
-      r = detector.detectForVideo(video, ultimaMarca);
+      r = detector.detectForVideo(imagen(), ultimaMarca);
     } catch (error) {
       // Mientras se arma la versión sin placa de video, estos cuadros quedan sin pose.
       detectar.error = error.message;
@@ -214,6 +243,7 @@ export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido",
   if (senal?.aborted) throw cancelado();
   await prepararVideo(video);
   let detector = await detectorListo(modo, video);
+  const imagen = achicador(video);
   const duracion = video.duration;
   const paso = 1 / cuadrosPorSegundo;
   const resultado = [];
@@ -225,7 +255,7 @@ export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido",
     ultimaMarca = marcas[modo] = Math.max(ultimaMarca + 1, Math.round(base + t * 1000));
     let r;
     try {
-      r = detector.detectForVideo(video, ultimaMarca);
+      r = detector.detectForVideo(imagen(), ultimaMarca);
     } catch (error) {
       cambio ??= pasarACPU(modo, error);
       r = {};
@@ -256,4 +286,19 @@ export async function estimarPoses(video, alAvanzar = () => {}, modo = "rapido",
   }
   alAvanzar(1);
   return resultado;
+}
+
+/**
+ * Cuánto falta para terminar el análisis, en palabras (1.46: en un celular
+ * lento puede tardar minutos y sin saberlo la persona lo cancela). Con lo
+ * que tardó hasta ahora (s) y la parte hecha (0 a 1); "" al principio,
+ * cuando todavía no se puede saber.
+ */
+export function faltan(segundos, fraccion) {
+  if (!(fraccion >= 0.05) || !(segundos >= 3) || fraccion >= 1) return "";
+  const resto = segundos * (1 - fraccion) / fraccion;
+  if (resto < 15) return "Ya casi está.";
+  if (resto < 60) return "Falta menos de un minuto.";
+  const minutos = Math.round(resto / 60);
+  return minutos === 1 ? "Falta alrededor de un minuto." : `Faltan unos ${minutos} minutos.`;
 }

@@ -7,7 +7,7 @@
 import { prepararCuadros } from "./geometria.js";
 import { revisarToma } from "./calidad.js";
 import { EJERCICIOS, GRUPOS, DISCIPLINAS } from "./ejercicios.js";
-import { estimarPoses, detectorEnVivo } from "./pose.js";
+import { estimarPoses, detectorEnVivo, faltan } from "./pose.js";
 import { suavizarPoses, prepararPoses } from "./suavizado.js";
 import { resumirSerie, ritmo } from "./serie.js";
 import { guardar as guardarSesion, sesiones as leerSesiones, comparar as compararSesion, borrar as borrarHistorial } from "./historial.js";
@@ -1643,8 +1643,15 @@ async function empezarEnVivo({ archivo = null, reemplazar = false } = {}) {
 
 // Cuadro a cuadro: busca la pose, dibuja el esqueleto y pasa los avisos.
 const CUADROS_EN_VIVO = 20; // por segundo, como mucho
+// 1.46, celulares lentos: si buscar la pose tarda, se espera más entre un
+// cuadro y otro para que la pantalla y la voz no se traben (el análisis usa
+// como mucho 2 de cada 3 partes del tiempo). Si tarda tanto que una
+// repetición rápida se puede escapar, se avisa una vez.
+const VIVO_LENTO = { holgura: 1.5, avisarDesde: 0.25 /* s por cuadro */, cuadrosParaAvisar: 20 };
 function seguirEnVivo(vivo, video, detectar) {
   let anterior = -Infinity;
+  let demora = 0; // s que tarda buscar la pose (promedio que se va moviendo)
+  let avisoLento = false;
   const pedir = () => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(cuadro) : requestAnimationFrame(cuadro));
   const cuadro = () => {
     if (!vivo.activo) return;
@@ -1664,14 +1671,21 @@ function seguirEnVivo(vivo, video, detectar) {
   };
   let vistos = 0, revisados = 0;
   const cuadroEnVivo = (t) => {
-    if (t - anterior >= 1 / CUADROS_EN_VIVO - 0.005) {
+    if (t - anterior >= Math.max(1 / CUADROS_EN_VIVO, demora * VIVO_LENTO.holgura) - 0.005) {
       anterior = t;
       revisados++;
       let pose;
+      const reloj = performance.now();
       try { pose = detectar(); } catch (e) {
         console.error(e);
         if (pruebaEnVivo) vivo.error = e.message;
         pose = { landmarks: null, mundo: null };
+      }
+      const tardo = (performance.now() - reloj) / 1000;
+      demora = revisados === 1 ? tardo : demora * 0.8 + tardo * 0.2;
+      if (!avisoLento && revisados >= VIVO_LENTO.cuadrosParaAvisar && demora > VIVO_LENTO.avisarDesde) {
+        avisoLento = true;
+        avisoEnVivo("Este celular analiza despacio: hacé las repeticiones lentas para que no se me escape ninguna.");
       }
       if (pose.landmarks) vistos++;
       const eventos = vivo.seguimiento.agregar({ t, ...pose });
@@ -1888,10 +1902,12 @@ async function analizar(archivo) {
   document.body.append(video);
   video.classList.add("analizandose");
   try {
+    let desde = null; // cuándo empezó a recorrer los cuadros
     const crudas = await estimarPoses(video, (f) => {
       if (enCurso?.id !== id) return;
       etapa("cuadros");
-      $("estado").textContent = "";
+      desde ??= performance.now();
+      $("estado").textContent = faltan((performance.now() - desde) / 1000, f);
       progreso(f);
     }, modo, control.signal);
     if (enCurso?.id !== id) return;
